@@ -2,6 +2,8 @@
 
 - Real CNN: set DERMASCAN_CHECKPOINT to a best.pt written by perception/train.py. Needs PyTorch
   (requirements.txt). The model is loaded once, at start-up.
+- Ensemble (DERM-28): set DERMASCAN_ENSEMBLE to a spec JSON from perception/ensemble.py. Takes
+  precedence over DERMASCAN_CHECKPOINT.
 - Mock (default): app/mock_perception.py, so CI and the review screen run without PyTorch.
 """
 from __future__ import annotations
@@ -37,7 +39,21 @@ class CnnPerception:
         return self.predictor.c1(image, image_sha256)
 
 
+class EnsemblePerception:
+    def __init__(self, spec_path: str, device: str | None = None):
+        from perception.ensemble import EnsemblePredictor, load_spec  # imports PyTorch only when used
+
+        self.predictor = EnsemblePredictor(load_spec(spec_path), device=device)
+        self.model_version = self.predictor.model_version
+
+    def c1(self, image: bytes, image_sha256: str) -> dict:
+        return self.predictor.c1(image, image_sha256)
+
+
 def default_perception() -> Perception:
+    spec = os.environ.get("DERMASCAN_ENSEMBLE")
+    if spec:
+        return EnsemblePerception(spec, device=os.environ.get("DERMASCAN_DEVICE"))
     checkpoint = os.environ.get("DERMASCAN_CHECKPOINT")
     if checkpoint:
         return CnnPerception(checkpoint, device=os.environ.get("DERMASCAN_DEVICE"))
