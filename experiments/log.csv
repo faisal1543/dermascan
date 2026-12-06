@@ -1,2 +1,4 @@
 date,member,machine,run_name,backbone,config,val_balanced_acc,val_mel_recall,notes
 2026-11-19,Alfaisal,kaggle-t4,resnet18-baseline,resnet18,lr=0.0003 wd=0.01 drop=0.3 bs=64 size=224 epochs=18 best=12 weighted-CE seed=42,0.7957,0.8012,mel CI 0.73-0.85; argmax with no threshold tuning; Kaggle version 1
+2026-12-06,Alfaisal,kaggle-t4x2,convnext-tiny,convnext_tiny,lr=0.0001 wd=0.01 drop=0.3 bs=48 size=224 epochs=20 best=14 weighted-CE seed=42,0.7873,0.6145,mel CI 0.54-0.69; T=1.97 ECE 0.113 to 0.041; argmax; Kaggle DERM-18 version 1
+2026-12-06,Alfaisal,kaggle-t4x2,effnet-b0,efficientnet_b0,lr=0.0003 wd=0.01 drop=0.3 bs=64 size=224 epochs=13 best=7 weighted-CE seed=42,0.7586,0.5783,mel CI 0.50-0.65; T=1.95 ECE 0.118 to 0.030; argmax; Kaggle DERM-18 version 1
