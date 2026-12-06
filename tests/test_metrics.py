@@ -75,3 +75,11 @@ def test_c1_frame_rejects_bad_probs():
     meta = pd.DataFrame({"image_id": ["a"], "dx": ["nv"], "age": [1], "sex": ["f"], "localization": ["x"]})
     with pytest.raises(ValueError):
         c1_frame(meta, np.array([[0.5] * 7]), "v")
+
+
+def test_c1_frame_keeps_lesion_id_for_grouped_cis():
+    meta = pd.DataFrame({"image_id": ["ISIC_1"], "lesion_id": ["HAM_1"], "dx": ["nv"], "age": [40.0],
+                         "sex": ["female"], "localization": ["back"]})
+    df = c1_frame(meta, np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]]), "cnn-test")
+    assert list(df.columns[:3]) == ["image_id", "lesion_id", "dx"]
+    assert df.loc[0, "lesion_id"] == "HAM_1"

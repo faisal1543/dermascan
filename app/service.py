@@ -1,6 +1,8 @@
 """The assessment flow behind the API (DERM-13, DERM-16), kept free of FastAPI so it is easy to test.
 
-check inputs -> hash the image -> perception (mocked, C1) -> fuzzy layer (C2) -> response.
+check inputs -> hash the image -> perception (C1) -> fuzzy layer (C2) -> response.
+Perception is the real CNN when DERMASCAN_CHECKPOINT points at a trained best.pt (DERM-17),
+otherwise the mock (app/mock_perception.py), so CI and the screen work without PyTorch.
 The image bytes are only used in memory and never stored (proposal Section 6, Privacy).
 """
 from __future__ import annotations
@@ -10,19 +12,21 @@ import uuid
 
 from app import validation
 from app.caselog import CaseLog
-from app.config import MOCK_MODEL_VERSION, NOTICE
-from app.mock_perception import mock_c1
+from app.config import NOTICE
+from app.perception import Perception, default_perception
 from reasoning.fuzzy import TriageEngine
 
 
 class AssessmentService:
-    def __init__(self, engine: TriageEngine | None = None, caselog: CaseLog | None = None):
+    def __init__(self, engine: TriageEngine | None = None, caselog: CaseLog | None = None,
+                 perception: Perception | None = None):
         self.engine = engine or TriageEngine()
         self.caselog = caselog  # None: nothing is logged (unit tests of the flow only)
+        self.perception = perception or default_perception()
 
     @property
     def model_version(self) -> str:
-        return MOCK_MODEL_VERSION
+        return self.perception.model_version
 
     @property
     def rules_version(self) -> str:
@@ -36,7 +40,7 @@ class AssessmentService:
         validation.check_image(image)
         image_sha256 = hashlib.sha256(image).hexdigest()
 
-        c1 = mock_c1(image_sha256)
+        c1 = self.perception.c1(image, image_sha256)
         c2 = self.engine.assess(c1, age=age, site=site)
         result = {
             "case_id": str(uuid.uuid4()),

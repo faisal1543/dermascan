@@ -53,6 +53,8 @@ data/         NOT committed — see data/README.md
 
 ## Setup
 
+Python 3.10–3.12 (CI uses 3.10; PyTorch 2.7 has no wheels for 3.13 yet).
+
 ```
 python -m venv .venv
 .venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
@@ -68,8 +70,17 @@ uvicorn app.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/ for the review screen (DERM-16), or http://127.0.0.1:8000/docs
-to try the API directly. Until the real CNN is
-wired in (DERM-28), perception is **mocked**: the image's hash picks one of the 10 made-up cases in
+to try the API directly.
+
+**Real CNN (DERM-17):** point `DERMASCAN_CHECKPOINT` at a trained `best.pt` (from `perception/train.py`;
+weights are not in git) before starting the server, e.g.
+`DERMASCAN_CHECKPOINT=runs/resnet18-baseline/best.pt uvicorn app.main:app`. The API then runs the CNN
+with the training evaluation transform, the stored temperature and a Grad-CAM heatmap
+(`perception/inference.py`). The out-of-distribution check is still to come (DERM-28).
+The end-to-end proof of concept is `scripts/poc_end_to_end.py` (Kaggle notebook
+`notebooks/derm17_poc_end_to_end.ipynb`, results in `results/derm17_poc/`).
+
+Without a checkpoint, perception is **mocked**: the image's hash picks one of the 10 made-up cases in
 `reasoning/fake_cases.json`, and the real fuzzy layer turns it into a recommendation. The outputs
 are not model predictions.
 
