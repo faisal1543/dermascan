@@ -11,6 +11,8 @@ Ground rules followed here:
   7    writes a ready-made row for experiments/log.csv
   8    augmentation on training images only, no colour jitter
   9    weights are saved under --out (not committed to git)
+  O5   a temperature is fitted on validation logits after training and stored in the checkpoint
+       (perception/calibration.py); ECE is reported before and after
 """
 from __future__ import annotations
 
@@ -29,8 +31,10 @@ from PIL import Image
 from sklearn.utils.class_weight import compute_class_weight
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
-from torchvision import models, transforms
+from torchvision import transforms
 
+from perception.calibration import expected_calibration_error, fit_temperature, softmax
+from perception.inference import build_model as _build_model
 from perception.labels import CLASS_TO_INDEX, CLASSES
 from perception.metrics import summarise
 from perception.predictions import c1_frame
@@ -99,24 +103,22 @@ def build_transforms(size: int):
 
 # ---------------------------------------------------------------- model
 def build_model(backbone: str, dropout: float) -> nn.Module:
-    if backbone == "resnet18":
-        m = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
-        m.fc = nn.Sequential(nn.Dropout(dropout), nn.Linear(m.fc.in_features, len(CLASSES)))
-        return m
-    import timm  # other backbones (e.g. efficientnet_b0, convnext_tiny) for DERM-18
-
-    return timm.create_model(backbone, pretrained=True, num_classes=len(CLASSES), drop_rate=dropout)
+    return _build_model(backbone, dropout, pretrained=True)  # shared with perception/inference.py
 
 
 @torch.no_grad()
-def predict(model, loader, device) -> np.ndarray:
+def predict_logits(model, loader, device) -> np.ndarray:
     model.eval()
     out = []
     for x, _ in loader:
         with torch.autocast(device_type=device.type, enabled=device.type == "cuda"):
             logits = model(x.to(device, non_blocking=True))
-        out.append(torch.softmax(logits.float(), dim=1).cpu().numpy())
+        out.append(logits.float().cpu().numpy())
     return np.concatenate(out)
+
+
+def predict(model, loader, device) -> np.ndarray:
+    return softmax(predict_logits(model, loader, device))
 
 
 def set_seed(seed: int):
@@ -146,6 +148,7 @@ def main(argv=None):
     ap.add_argument("--member", default="Alfaisal")
     ap.add_argument("--machine", default="kaggle-t4")
     ap.add_argument("--limit", type=int, default=0, help="debug: use only N train and N val images")
+    ap.add_argument("--model-version", default=None, help="default: cnn-<backbone>-v1")
     args = ap.parse_args(argv)
 
     set_seed(args.seed)
@@ -212,13 +215,23 @@ def main(argv=None):
 
     pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
 
-    # Re-score the best checkpoint on validation and save C1 rows for the reasoning layer
+    # Re-score the best checkpoint on validation, fit the temperature (O5), save C1 rows
     ckpt = torch.load(run_dir / "best.pt", map_location=device, weights_only=True)
     model.load_state_dict(ckpt["model"])
-    val_probs = predict(model, val_loader, device)
-    model_version = f"cnn-{args.backbone}-{args.run_name}"
+    y_val = val_df.label.to_numpy()
+    val_logits = predict_logits(model, val_loader, device)
+    temperature = fit_temperature(val_logits, y_val)
+    raw_probs, val_probs = softmax(val_logits), softmax(val_logits, temperature)
+    model_version = args.model_version or f"cnn-{args.backbone}-v1"
+    ckpt.update(temperature=temperature, model_version=model_version)
+    torch.save(ckpt, run_dir / "best.pt")
+    np.save(run_dir / "val_logits.npy", val_logits)
+
     c1_frame(val_df, val_probs, model_version).to_csv(run_dir / "val_predictions.csv", index=False)
-    summary = summarise(val_df.label.to_numpy(), val_probs) | {"best_epoch": best_epoch, "model_version": model_version}
+    summary = summarise(y_val, val_probs) | {
+        "best_epoch": best_epoch, "model_version": model_version, "temperature": round(temperature, 4),
+        "ece_before_scaling": round(expected_calibration_error(raw_probs, y_val), 4),
+        "ece_after_scaling": round(expected_calibration_error(val_probs, y_val), 4)}
     (run_dir / "metrics_val.json").write_text(json.dumps(summary, indent=2))
 
     config = f"lr={args.lr} wd={args.weight_decay} drop={args.dropout} bs={args.batch_size} size={args.size} " \
@@ -226,11 +239,15 @@ def main(argv=None):
     with open(run_dir / "log_row.csv", "w", newline="") as f:
         csv.writer(f).writerow([date.today().isoformat(), args.member, args.machine, args.run_name, args.backbone,
                                 config, round(summary["balanced_accuracy"], 4), round(summary["mel_recall"], 4),
-                                f"mel CI {summary['mel_recall_ci'][0]:.2f}-{summary['mel_recall_ci'][1]:.2f}"])
+                                f"mel CI {summary['mel_recall_ci'][0]:.2f}-{summary['mel_recall_ci'][1]:.2f}; "
+                                f"T={summary['temperature']:.2f} ECE {summary['ece_before_scaling']:.3f}"
+                                f" to {summary['ece_after_scaling']:.3f}"])
 
     print("\nVALIDATION (best epoch %d)" % best_epoch)
     print(f"balanced accuracy {summary['balanced_accuracy']:.3f} | melanoma recall {summary['mel_recall']:.3f} "
           f"(95% CI {summary['mel_recall_ci'][0]:.2f}-{summary['mel_recall_ci'][1]:.2f})")
+    print(f"temperature {summary['temperature']:.3f} | ECE {summary['ece_before_scaling']:.3f} -> "
+          f"{summary['ece_after_scaling']:.3f} (O5 target <= 0.10)")
     for r in summary["per_class"]:
         print(f"  {r['class']:6s} n={r['n']:4d} recall={r['recall']:.3f} "
               f"[{r['recall_ci_low']:.2f}-{r['recall_ci_high']:.2f}] precision={r['precision']:.3f}")

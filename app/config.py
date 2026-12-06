@@ -15,5 +15,5 @@ DECISIONS = ("urgent", "routine", "monitor")
 
 NOTICE = "Decision support only, not a diagnosis."
 
-# Until the real CNN is wired in (DERM-28), perception is mocked (app/mock_perception.py).
+# Mock perception (app/mock_perception.py) is used unless DERMASCAN_CHECKPOINT is set (app/perception.py).
 MOCK_MODEL_VERSION = "mock-cnn-v0"
