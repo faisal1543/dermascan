@@ -77,6 +77,12 @@ weights are not in git) before starting the server, e.g.
 `DERMASCAN_CHECKPOINT=runs/resnet18-baseline/best.pt uvicorn app.main:app`. The API then runs the CNN
 with the training evaluation transform, the stored temperature and a Grad-CAM heatmap
 (`perception/inference.py`). The out-of-distribution check is still to come (DERM-28).
+**Ensemble (DERM-28):** to serve the DERM-26 ensemble instead of one checkpoint, write a spec with
+`python -m perception.ensemble --selection selection.json --out weights/ensemble.json` (put the member
+checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`.
+The spec pins each member's temperature and the ensemble temperature from the validation selection, so the
+live probabilities match the scored ones. Check the CPU time per case on the demo laptop (O6, under 3 s).
+
 The end-to-end proof of concept is `scripts/poc_end_to_end.py` (Kaggle notebook
 `notebooks/derm17_poc_end_to_end.ipynb`, results in `results/derm17_poc/`).
 
