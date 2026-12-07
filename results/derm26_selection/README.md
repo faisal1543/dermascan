@@ -28,9 +28,35 @@ Honest reading:
   only considers candidates within 0.01 BA, and none of those was under 3 s, so the winner stands under the rule.
   ensemble-top3 (0.806, 2.71 s) meets both the 0.80 goal and O6. The team should decide at the next meeting
   (latency is measured on the demo laptop for O6, which may be faster or slower than Kaggle's CPU).
-- **Weights:** the four new checkpoints exist only in the interactive session (not persisted). The queued commit
-  (notebook "DERM-26 model selection", version 2) reproduces them with persisted output when Kaggle runs it;
-  DERM-28 needs that before the ensemble can be served.
+- **Weights:** the four new checkpoints were lost with the first interactive session. They were rebuilt on 7 Dec
+  with persisted output (see "Rebuild run" below) and are now in the notebook's `/kaggle/working/dermascan/runs/`.
+  The rebuild reproduced every metric above, so the ensemble can be served from those weights (DERM-28).
+
+## Rebuild run (7 Dec 2026)
+
+The rebuild used the same notebook and code, with Persistence set to "Files only" so the weights stay with the
+notebook. It ran in three interactive sessions: the morning one was stopped on purpose after ConvNeXt-Small 288,
+and an afternoon one timed out from inactivity after the last two models had finished. The training cells now skip
+a run whose `runs/<name>/metrics_val.json` already exists (train.py writes that file only when training ends), so
+a stopped session resumes with Run all. Evaluation and selection were then run on all seven checkpoints.
+
+The result is the same as the first run. Every balanced accuracy, melanoma recall and precision, ECE, temperature
+and threshold in the table matches to three decimals, as do the per-class recalls and the bootstrap. Training uses
+seed 42 and a pinned environment, so this is expected. Only the CPU estimates moved, by up to 0.1 s (timing noise):
+
+| Candidate | BA at threshold | CPU s, first run | CPU s, rebuild |
+|---|---|---|---|
+| ensemble-all, dihedral8 (winner) | 0.823 | 5.90 | 5.97 |
+| ensemble-top3, dihedral8 | 0.806 | 2.71 | 2.64 |
+| ConvNeXt-Small 288, flip4 | 0.804 | 0.94 | 0.93 |
+
+- ensemble-top3 members: ResNet-18 384, ConvNeXt-Tiny 384 and the ResNet-18 baseline (the three best single
+  models by BA at threshold with dihedral8). All three round to 0.788; unrounded they are 0.78793, 0.78791 and
+  0.78782, just ahead of ConvNeXt-Small 288 at 0.78614. Same members as the first run, because the scores match.
+  Because the margins are this small, top-3 membership should not be read as a real ranking.
+- `selection.json` (in this folder) is the machine-readable output used to build the ensemble spec
+  (`python -m perception.ensemble --selection results/derm26_selection/selection.json ...`).
+- Overall, BA stays above 0.80 on validation at melanoma recall 0.80 for both the winner and the top-3 ensemble.
 
 ## Full selection output (`perception.select_model`)
 
