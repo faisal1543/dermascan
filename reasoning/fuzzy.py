@@ -101,6 +101,16 @@ class TriageEngine:
         return max((c for c in CATEGORY_ORDER if score >= self.min_score[c]),
                    key=CATEGORY_ORDER.index)
 
+    def uncertainty_term(self, entropy: float) -> str:
+        """The uncertainty term with the highest membership (ties go to the more uncertain term).
+
+        Reported in C2 so the review screen labels uncertainty with the rule file's own breakpoints
+        instead of copying them.
+        """
+        terms = list(self.spec["inputs"]["uncertainty"]["terms"].items())
+        degrees = [(membership(s["shape"], s["params"], entropy), i, t) for i, (t, s) in enumerate(terms)]
+        return max(degrees)[2]
+
     # main entry point --------------------------------------------------------------------
 
     def assess(self, c1: dict, age=None, site=None) -> dict:
@@ -109,8 +119,9 @@ class TriageEngine:
         crisp["age"] = clean_age(age)
         crisp["site"] = self.clean_site(site)
         inputs = {"p_malignant": round(crisp["malignancy"], 4), "p_mel": round(crisp["melanoma"], 4),
-                  "entropy": round(crisp["uncertainty"], 4), "age": crisp["age"],
-                  "site": crisp["site"]}
+                  "entropy": round(crisp["uncertainty"], 4),
+                  "uncertainty_term": self.uncertainty_term(crisp["uncertainty"]),
+                  "age": crisp["age"], "site": crisp["site"]}
 
         if not crisp["assessable"]:
             gate = self.by_id["G1"]
@@ -180,11 +191,15 @@ def clean_age(age):
 
 
 def read_c1(c1: dict) -> dict:
-    """Accept C1 as JSON ({"probs": {...}, ...}) or as a CSV row (prob_mel, ...)."""
+    """Accept C1 as JSON ({"probs": {...}, ...}) or as a CSV row (p_mel, ... or prob_mel, ...)."""
     if "probs" in c1:
         probs = {c: float(c1["probs"][c]) for c in CLASSES}
-    else:
+    elif all(f"prob_{c}" in c1 for c in CLASSES):
         probs = {c: float(c1[f"prob_{c}"]) for c in CLASSES}
+    elif all(f"p_{c}" in c1 for c in CLASSES):  # offline CSV written by perception (DERM-14)
+        probs = {c: float(c1[f"p_{c}"]) for c in CLASSES}
+    else:
+        raise ValueError("C1 needs 'probs', or prob_<class> or p_<class> columns for all 7 classes")
     total = sum(probs.values())
     if not math.isclose(total, 1.0, abs_tol=1e-3):
         raise ValueError(f"C1 probabilities must sum to 1, got {total:.4f}")
