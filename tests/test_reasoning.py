@@ -217,3 +217,22 @@ def test_missing_value_spellings_are_unknown():
         for site in (None, float("nan"), "", "unknown", "UNKNOWN"):
             c2 = ENGINE.assess(c1(0.35, 0, 0.5), age=age, site=site)
             assert c2["inputs"]["age"] is None and c2["inputs"]["site"] == "unknown"
+
+
+# --- DERM-15: offline CSV names and the uncertainty term -------------------------------------
+
+def test_reads_offline_csv_p_columns():
+    """The perception CSV (DERM-14) names columns p_<class>; the result must match prob_<class>."""
+    probs = {"akiec": 0.02, "bcc": 0.05, "bkl": 0.10, "df": 0.01, "mel": 0.31, "nv": 0.50, "vasc": 0.01}
+    a = ENGINE.assess({f"p_{k}": v for k, v in probs.items()} | {"p_malignant": 0.38}, age=50, site="back")
+    b = ENGINE.assess({f"prob_{k}": v for k, v in probs.items()}, age=50, site="back")
+    assert a["urgency"] == b["urgency"] and a["score"] == b["score"]
+    with pytest.raises(ValueError, match="columns"):
+        ENGINE.assess({"p_mel": 0.5}, age=50, site="back")
+
+
+@pytest.mark.parametrize("entropy, term", [(0.0, "low"), (0.2, "low"), (0.5, "medium"), (0.9, "high"), (1.0, "high")])
+def test_uncertainty_term_follows_the_rule_file(entropy, term):
+    c2 = ENGINE.assess(c1(0.1, 0, entropy))
+    assert c2["inputs"]["uncertainty_term"] == term
+    assert ENGINE.uncertainty_term(entropy) == term
