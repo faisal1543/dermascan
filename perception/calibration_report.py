@@ -33,12 +33,14 @@ from perception.labels import CLASSES
 from perception.select_model import load_runs
 
 MALIGNANT = ("mel", "bcc", "akiec")
+# name -> (members, TTA). The single models are the candidates that meet O6 on the demo laptop (DERM-28).
 CANDIDATES = {
-    "ensemble-all": ["convnext-small-288", "convnext-tiny", "convnext-tiny-384", "effnet-b0",
-                     "effnet-b3-300", "resnet18-384", "resnet18-baseline"],
-    "ensemble-top3": ["resnet18-384", "convnext-tiny-384", "resnet18-baseline"],
+    "ensemble-all": (["convnext-small-288", "convnext-tiny", "convnext-tiny-384", "effnet-b0",
+                      "effnet-b3-300", "resnet18-384", "resnet18-baseline"], "dihedral8"),
+    "ensemble-top3": (["resnet18-384", "convnext-tiny-384", "resnet18-baseline"], "dihedral8"),
+    "convnext-small-288-none": (["convnext-small-288"], "none"),
+    "resnet18-baseline-none": (["resnet18-baseline"], "none"),
 }
-TTA = "dihedral8"
 N_BINS = 15
 MIN_BIN_N = 10  # bins with fewer images are drawn hollow and unconnected in the plot (too noisy to read)
 
@@ -55,8 +57,11 @@ def ensemble(member_logits: list[np.ndarray], member_t: list[float], ens_t: floa
 
 
 def fit_ensemble(member_logits: list[np.ndarray], labels: np.ndarray) -> tuple[list[float], float]:
-    """Member temperatures, then the ensemble temperature, all by validation NLL (as in select_model)."""
+    """Member temperatures, then the ensemble temperature, all by validation NLL (as in select_model).
+    A single model has no ensemble step, so its ensemble temperature is 1."""
     member_t = [fit_temperature(lg, labels) for lg in member_logits]
+    if len(member_logits) == 1:
+        return member_t, 1.0
     mean = np.mean([softmax(lg, t) for lg, t in zip(member_logits, member_t)], axis=0)
     return member_t, fit_temperature(log_probs(mean), labels)
 
@@ -121,10 +126,10 @@ def c1_frame(probs: np.ndarray, image_ids, model_version: str) -> pd.DataFrame:
 def analyse(runs: dict, candidates: dict = CANDIDATES) -> dict:
     ref = next(iter(runs.values()))
     labels, lesion_ids, image_ids = ref["label"].astype(int), ref["lesion_id"], ref["image_id"]
-    out = {"n_images": int(len(labels)), "n_lesions": int(len(np.unique(lesion_ids))), "tta": TTA,
+    out = {"n_images": int(len(labels)), "n_lesions": int(len(np.unique(lesion_ids))),
            "n_bins": N_BINS, "candidates": {}}
-    for name, members in candidates.items():
-        logits = [runs[m][f"logits_{TTA}"] for m in members]
+    for name, (members, tta) in candidates.items():
+        logits = [runs[m][f"logits_{tta}"] for m in members]
         mt, et = fit_ensemble(logits, labels)
         before = ensemble(logits, [1.0] * len(logits), 1.0)
         after = ensemble(logits, mt, et)
@@ -136,7 +141,7 @@ def analyse(runs: dict, candidates: dict = CANDIDATES) -> dict:
                                  "ece_before": expected_calibration_error(softmax(lg, 1.0), labels, N_BINS),
                                  "ece_after": expected_calibration_error(softmax(lg, t), labels, N_BINS)})
         out["candidates"][name] = {
-            "members": members_info, "ensemble_temperature": round(et, 4),
+            "members": members_info, "tta": tta, "ensemble_temperature": round(et, 4),
             "ece_before": expected_calibration_error(before, labels, N_BINS),
             "ece_after": expected_calibration_error(after, labels, N_BINS),
             "ece_after_ci": [lo, hi],
@@ -155,8 +160,10 @@ def plot(result: dict, path: Path) -> None:
     import matplotlib.pyplot as plt
 
     names = list(result["candidates"])
-    fig, axes = plt.subplots(1, len(names), figsize=(5.2 * len(names), 4.8), squeeze=False)
-    for ax, name in zip(axes[0], names):
+    cols = min(len(names), 2)
+    rows = -(-len(names) // cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 4.6 * rows), squeeze=False)
+    for ax, name in zip(axes.ravel(), names):
         c = result["candidates"][name]
         ax.plot([0, 1], [0, 1], color="#9ca3af", lw=1, ls="--", label="perfect calibration")
         for key, colour, label in (("reliability_before", "#d97706", f"before (ECE {c['ece_before']:.3f})"),
@@ -167,7 +174,9 @@ def plot(result: dict, path: Path) -> None:
                     color=colour, lw=1.6, label=label)
             ax.scatter([b["confidence"] for b in small], [b["accuracy"] for b in small], s=18,
                        facecolors="none", edgecolors=colour, lw=1)
-        ax.set_title(f"{name} ({c['ensemble_temperature']:.2f} ensemble T)", fontsize=11)
+        t = (f"ensemble T {c['ensemble_temperature']:.2f}" if len(c["members"]) > 1
+             else f"T {c['members'][0]['temperature']:.2f}")
+        ax.set_title(f"{name} ({c['tta']}; {t})", fontsize=11)
         ax.set_xlabel("Confidence (top class)")
         ax.set_ylabel("Accuracy")
         ax.set_xlim(0, 1)
