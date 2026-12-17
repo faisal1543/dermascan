@@ -1,0 +1,45 @@
+{
+  "model_version": "cnn-ensemble-all-v1",
+  "tta": "dihedral8",
+  "ensemble_temperature": 0.6172,
+  "mel_threshold_validation": 0.3205,
+  "gradcam_member": "resnet18-384",
+  "members": [
+    {
+      "name": "convnext-small-288",
+      "checkpoint": "convnext-small-288.pt",
+      "temperature": 1.9939
+    },
+    {
+      "name": "convnext-tiny-384",
+      "checkpoint": "convnext-tiny-384.pt",
+      "temperature": 1.5267
+    },
+    {
+      "name": "convnext-tiny",
+      "checkpoint": "convnext-tiny.pt",
+      "temperature": 1.8078
+    },
+    {
+      "name": "effnet-b0",
+      "checkpoint": "effnet-b0.pt",
+      "temperature": 1.5037
+    },
+    {
+      "name": "effnet-b3-300",
+      "checkpoint": "effnet-b3-300.pt",
+      "temperature": 1.6431
+    },
+    {
+      "name": "resnet18-384",
+      "checkpoint": "resnet18-384.pt",
+      "temperature": 1.2926
+    },
+    {
+      "name": "resnet18-baseline",
+      "checkpoint": "resnet18-baseline.pt",
+      "temperature": 1.2938
+    }
+  ],
+  "source": "perception.select_model candidate ensemble-all|dihedral8; weights in weights"
+}
