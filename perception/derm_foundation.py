@@ -6,7 +6,8 @@ A linear classifier on frozen embeddings is the cheap way to use it (model card;
 
 Two steps:
 
-1. embed (TensorFlow, on Kaggle with GPU): train and validation images only, never test (Ground rule 2).
+1. embed (TensorFlow, CPU only: the published model is compiled for CPU; ~3 s per image on Kaggle,
+   about 7 h for train + val, resumable): train and validation images only, never test (Ground rule 2).
        python -m perception.derm_foundation embed --images /kaggle/input --out runs/derm22/embeddings.npz
    Needs HF_TOKEN in the environment (a read token from an account that accepted the terms).
 
@@ -57,9 +58,16 @@ def _png_448(path: Path) -> bytes:
     return buf.getvalue()
 
 
-def embed(images_root: Path, splits_csv: Path, out: Path, batch: int = 16) -> None:
-    import os
+def embed(images_root: Path, splits_csv: Path, out: Path, batch: int = 16, part_size: int = 512) -> None:
+    """Embeddings for train + val, saved in parts so a stopped run resumes where it left off.
 
+    The published SavedModel is a jax2tf export compiled for CPU only ("platform CUDA is not among the
+    platforms required by the module: [CPU]"), so the GPU is hidden. About 3 s per image on Kaggle's 4 CPUs.
+    """
+    import os
+    import time
+
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""  # before TensorFlow is imported
     import tensorflow as tf
     from huggingface_hub import snapshot_download
 
@@ -73,15 +81,27 @@ def embed(images_root: Path, splits_csv: Path, out: Path, batch: int = 16) -> No
         raise FileNotFoundError(f"{missing} train/val images not found under {images_root}")
     model_dir = snapshot_download(MODEL_ID, token=os.environ.get("HF_TOKEN"))
     infer = tf.saved_model.load(model_dir).signatures["serving_default"]
-    embs = []
-    for start in range(0, len(df), batch):
-        ids = df["image_id"].iloc[start:start + batch]
-        examples = tf.constant([_example(_png_448(index[i])) for i in ids])
-        embs.append(infer(inputs=examples)["embedding"].numpy().reshape(len(ids), -1).astype(np.float16))
-        if start % (batch * 50) == 0:
-            print(f"{start + len(ids)}/{len(df)}", flush=True)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out, embedding=np.concatenate(embs), image_id=df["image_id"].to_numpy(dtype=str),
+    parts_dir = out.parent / "parts"
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    n_parts = -(-len(df) // part_size)
+    for k in range(n_parts):
+        part = parts_dir / f"part_{k:03d}.npy"
+        if part.exists():
+            continue
+        ids = df["image_id"].iloc[k * part_size:(k + 1) * part_size].tolist()
+        embs = []
+        for start in range(0, len(ids), batch):
+            examples = tf.constant([_example(_png_448(index[i])) for i in ids[start:start + batch]])
+            e = infer(inputs=examples)["embedding"].numpy()
+            embs.append(e.reshape(e.shape[0], -1).astype(np.float16))
+        np.save(part, np.concatenate(embs))
+        done = min((k + 1) * part_size, len(df))
+        print(f"{done}/{len(df)} images, {(time.time() - t0) / 60:.1f} min", flush=True)
+    emb = np.concatenate([np.load(parts_dir / f"part_{k:03d}.npy") for k in range(n_parts)])
+    if len(emb) != len(df):
+        raise RuntimeError(f"{len(emb)} embeddings for {len(df)} images")
+    np.savez_compressed(out, embedding=emb, image_id=df["image_id"].to_numpy(dtype=str),
                         lesion_id=df["lesion_id"].to_numpy(dtype=str), split=df["split"].to_numpy(dtype=str),
                         label=df["dx"].map(CLASS_TO_INDEX).to_numpy())
 
