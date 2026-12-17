@@ -25,6 +25,11 @@ Top-label ECE, 15 equal-width bins. O5 target: ≤ 0.10.
 |---|---|---|---|---|---|
 | ensemble-all (7 models) | 0.039 | **0.023** | 0.019 to 0.042 | 0.024 | 0.62 |
 | ensemble-top3 | 0.019 | **0.021** | 0.019 to 0.042 | 0.018 | 0.75 |
+| convnext-small-288, no TTA | 0.089 | **0.016** | 0.015 to 0.040 | 0.022 | (single model, T 2.28) |
+| resnet18-baseline, no TTA | 0.076 | **0.031** | 0.025 to 0.056 | 0.032 | (single model, T 1.42) |
+
+The two single models are included because they are the candidates that meet O6 (under 3 s) on the demo
+laptop. The ensembles do not (DERM-28, `results/derm28_timing/`).
 
 Members (dihedral8 TTA), ECE before → after:
 
@@ -42,8 +47,8 @@ Members (dihedral8 TTA), ECE before → after:
 
 ## Reading
 
-- **O5 calibration is met on validation for both candidates, with margin:** ECE 0.021–0.023, and even the upper
-  end of the 95% CI (0.042) is well under 0.10. The cross-fitted ECE (temperatures fitted on half of the lesions
+- **O5 calibration is met on validation for every candidate, with margin:** ECE 0.016–0.031, and even the upper
+  end of the widest 95% CI (0.056) is well under 0.10. The cross-fitted ECE (temperatures fitted on half of the lesions
   and scored on the other half, both ways) is the same size. Fitting and scoring on the same images therefore
   did not flatter the result.
 - **Every single model is over-confident** (all T > 1) and temperature scaling cuts its ECE by 55–75%.
@@ -60,7 +65,7 @@ Members (dihedral8 TTA), ECE before → after:
 - `calibration.json`: every number above, plus the reliability-bin counts before and after.
 - `reliability.png`: reliability diagrams. Bins with fewer than 10 images are drawn hollow, because at low
   confidence they hold only a handful of images.
-- `val_predictions_ensemble-all.csv`, `val_predictions_ensemble-top3.csv`: **calibrated validation C1 CSVs** in
+- `val_predictions_<candidate>.csv` (one per candidate above): **calibrated validation C1 CSVs** in
   the v1.1 offline format (`image_id,dx,age,sex,localization,p_<class>,p_malignant,entropy,model_version`),
   one row per validation image. These are the inputs for tuning the fuzzy layer (DERM-27). Use the file for the
-  candidate the team serves. The O6 timing (DERM-28) decides which one.
+  candidate the team serves. The O6 timing (DERM-28) leaves the two single models.
