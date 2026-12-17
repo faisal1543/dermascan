@@ -9,6 +9,7 @@
         "p_malignant": 0.87,
         "p_mel": 0.85,
         "entropy": 0.3236,
+        "uncertainty_term": "low",
         "age": 64.0,
         "site": "back"
       },
@@ -42,6 +43,7 @@
         "p_malignant": 0.03,
         "p_mel": 0.02,
         "entropy": 0.2003,
+        "uncertainty_term": "low",
         "age": 30.0,
         "site": "trunk"
       },
@@ -67,6 +69,7 @@
         "p_malignant": 0.8,
         "p_mel": 0.02,
         "entropy": 0.4746,
+        "uncertainty_term": "medium",
         "age": 70.0,
         "site": "back"
       },
@@ -92,6 +95,7 @@
         "p_malignant": 0.8,
         "p_mel": 0.02,
         "entropy": 0.4746,
+        "uncertainty_term": "medium",
         "age": 70.0,
         "site": "face"
       },
@@ -125,6 +129,7 @@
         "p_malignant": 0.4,
         "p_mel": 0.35,
         "entropy": 0.6624,
+        "uncertainty_term": "high",
         "age": 28.0,
         "site": "lower extremity"
       },
@@ -158,6 +163,7 @@
         "p_malignant": 0.4,
         "p_mel": 0.35,
         "entropy": 0.6624,
+        "uncertainty_term": "high",
         "age": 72.0,
         "site": "lower extremity"
       },
@@ -199,6 +205,7 @@
         "p_malignant": 0.17,
         "p_mel": 0.07,
         "entropy": 0.8372,
+        "uncertainty_term": "high",
         "age": 45.0,
         "site": "chest"
       },
@@ -232,6 +239,7 @@
         "p_malignant": 0.4,
         "p_mel": 0.35,
         "entropy": 0.6624,
+        "uncertainty_term": "high",
         "age": null,
         "site": "unknown"
       },
@@ -265,6 +273,7 @@
         "p_malignant": 0.4,
         "p_mel": 0.2,
         "entropy": 0.9696,
+        "uncertainty_term": "high",
         "age": 50.0,
         "site": "hand"
       },
@@ -290,6 +299,7 @@
         "p_malignant": 0.06,
         "p_mel": 0.02,
         "entropy": 0.3878,
+        "uncertainty_term": "medium",
         "age": 66.0,
         "site": "face"
       },

@@ -7,5 +7,13 @@ Update weekly. Link to commits, issues, pull-request reviews, tests, documents o
 | Member | What I did | Evidence (links) |
 |---|---|---|
 | Alfaisal Khalid Abdulaziz Ahmed | | |
-| Abdelrahman Zakaria Mohamed | | |
+| Abdelrahman Zakaria Mohamed | DERM-9: fuzzy variables and 10 candidate rules with NICE NG12 sources (`docs/fuzzy-design.md`). DERM-11: contracts C1–C4 v1 and architecture sketch (`docs/contracts.md`, `docs/architecture.md`). DERM-12 + DERM-52: Mamdani fuzzy engine (`reasoning/fuzzy.py`), versioned rule file with a source on every rule, 10 fake cases, safety tests. DERM-46: reviewed PR #3. Reviewed #6 (ran the fuzzy layer on the DERM-14 validation outputs), #8, #9 and #10. | PRs #4, #5, #7; reviews on #3, #6, #8, #9, #10; Jira DERM-9, DERM-11, DERM-12, DERM-46, DERM-52 |
 | Maged Abdulsalam Al-Shami | Accepted repo invite. DERM-13: FastAPI skeleton (`/health`, `/api/assess`), input checks and error shape per C3, mocked perception wired to the fuzzy layer, tests. DERM-16: SQLite case log (C4), decision and case endpoints, review screen. | Jira DERM-13, DERM-16, DERM-47; branches `feature/DERM-13-api-skeleton`, `feature/DERM-16-review-screen` |
+
+## Week of 2026-12-14
+
+| Member | What I did | Evidence (links) |
+|---|---|---|
+| Alfaisal Khalid Abdulaziz Ahmed | | |
+| Abdelrahman Zakaria Mohamed | DERM-15: fuzzy layer v1 against the argmax and threshold baselines on validation (`reasoning/compare_baselines.py`, `results/derm15_fuzzy_v1/`); the engine reads the perception CSV and reports the uncertainty term. Contracts v1.1 edits agreed in review. DERM-20: requirements, acceptance criteria, architecture and method rationale in the design report. | Branches `feature/DERM-15-fuzzy-vs-baselines`, `docs/DERM-11-contracts-v1.1`; Jira DERM-15, DERM-20 |
+| Maged Abdulsalam Al-Shami | | |

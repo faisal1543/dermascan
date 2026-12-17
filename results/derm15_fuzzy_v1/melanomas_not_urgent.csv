@@ -1,0 +1,27 @@
+image_id,lesion_id,p_mel,p_malignant,entropy,uncertainty_term,age,localization,top_class,fuzzy_urgency,fuzzy_score,fuzzy_rules
+ISIC_0033805,HAM_0005040,0.4631,0.5947,0.5541,medium,40.0,upper extremity,mel,routine,64.5,R2;R1
+ISIC_0033874,HAM_0002732,0.4576,0.4672,0.4476,medium,65.0,chest,nv,routine,63.4,R2;R1
+ISIC_0029480,HAM_0004898,0.4547,0.4637,0.5637,medium,55.0,lower extremity,mel,routine,62.8,R2;R1
+ISIC_0027350,HAM_0002970,0.4421,0.4424,0.3648,low,60.0,chest,nv,routine,60.2,R2;R1
+ISIC_0032433,HAM_0005504,0.387,0.3871,0.489,medium,55.0,foot,nv,routine,50.0,R2
+ISIC_0033638,HAM_0005040,0.3518,0.3615,0.3887,medium,40.0,upper extremity,nv,routine,50.0,R2
+ISIC_0027480,HAM_0005504,0.3364,0.3376,0.3783,medium,55.0,foot,nv,routine,47.0,R2;R5
+ISIC_0025324,HAM_0004121,0.2844,0.2844,0.3099,low,45.0,lower extremity,nv,routine,37.3,R2;R5
+ISIC_0030356,HAM_0005481,0.2709,0.2723,0.3514,low,45.0,lower extremity,nv,routine,35.5,R2;R5
+ISIC_0028148,HAM_0003176,0.2015,0.2016,0.2642,low,85.0,chest,nv,monitor,25.2,R5;R2;R4
+ISIC_0029562,HAM_0005719,0.1982,0.2212,0.3912,medium,40.0,upper extremity,nv,monitor,25.9,R5;R2;R4
+ISIC_0028415,HAM_0000796,0.1609,0.161,0.2365,low,60.0,trunk,df,monitor,17.8,R5;R2
+ISIC_0032564,HAM_0000321,0.1543,0.3604,0.4971,medium,70.0,back,bkl,routine,50.0,R4;R2
+ISIC_0032733,HAM_0000321,0.1523,0.2541,0.421,medium,70.0,back,bkl,monitor,27.4,R5;R4;R2
+ISIC_0029453,HAM_0005719,0.1403,0.1403,0.2088,low,40.0,upper extremity,nv,monitor,15.5,R5
+ISIC_0033183,HAM_0000321,0.14,0.4037,0.5508,medium,70.0,back,bkl,routine,50.0,R4
+ISIC_0029216,HAM_0004153,0.1111,0.2004,0.5143,medium,80.0,foot,nv,monitor,16.6,R5;R4
+ISIC_0024410,HAM_0007530,0.0752,0.0769,0.2466,low,30.0,chest,nv,monitor,15.5,R5
+ISIC_0033881,HAM_0005545,0.0509,0.0531,0.3479,low,40.0,face,bkl,monitor,15.5,R5
+ISIC_0024918,HAM_0007530,0.05,0.05,0.1024,low,30.0,chest,nv,monitor,15.5,R5
+ISIC_0026996,HAM_0004121,0.0478,0.0478,0.0988,low,45.0,lower extremity,nv,monitor,15.5,R5
+ISIC_0026489,HAM_0004153,0.0327,0.0337,0.4143,medium,80.0,foot,bkl,monitor,15.5,R5
+ISIC_0034087,HAM_0005368,0.0252,0.0252,0.0625,low,45.0,chest,nv,monitor,15.5,R5
+ISIC_0030759,HAM_0001353,0.0191,0.0636,0.223,low,55.0,face,bkl,monitor,15.5,R5
+ISIC_0028493,HAM_0003534,0.0073,0.0087,0.0584,low,85.0,chest,df,monitor,15.5,R5
+ISIC_0026506,HAM_0000871,0.0003,0.0003,0.0028,low,40.0,trunk,vasc,monitor,15.5,R5
