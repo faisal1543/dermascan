@@ -62,7 +62,8 @@ def embed(images_root: Path, splits_csv: Path, out: Path, batch: int = 16, part_
     """Embeddings for train + val, saved in parts so a stopped run resumes where it left off.
 
     The published SavedModel is a jax2tf export compiled for CPU only ("platform CUDA is not among the
-    platforms required by the module: [CPU]"), so the GPU is hidden. About 3 s per image on Kaggle's 4 CPUs.
+    platforms required by the module: [CPU]"), so the GPU is hidden. About 3 s per image on the CPUs of a Kaggle
+    GPU T4 machine, 5.7 s in a CPU-only session (too slow for the 12-hour limit).
     """
     import os
     import time
