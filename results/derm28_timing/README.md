@@ -60,6 +60,19 @@ The app already serves any spec here: `DERMASCAN_ENSEMBLE=weights/single-convnex
 For DERM-27, the matching calibrated validation CSV is
 `results/derm53_calibration/val_predictions_convnext-small-288-none.csv`.
 
+## Other machines
+
+O6 is written as CPU time, so the demo-laptop CPU numbers above are the ones that test it. If the team demos on a
+stronger machine, time it the same way before deciding (and say in the report which machine O6 was measured on):
+
+```
+python scripts/time_ensemble.py --spec weights/ensemble-top3.json --spec weights/ensemble-all.json \
+    --spec weights/single-convnext-small-288-none.json --runs 20 --threads 6 --out results/derm28_timing/<machine>.json
+```
+
+Add `--device cuda` (NVIDIA gaming laptop, CUDA build of PyTorch) or `--device mps` (Apple-silicon MacBook) to see
+the GPU time as well. GPU numbers answer "how fast can the demo be", not O6 as written.
+
 ## Files
 
 `demo-laptop.json` (top-3 and all-7, default threads), `demo-laptop-top3-t6.json`, `demo-laptop-top3-t4.json`,
