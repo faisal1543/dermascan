@@ -36,18 +36,20 @@ Live form (one image, inside the API):
 | `p_malignant` | float 0–1 | `mel + bcc + akiec` |
 | `entropy` | float 0–1 | Shannon entropy ÷ ln 7 (0 = certain, 1 = uniform) |
 | `in_distribution` | bool | `false` when the Mahalanobis test on CNN features fails (proposal §3). The reasoning layer then returns `cannot_assess` |
-| `ood_score` | float | Mahalanobis distance; threshold set on validation images plus non-dermoscopic photos |
-| `heatmap_png_b64` | string | Grad-CAM for the top class, PNG, same aspect as the input |
+| `ood_score` | float or `null` | Mahalanobis distance; threshold set on validation images plus non-dermoscopic photos. `null` until the check lands (DERM-28) |
+| `heatmap_png_b64` | string or `null` | Grad-CAM for the top class, PNG, same aspect as the input. `null` while perception is mocked; the screen handles it |
 | `model_version` | string | Matches the GitHub Release holding the weights |
 
 Offline form (CSV, one row per validation or test image, for tuning the reasoning layer and for evaluation):
 
 ```
-image_id,lesion_id,dx,prob_akiec,prob_bcc,prob_bkl,prob_df,prob_mel,prob_nv,prob_vasc,p_malignant,entropy,model_version
+image_id,dx,age,sex,localization,p_akiec,p_bcc,p_bkl,p_df,p_mel,p_nv,p_vasc,p_malignant,entropy,model_version
 ```
 
-`lesion_id` and `dx` exist only in the offline CSV (for grouped confidence intervals and evaluation),
-never in the live API. Files: `results/val_predictions/<run>.csv`. The test file is written once, in DERM-32.
+`dx` and the metadata columns exist only in the offline CSV (for evaluation and for tuning the context rules),
+never in the live API. `lesion_id` comes from `splits/splits.csv` by `image_id`, for lesion-grouped CIs. The
+reasoning layer also accepts `prob_<class>` column names. Files: `results/<run>/val_predictions.csv`. The test
+file is written once, in DERM-32.
 
 ## C2: Reasoning output (fuzzy layer → API)
 
@@ -58,7 +60,7 @@ Produced by `reasoning.fuzzy.TriageEngine.assess(c1, age, site)` (DERM-12). Exam
 {
   "urgency": "urgent",
   "score": 65.0,
-  "inputs": {"p_malignant": 0.4, "p_mel": 0.35, "entropy": 0.6624, "age": 72.0, "site": "lower extremity"},
+  "inputs": {"p_malignant": 0.4, "p_mel": 0.35, "entropy": 0.6624, "uncertainty_term": "medium", "age": 72.0, "site": "lower extremity"},
   "fired_rules": [
     {"id": "F3", "kind": "floor", "text": "IF melanoma is medium AND age is older THEN urgency is at least urgent",
      "explanation": "Some melanoma evidence in an older patient: suspected-cancer referral.", "strength": 1.0, "applied": true},
@@ -73,7 +75,7 @@ Produced by `reasoning.fuzzy.TriageEngine.assess(c1, age, site)` (DERM-12). Exam
 |---|---|---|
 | `urgency` | enum | `urgent`, `routine`, `monitor` or `cannot_assess` |
 | `score` | float 0–100 or `null` | `null` only for `cannot_assess`; always inside the band of `urgency` (monitor < 35 ≤ routine < 65 ≤ urgent) |
-| `inputs` | object | Crisp inputs actually used; unknown age is `null`, unknown site is `"unknown"` |
+| `inputs` | object | Crisp inputs actually used; unknown age is `null`, unknown site is `"unknown"`. `uncertainty_term` (`low`, `medium`, `high`) is the uncertainty term with the highest membership under the rule file's breakpoints, so the screen never copies them |
 | `fired_rules` | list | Every rule with strength > 0, strongest first. `applied` (floor rules only) is true when strength ≥ 0.5 |
 | `rules_version` | string | `version` field of the rule file in `reasoning/rules/` |
 
@@ -93,8 +95,9 @@ The screen shows `explanation`, not `text`. `text` is for the audit log and the 
 - `final_decision`: `urgent`, `routine` or `monitor`. `override_reason` is required (non-empty) when
   `final_decision` differs from `c2.urgency`, and always required when `c2.urgency` is `cannot_assess` (O3).
 - `clinician`: the reviewer ID picked at session start (no login; a stated limitation).
-- A failed image check skips the CNN and returns `200` with `c2.urgency = "cannot_assess"`, so every
-  path still produces a case to confirm (proposal Figure 1). Malformed requests return errors.
+- A file that is not a decodable JPEG or PNG, or is over 10 MB, is rejected with an error (400 or 413) and no case
+  is created. An image that decodes but fails the out-of-distribution check gets `200` with
+  `c2.urgency = "cannot_assess"`, so it still produces a case for the clinician to confirm (proposal Figure 1, O3).
 
 Errors always use one shape: `{"error": "<code>", "message": "<human-readable>"}`.
 
@@ -103,9 +106,13 @@ Errors always use one shape: `{"error": "<code>", "message": "<human-readable>"}
 | 400 | `invalid_image` | Not a decodable JPEG or PNG |
 | 413 | `image_too_large` | Over 10 MB |
 | 422 | `invalid_age` / `invalid_site` | Out of range or not in the list |
+| 422 | `invalid_clinician` | Reviewer ID missing, blank or over 64 characters |
+| 422 | `invalid_decision` | `final_decision` is not `urgent`, `routine` or `monitor` |
+| 422 | `invalid_request` | A required field is missing or malformed (for example no `image`) |
 | 422 | `override_reason_required` | Override or `cannot_assess` with no reason |
 | 404 | `case_not_found` | Unknown `case_id` |
 | 409 | `decision_already_recorded` | A case is decided once; a later change is a new case |
+| 500 | `internal_error` | Anything unexpected; no stack trace is shown |
 
 ## C4: Case-log table (SQLite)
 
@@ -143,3 +150,15 @@ machine and is deleted at project end (proposal §6).
    for `cannot_assess` decisions, added error codes and HTTP statuses, added the "not a diagnosis" notice.
 4. C4: renamed `urgency` → `recommended_urgency` (so overrides are a simple comparison), renamed `timestamp`
    → `created_at`, added `decided_at` and `in_distribution`, and gave types.
+
+## v1.1 edits (Dec 2026, agreed in the reviews of #5, #6 and #8)
+
+No change to the design; the document now matches the code.
+
+1. C1: offline CSV uses `p_<class>` names and carries `age`, `sex`, `localization` (Alfaisal, #5/#6);
+   `ood_score` and `heatmap_png_b64` may be `null` until DERM-28 (Maged, #5).
+2. C2: `inputs.uncertainty_term` added, so the screen labels uncertainty from the rule file (Maged, #9; DERM-15).
+3. C3: the image-check sentence no longer contradicts the error table (decode failure 400, out-of-distribution
+   200 `cannot_assess`); added `invalid_clinician`, `invalid_decision`, `invalid_request` (Maged, #5/#8) and
+   `internal_error` (DERM-54).
+4. Open: whether C4 gets an `assessed_by` column (uploader as well as decider). To decide at a weekly meeting.
