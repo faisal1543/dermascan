@@ -11,7 +11,7 @@ Operating point: melanoma is predicted when P(mel) >= t (t = largest threshold w
 recall >= 0.80, perception/select_model.py), otherwise the most likely other class. Argmax results are also
 given for the whole set.
 
-Proposed rules (APPROVAL REQUIRED, they are not in the proposal):
+Minimum-count rules (not in the proposal; approved by the project lead on 18 Dec 2026, rationale in docs/test-protocol.md):
   - seven-class balanced accuracy is reported for a subgroup only when every class has >= MIN_CLASS_N images;
   - a melanoma-recall gap is computed only between groups with >= MIN_MEL_N melanomas;
   - an ECE gap only between groups with >= MIN_ECE_N images.
