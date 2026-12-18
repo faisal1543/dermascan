@@ -104,3 +104,33 @@ def test_single_pass_calls_the_model_once_with_the_spec_temperature():
     assert fake.calls == 1
     assert np.allclose(list(out["probs"].values()), expected)
     assert out["model_version"] == "cnn-single-v1" and out["heatmap_source"] == "a"
+
+
+def test_spec_checks_the_release_hash(tmp_path):
+    import hashlib
+    import json as _json
+
+    import pytest as _pytest
+
+    from perception.ensemble import load_spec
+    ckpt = tmp_path / "m.pt"
+    ckpt.write_bytes(b"weights")
+    good = hashlib.sha256(b"weights").hexdigest()
+    spec = {"model_version": "x", "tta": "none", "ensemble_temperature": 1.0,
+            "members": [{"name": "m", "checkpoint": "m.pt", "temperature": 1.0, "sha256": good}]}
+    (tmp_path / "s.json").write_text(_json.dumps(spec))
+    assert load_spec(tmp_path / "s.json")["members"][0]["sha256"] == good
+    spec["members"][0]["sha256"] = "0" * 64
+    (tmp_path / "s.json").write_text(_json.dumps(spec))
+    with _pytest.raises(ValueError, match="release hash"):
+        load_spec(tmp_path / "s.json")
+
+
+def test_served_spec_pins_the_release_weights():
+    import json as _json
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "weights"
+    spec = _json.loads((root / "single-resnet18-baseline-none.json").read_text())
+    sums = dict(reversed(line.split()) for line in (root / "SHA256SUMS.txt").read_text().splitlines())
+    assert spec["members"][0]["sha256"] == sums["resnet18-baseline.pt"]
+    assert spec["mel_threshold_validation"] == 0.418356
