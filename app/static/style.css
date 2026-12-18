@@ -32,7 +32,7 @@ button.link { margin: 0 0 0 6px; padding: 0; background: none; color: var(--acce
 .refer { margin: 10px 0 0; padding: 10px 14px; background: #f2f4f7; border-left: 4px solid var(--cannot); border-radius: 4px; }
 .images { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
 .images figure { margin: 0; flex: 1 1 220px; max-width: 340px; }
-.images img { width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+.images img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .images figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
 #reasons { padding-left: 20px; } #reasons li { margin: 4px 0; }
 .tag { font-size: 12px; color: var(--muted); }

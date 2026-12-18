@@ -110,3 +110,4 @@ def test_screen_explains_each_reason_and_hides_the_heatmap_for_cannot_assess():
     for reason in ("blurry", "out_of_scope"):
         assert f"  {reason}:" in js
     assert "Boolean(c1.heatmap_png_b64) && !cannot" in js
+    assert "table.hidden = cannot" in js and "if (!cannot) Object.entries(c1.probs)" in js

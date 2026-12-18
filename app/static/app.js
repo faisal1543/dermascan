@@ -147,10 +147,15 @@ function showResult(r) {
     ruleList.appendChild(li);
   });
 
-  $("uncertainty-line").textContent = `Uncertainty: ${uncertaintyLevel(c1, c2)} (normalised entropy ${c1.entropy}).`;
+  // No class label or probability is shown for an image that failed the out-of-scope check
+  // (proposal Section 3: the check runs "before any label is shown").
+  $("uncertainty-line").textContent = cannot
+    ? "No class probabilities are shown for an image that could not be assessed."
+    : `Uncertainty: ${uncertaintyLevel(c1, c2)} (normalised entropy ${c1.entropy}).`;
   const table = $("probs-table");
   table.replaceChildren();
-  Object.entries(c1.probs).sort((a, b) => b[1] - a[1]).forEach(([cls, p]) => {
+  table.hidden = cannot;
+  if (!cannot) Object.entries(c1.probs).sort((a, b) => b[1] - a[1]).forEach(([cls, p]) => {
     const tr = table.insertRow();
     tr.insertCell().textContent = CLASS_NAMES[cls] || cls;
     const barCell = tr.insertCell();
