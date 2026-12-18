@@ -108,7 +108,7 @@ prototype) so the demo runs a fixed version.
 | Leaking internals | One error shape; unexpected errors are logged server-side and return `internal_error` with no stack trace | `app/main.py` | Test with a failing service |
 | Secrets in the repository | The app needs no keys. The Hugging Face token for Derm Foundation lives only in Kaggle secrets; `.env` is git-ignored | `.gitignore` | Repository check before each tag |
 | Unattributed decisions | Reviewer ID required on every assessment and decision; a case can be decided once | `app/validation.py`, `app/caselog.py` | 409 test |
-| Licence breach | HAM10000 and the weights trained on it are CC BY-NC 4.0: non-commercial use only. Caltech 101 (OOD photos) is CC BY 4.0. Derm Foundation is used under Google's Health AI Developer Foundations terms, for comparison only | `data/README.md` | |
+| Licence breach | HAM10000 is non-commercial only (Kaggle copy used: CC BY-NC-SA 4.0; upstream Dataverse: CC BY-NC 4.0). The trained weights have no licence assigned and are kept private (`docs/decisions/licensing.md`). Caltech 101 (OOD photos) is CC BY 4.0. Derm Foundation is used under Google's Health AI Developer Foundations terms, for comparison only | `data/README.md` | |
 | Supply-chain drift | Dependencies pinned; CI runs the tests on every pull request | `requirements*.txt`, GitHub Actions | CI history |
 
 **Residual risks, stated plainly.** There is no real login, so a reviewer ID can be typed by anyone at
