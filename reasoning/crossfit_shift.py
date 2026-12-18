@@ -59,7 +59,10 @@ def rates(u: pd.Series, d: pd.DataFrame) -> dict:
 def select(urg, d, target: float):
     ok = [s for s in SHIFTS if (urg[s][d["is_mel"]] == "urgent").mean() >= target
           and urg[s][d["is_malignant"]].isin(["urgent", "routine"]).mean() >= O2_MAL]
-    return max(ok) if ok else None  # the smallest move from the current rules
+    # the smallest move from the current rules (|shift|); equal moves keep the order of SHIFTS.
+    # Corrected 18 Dec: the first version returned max(ok), the most positive qualifying shift, which is not the
+    # smallest move whenever a loosening shift (+0.05) also qualified.
+    return min(ok, key=lambda s: (abs(s), SHIFTS.index(s))) if ok else None
 
 
 def summary(vals) -> dict:

@@ -1,0 +1,201 @@
+repeat,fold,procedure,feasible,reason,shift_chosen,train_max_mal_referred,mel_urgent_k,mel_urgent_n,mel_urgent_rate,mal_referred_k,mal_referred_n,mal_referred_rate,ben_urgent_k,ben_urgent_n,ben_urgent_rate,ben_referred_k,ben_referred_n,ben_referred_rate
+0,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.994,51,65,0.7846,122,127,0.9606,102,604,0.1689,177,604,0.293
+0,0,current rules (no shift),True,current,0.0,,51,65,0.7846,122,127,0.9606,102,604,0.1689,177,604,0.293
+0,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9764,89,101,0.8812,159,166,0.9578,92,606,0.1518,189,606,0.3119
+0,1,current rules (no shift),True,current,0.0,,89,101,0.8812,159,166,0.9578,92,606,0.1518,189,606,0.3119
+1,0,malignancy shift (target 95% on training half),True,feasible,0.0,1.0,69,83,0.8313,147,153,0.9608,89,601,0.1481,179,601,0.2978
+1,0,current rules (no shift),True,current,0.0,,69,83,0.8313,147,153,0.9608,89,601,0.1481,179,601,0.2978
+1,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9739,71,83,0.8554,134,140,0.9571,105,609,0.1724,187,609,0.3071
+1,1,current rules (no shift),True,current,0.0,,71,83,0.8554,134,140,0.9571,105,609,0.1724,187,609,0.3071
+2,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9822,61,70,0.8714,119,124,0.9597,100,625,0.16,199,625,0.3184
+2,0,current rules (no shift),True,current,0.0,,61,70,0.8714,119,124,0.9597,100,625,0.16,199,625,0.3184
+2,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9919,79,96,0.8229,162,169,0.9586,94,585,0.1607,167,585,0.2855
+2,1,current rules (no shift),True,current,0.0,,79,96,0.8229,162,169,0.9586,94,585,0.1607,167,585,0.2855
+3,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9926,74,88,0.8409,151,158,0.9557,86,602,0.1429,164,602,0.2724
+3,0,current rules (no shift),True,current,0.0,,74,88,0.8409,151,158,0.9557,86,602,0.1429,164,602,0.2724
+3,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.981,66,78,0.8462,130,135,0.963,108,608,0.1776,202,608,0.3322
+3,1,current rules (no shift),True,current,0.0,,66,78,0.8462,130,135,0.963,108,608,0.1776,202,608,0.3322
+4,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9848,77,86,0.8953,156,161,0.9689,91,587,0.155,181,587,0.3083
+4,0,current rules (no shift),True,current,0.0,,77,86,0.8953,156,161,0.9689,90,587,0.1533,169,587,0.2879
+4,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9876,63,80,0.7875,125,132,0.947,104,623,0.1669,197,623,0.3162
+4,1,current rules (no shift),True,current,0.0,,63,80,0.7875,125,132,0.947,104,623,0.1669,197,623,0.3162
+5,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9921,84,97,0.866,160,166,0.9639,93,598,0.1555,183,598,0.306
+5,0,current rules (no shift),True,current,0.0,,84,97,0.866,160,166,0.9639,93,598,0.1555,183,598,0.306
+5,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9819,56,69,0.8116,121,127,0.9528,101,612,0.165,183,612,0.299
+5,1,current rules (no shift),True,current,0.0,,56,69,0.8116,121,127,0.9528,101,612,0.165,183,612,0.299
+6,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9933,75,88,0.8523,137,143,0.958,86,597,0.1441,171,597,0.2864
+6,0,current rules (no shift),True,current,0.0,,75,88,0.8523,137,143,0.958,86,597,0.1441,171,597,0.2864
+6,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.979,65,78,0.8333,144,150,0.96,108,613,0.1762,195,613,0.3181
+6,1,current rules (no shift),True,current,0.0,,65,78,0.8333,144,150,0.96,108,613,0.1762,195,613,0.3181
+7,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9848,79,91,0.8681,154,161,0.9565,86,581,0.148,164,581,0.2823
+7,0,current rules (no shift),True,current,0.0,,79,91,0.8681,154,161,0.9565,86,581,0.148,164,581,0.2823
+7,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9876,61,75,0.8133,127,132,0.9621,108,629,0.1717,202,629,0.3211
+7,1,current rules (no shift),True,current,0.0,,61,75,0.8133,127,132,0.9621,108,629,0.1717,202,629,0.3211
+8,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,67,81,0.8272,132,140,0.9429,89,595,0.1496,170,595,0.2857
+8,0,current rules (no shift),True,current,0.0,,67,81,0.8272,132,140,0.9429,89,595,0.1496,170,595,0.2857
+8,1,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9786,73,85,0.8588,149,153,0.9739,106,615,0.1724,202,615,0.3285
+8,1,current rules (no shift),True,current,0.0,,73,85,0.8588,149,153,0.9739,105,615,0.1707,196,615,0.3187
+9,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9871,62,73,0.8493,134,138,0.971,85,618,0.1375,182,618,0.2945
+9,0,current rules (no shift),True,current,0.0,,62,73,0.8493,134,138,0.971,84,618,0.1359,174,618,0.2816
+9,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9855,78,93,0.8387,147,155,0.9484,110,592,0.1858,192,592,0.3243
+9,1,current rules (no shift),True,current,0.0,,78,93,0.8387,147,155,0.9484,110,592,0.1858,192,592,0.3243
+10,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9924,91,99,0.9192,155,162,0.9568,94,591,0.1591,180,591,0.3046
+10,0,current rules (no shift),True,current,0.0,,91,99,0.9192,155,162,0.9568,94,591,0.1591,180,591,0.3046
+10,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9815,49,67,0.7313,126,131,0.9618,100,619,0.1616,186,619,0.3005
+10,1,current rules (no shift),True,current,0.0,,49,67,0.7313,126,131,0.9618,100,619,0.1616,186,619,0.3005
+11,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,67,79,0.8481,133,138,0.9638,96,607,0.1582,189,607,0.3114
+11,0,current rules (no shift),True,current,0.0,,67,79,0.8481,133,138,0.9638,96,607,0.1582,189,607,0.3114
+11,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9783,73,87,0.8391,148,155,0.9548,98,603,0.1625,177,603,0.2935
+11,1,current rules (no shift),True,current,0.0,,73,87,0.8391,148,155,0.9548,98,603,0.1625,177,603,0.2935
+12,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9847,82,92,0.8913,158,162,0.9753,96,579,0.1658,196,579,0.3385
+12,0,current rules (no shift),True,current,0.0,,82,92,0.8913,157,162,0.9691,94,579,0.1623,172,579,0.2971
+12,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9877,58,74,0.7838,124,131,0.9466,100,631,0.1585,194,631,0.3074
+12,1,current rules (no shift),True,current,0.0,,58,74,0.7838,124,131,0.9466,100,631,0.1585,194,631,0.3074
+13,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9784,73,81,0.9012,150,154,0.974,98,597,0.1642,210,597,0.3518
+13,0,current rules (no shift),True,current,0.0,,73,81,0.9012,150,154,0.974,95,597,0.1591,181,597,0.3032
+13,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,67,85,0.7882,131,139,0.9424,99,613,0.1615,185,613,0.3018
+13,1,current rules (no shift),True,current,0.0,,67,85,0.7882,131,139,0.9424,99,613,0.1615,185,613,0.3018
+14,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9868,65,76,0.8553,133,141,0.9433,97,597,0.1625,182,597,0.3049
+14,0,current rules (no shift),True,current,0.0,,65,76,0.8553,133,141,0.9433,97,597,0.1625,182,597,0.3049
+14,1,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9858,75,90,0.8333,148,152,0.9737,98,613,0.1599,194,613,0.3165
+14,1,current rules (no shift),True,current,0.0,,75,90,0.8333,148,152,0.9737,97,613,0.1582,184,613,0.3002
+15,0,malignancy shift (target 95% on training half),True,feasible,0.0,1.0,78,95,0.8211,161,171,0.9415,86,600,0.1433,176,600,0.2933
+15,0,current rules (no shift),True,current,0.0,,78,95,0.8211,161,171,0.9415,86,600,0.1433,176,600,0.2933
+15,1,malignancy shift (target 95% on training half),True,feasible,-0.15,0.9766,62,71,0.8732,121,122,0.9918,109,610,0.1787,237,610,0.3885
+15,1,current rules (no shift),True,current,0.0,,62,71,0.8732,120,122,0.9836,108,610,0.177,190,610,0.3115
+16,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9742,68,76,0.8947,134,138,0.971,103,622,0.1656,194,622,0.3119
+16,0,current rules (no shift),True,current,0.0,,68,76,0.8947,134,138,0.971,102,622,0.164,187,622,0.3006
+16,1,malignancy shift (target 95% on training half),True,feasible,0.0,1.0,72,90,0.8,147,155,0.9484,92,588,0.1565,179,588,0.3044
+16,1,current rules (no shift),True,current,0.0,,72,90,0.8,147,155,0.9484,92,588,0.1565,179,588,0.3044
+17,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9923,79,95,0.8316,155,163,0.9509,102,608,0.1678,175,608,0.2878
+17,0,current rules (no shift),True,current,0.0,,79,95,0.8316,155,163,0.9509,102,608,0.1678,175,608,0.2878
+17,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9816,61,71,0.8592,126,130,0.9692,92,602,0.1528,191,602,0.3173
+17,1,current rules (no shift),True,current,0.0,,61,71,0.8592,126,130,0.9692,92,602,0.1528,191,602,0.3173
+18,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.987,70,85,0.8235,134,139,0.964,98,617,0.1588,191,617,0.3096
+18,0,current rules (no shift),True,current,0.0,,70,85,0.8235,134,139,0.964,98,617,0.1588,191,617,0.3096
+18,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9856,70,81,0.8642,147,154,0.9545,96,593,0.1619,175,593,0.2951
+18,1,current rules (no shift),True,current,0.0,,70,81,0.8642,147,154,0.9545,96,593,0.1619,175,593,0.2951
+19,0,malignancy shift (target 95% on training half),True,feasible,-0.175,0.9776,75,81,0.9259,158,159,0.9937,92,593,0.1551,242,593,0.4081
+19,0,current rules (no shift),True,current,0.0,,75,81,0.9259,156,159,0.9811,90,593,0.1518,179,593,0.3019
+19,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9937,65,85,0.7647,125,134,0.9328,104,617,0.1686,187,617,0.3031
+19,1,current rules (no shift),True,current,0.0,,65,85,0.7647,125,134,0.9328,104,617,0.1686,187,617,0.3031
+20,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9811,58,67,0.8657,129,134,0.9627,98,616,0.1591,193,616,0.3133
+20,0,current rules (no shift),True,current,0.0,,58,67,0.8657,129,134,0.9627,98,616,0.1591,193,616,0.3133
+20,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9925,82,99,0.8283,152,159,0.956,96,594,0.1616,173,594,0.2912
+20,1,current rules (no shift),True,current,0.0,,82,99,0.8283,152,159,0.956,96,594,0.1616,173,594,0.2912
+21,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9853,71,91,0.7802,149,157,0.949,99,617,0.1605,174,617,0.282
+21,0,current rules (no shift),True,current,0.0,,71,91,0.7802,149,157,0.949,99,617,0.1605,174,617,0.282
+21,1,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9873,69,75,0.92,133,136,0.9779,97,593,0.1636,223,593,0.3761
+21,1,current rules (no shift),True,current,0.0,,69,75,0.92,132,136,0.9706,95,593,0.1602,192,593,0.3238
+22,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.981,76,83,0.9157,132,135,0.9778,86,591,0.1455,203,591,0.3435
+22,0,current rules (no shift),True,current,0.0,,76,83,0.9157,131,135,0.9704,86,591,0.1455,166,591,0.2809
+22,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9926,64,83,0.7711,150,158,0.9494,108,619,0.1745,200,619,0.3231
+22,1,current rules (no shift),True,current,0.0,,64,83,0.7711,150,158,0.9494,108,619,0.1745,200,619,0.3231
+23,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.984,82,92,0.8913,162,168,0.9643,105,599,0.1753,178,599,0.2972
+23,0,current rules (no shift),True,current,0.0,,82,92,0.8913,162,168,0.9643,105,599,0.1753,178,599,0.2972
+23,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9881,58,74,0.7838,119,125,0.952,89,611,0.1457,188,611,0.3077
+23,1,current rules (no shift),True,current,0.0,,58,74,0.7838,119,125,0.952,89,611,0.1457,188,611,0.3077
+24,0,malignancy shift (target 95% on training half),True,feasible,0.0,1.0,86,97,0.8866,170,177,0.9605,93,594,0.1566,181,594,0.3047
+24,0,current rules (no shift),True,current,0.0,,86,97,0.8866,170,177,0.9605,93,594,0.1566,181,594,0.3047
+24,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9774,54,69,0.7826,111,116,0.9569,101,616,0.164,185,616,0.3003
+24,1,current rules (no shift),True,current,0.0,,54,69,0.7826,111,116,0.9569,101,616,0.164,185,616,0.3003
+25,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9818,60,70,0.8571,125,128,0.9766,99,632,0.1566,202,632,0.3196
+25,0,current rules (no shift),True,current,0.0,,60,70,0.8571,125,128,0.9766,99,632,0.1566,192,632,0.3038
+25,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9922,80,96,0.8333,156,165,0.9455,95,578,0.1644,174,578,0.301
+25,1,current rules (no shift),True,current,0.0,,80,96,0.8333,156,165,0.9455,95,578,0.1644,174,578,0.301
+26,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9868,75,88,0.8523,135,141,0.9574,95,626,0.1518,189,626,0.3019
+26,0,current rules (no shift),True,current,0.0,,75,88,0.8523,135,141,0.9574,95,626,0.1518,189,626,0.3019
+26,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9858,65,78,0.8333,146,152,0.9605,99,584,0.1695,177,584,0.3031
+26,1,current rules (no shift),True,current,0.0,,65,78,0.8333,146,152,0.9605,99,584,0.1695,177,584,0.3031
+27,0,malignancy shift (target 95% on training half),True,feasible,-0.15,0.9753,61,69,0.8841,131,131,1.0,93,608,0.153,240,608,0.3947
+27,0,current rules (no shift),True,current,0.0,,61,69,0.8841,129,131,0.9847,90,608,0.148,175,608,0.2878
+27,1,malignancy shift (target 95% on training half),True,feasible,0.0,1.0,79,97,0.8144,152,162,0.9383,104,602,0.1728,191,602,0.3173
+27,1,current rules (no shift),True,current,0.0,,79,97,0.8144,152,162,0.9383,104,602,0.1728,191,602,0.3173
+28,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,60,69,0.8696,134,139,0.964,106,626,0.1693,191,626,0.3051
+28,0,current rules (no shift),True,current,0.0,,60,69,0.8696,134,139,0.964,106,626,0.1693,191,626,0.3051
+28,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9784,80,97,0.8247,147,154,0.9545,88,584,0.1507,175,584,0.2997
+28,1,current rules (no shift),True,current,0.0,,80,97,0.8247,147,154,0.9545,88,584,0.1507,175,584,0.2997
+29,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9929,74,88,0.8409,148,153,0.9673,108,607,0.1779,180,607,0.2965
+29,0,current rules (no shift),True,current,0.0,,74,88,0.8409,148,153,0.9673,108,607,0.1779,180,607,0.2965
+29,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9804,66,78,0.8462,133,140,0.95,86,603,0.1426,186,603,0.3085
+29,1,current rules (no shift),True,current,0.0,,66,78,0.8462,133,140,0.95,86,603,0.1426,186,603,0.3085
+30,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9862,64,76,0.8421,142,148,0.9595,80,595,0.1345,172,595,0.2891
+30,0,current rules (no shift),True,current,0.0,,64,76,0.8421,142,148,0.9595,80,595,0.1345,172,595,0.2891
+30,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9865,76,90,0.8444,139,145,0.9586,114,615,0.1854,194,615,0.3154
+30,1,current rules (no shift),True,current,0.0,,76,90,0.8444,139,145,0.9586,114,615,0.1854,194,615,0.3154
+31,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9933,56,75,0.7467,136,143,0.951,105,616,0.1705,188,616,0.3052
+31,0,current rules (no shift),True,current,0.0,,56,75,0.7467,136,143,0.951,105,616,0.1705,188,616,0.3052
+31,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.979,84,91,0.9231,145,150,0.9667,89,594,0.1498,178,594,0.2997
+31,1,current rules (no shift),True,current,0.0,,84,91,0.9231,145,150,0.9667,89,594,0.1498,178,594,0.2997
+32,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9874,63,71,0.8873,129,134,0.9627,88,575,0.153,150,575,0.2609
+32,0,current rules (no shift),True,current,0.0,,63,71,0.8873,129,134,0.9627,88,575,0.153,150,575,0.2609
+32,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9851,77,95,0.8105,152,159,0.956,106,635,0.1669,216,635,0.3402
+32,1,current rules (no shift),True,current,0.0,,77,95,0.8105,152,159,0.956,106,635,0.1669,216,635,0.3402
+33,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9934,64,79,0.8101,134,141,0.9504,94,633,0.1485,195,633,0.3081
+33,0,current rules (no shift),True,current,0.0,,64,79,0.8101,134,141,0.9504,94,633,0.1485,195,633,0.3081
+33,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9787,76,87,0.8736,147,152,0.9671,100,577,0.1733,171,577,0.2964
+33,1,current rules (no shift),True,current,0.0,,76,87,0.8736,147,152,0.9671,100,577,0.1733,171,577,0.2964
+34,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9856,71,86,0.8256,147,154,0.9545,92,598,0.1538,176,598,0.2943
+34,0,current rules (no shift),True,current,0.0,,71,86,0.8256,147,154,0.9545,92,598,0.1538,176,598,0.2943
+34,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.987,69,80,0.8625,134,139,0.964,102,612,0.1667,190,612,0.3105
+34,1,current rules (no shift),True,current,0.0,,69,80,0.8625,134,139,0.964,102,612,0.1667,190,612,0.3105
+35,0,malignancy shift (target 95% on training half),True,feasible,-0.15,0.9804,73,84,0.869,138,140,0.9857,104,620,0.1677,252,620,0.4065
+35,0,current rules (no shift),True,current,0.0,,73,84,0.869,138,140,0.9857,103,620,0.1661,191,620,0.3081
+35,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9929,67,82,0.8171,143,153,0.9346,91,590,0.1542,175,590,0.2966
+35,1,current rules (no shift),True,current,0.0,,67,82,0.8171,143,153,0.9346,91,590,0.1542,175,590,0.2966
+36,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9934,56,71,0.7887,133,141,0.9433,103,610,0.1689,190,610,0.3115
+36,0,current rules (no shift),True,current,0.0,,56,71,0.7887,133,141,0.9433,103,610,0.1689,190,610,0.3115
+36,1,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9787,84,95,0.8842,149,152,0.9803,93,600,0.155,211,600,0.3517
+36,1,current rules (no shift),True,current,0.0,,84,95,0.8842,148,152,0.9737,91,600,0.1517,176,600,0.2933
+37,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9879,62,74,0.8378,123,128,0.9609,87,617,0.141,177,617,0.2869
+37,0,current rules (no shift),True,current,0.0,,62,74,0.8378,123,128,0.9609,87,617,0.141,177,617,0.2869
+37,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9844,78,92,0.8478,158,165,0.9576,107,593,0.1804,189,593,0.3187
+37,1,current rules (no shift),True,current,0.0,,78,92,0.8478,158,165,0.9576,107,593,0.1804,189,593,0.3187
+38,0,malignancy shift (target 95% on training half),True,feasible,-0.15,0.9793,72,81,0.8889,147,148,0.9932,96,614,0.1564,241,614,0.3925
+38,0,current rules (no shift),True,current,0.0,,72,81,0.8889,146,148,0.9865,94,614,0.1531,193,614,0.3143
+38,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9932,68,85,0.8,135,145,0.931,100,596,0.1678,173,596,0.2903
+38,1,current rules (no shift),True,current,0.0,,68,85,0.8,135,145,0.931,100,596,0.1678,173,596,0.2903
+39,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9873,75,85,0.8824,131,135,0.9704,102,603,0.1692,198,603,0.3284
+39,0,current rules (no shift),True,current,0.0,,75,85,0.8824,131,135,0.9704,101,603,0.1675,189,603,0.3134
+39,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9852,65,81,0.8025,150,158,0.9494,93,607,0.1532,177,607,0.2916
+39,1,current rules (no shift),True,current,0.0,,65,81,0.8025,150,158,0.9494,93,607,0.1532,177,607,0.2916
+40,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9877,63,76,0.8289,124,131,0.9466,90,579,0.1554,162,579,0.2798
+40,0,current rules (no shift),True,current,0.0,,63,76,0.8289,124,131,0.9466,90,579,0.1554,162,579,0.2798
+40,1,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9847,77,90,0.8556,157,162,0.9691,105,631,0.1664,209,631,0.3312
+40,1,current rules (no shift),True,current,0.0,,77,90,0.8556,157,162,0.9691,104,631,0.1648,204,631,0.3233
+41,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9862,70,83,0.8434,142,148,0.9595,96,613,0.1566,169,613,0.2757
+41,0,current rules (no shift),True,current,0.0,,70,83,0.8434,142,148,0.9595,96,613,0.1566,169,613,0.2757
+41,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9865,70,83,0.8434,139,145,0.9586,98,597,0.1642,197,597,0.33
+41,1,current rules (no shift),True,current,0.0,,70,83,0.8434,139,145,0.9586,98,597,0.1642,197,597,0.33
+42,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9848,80,98,0.8163,152,161,0.9441,93,593,0.1568,176,593,0.2968
+42,0,current rules (no shift),True,current,0.0,,80,98,0.8163,152,161,0.9441,93,593,0.1568,176,593,0.2968
+42,1,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9876,60,68,0.8824,129,132,0.9773,101,617,0.1637,200,617,0.3241
+42,1,current rules (no shift),True,current,0.0,,60,68,0.8824,129,132,0.9773,101,617,0.1637,190,617,0.3079
+43,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9925,68,82,0.8293,155,159,0.9748,98,598,0.1639,226,598,0.3779
+43,0,current rules (no shift),True,current,0.0,,68,82,0.8293,154,159,0.9686,95,598,0.1589,191,598,0.3194
+43,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9811,72,84,0.8571,127,134,0.9478,99,612,0.1618,175,612,0.2859
+43,1,current rules (no shift),True,current,0.0,,72,84,0.8571,127,134,0.9478,99,612,0.1618,175,612,0.2859
+44,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9863,67,80,0.8375,141,147,0.9592,94,607,0.1549,183,607,0.3015
+44,0,current rules (no shift),True,current,0.0,,67,80,0.8375,141,147,0.9592,94,607,0.1549,183,607,0.3015
+44,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9864,73,86,0.8488,140,146,0.9589,100,603,0.1658,183,603,0.3035
+44,1,current rules (no shift),True,current,0.0,,73,86,0.8488,140,146,0.9589,100,603,0.1658,183,603,0.3035
+45,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9783,81,92,0.8804,149,155,0.9613,89,589,0.1511,178,589,0.3022
+45,0,current rules (no shift),True,current,0.0,,81,92,0.8804,149,155,0.9613,89,589,0.1511,178,589,0.3022
+45,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,59,74,0.7973,132,138,0.9565,105,621,0.1691,188,621,0.3027
+45,1,current rules (no shift),True,current,0.0,,59,74,0.7973,132,138,0.9565,105,621,0.1691,188,621,0.3027
+46,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9919,75,87,0.8621,165,169,0.9763,93,588,0.1582,194,588,0.3299
+46,0,current rules (no shift),True,current,0.0,,75,87,0.8621,165,169,0.9763,92,588,0.1565,167,588,0.284
+46,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9822,65,79,0.8228,116,124,0.9355,102,622,0.164,199,622,0.3199
+46,1,current rules (no shift),True,current,0.0,,65,79,0.8228,116,124,0.9355,102,622,0.164,199,622,0.3199
+47,0,malignancy shift (target 95% on training half),True,feasible,0.0,0.9815,68,75,0.9067,126,131,0.9618,88,611,0.144,192,611,0.3142
+47,0,current rules (no shift),True,current,0.0,,68,75,0.9067,126,131,0.9618,88,611,0.144,192,611,0.3142
+47,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9924,72,91,0.7912,155,162,0.9568,106,599,0.177,174,599,0.2905
+47,1,current rules (no shift),True,current,0.0,,72,91,0.7912,155,162,0.9568,106,599,0.177,174,599,0.2905
+48,0,malignancy shift (target 95% on training half),True,feasible,-0.1,0.9783,70,81,0.8642,151,155,0.9742,107,598,0.1789,206,598,0.3445
+48,0,current rules (no shift),True,current,0.0,,70,81,0.8642,150,155,0.9677,105,598,0.1756,173,598,0.2893
+48,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9935,70,85,0.8235,131,138,0.9493,89,612,0.1454,193,612,0.3154
+48,1,current rules (no shift),True,current,0.0,,70,85,0.8235,131,138,0.9493,89,612,0.1454,193,612,0.3154
+49,0,malignancy shift (target 95% on training half),True,feasible,-0.05,0.9859,73,83,0.8795,147,151,0.9735,84,597,0.1407,185,597,0.3099
+49,0,current rules (no shift),True,current,0.0,,73,83,0.8795,147,151,0.9735,84,597,0.1407,175,597,0.2931
+49,1,malignancy shift (target 95% on training half),True,feasible,0.0,0.9868,67,83,0.8072,134,142,0.9437,110,613,0.1794,191,613,0.3116
+49,1,current rules (no shift),True,current,0.0,,67,83,0.8072,134,142,0.9437,110,613,0.1794,191,613,0.3116
