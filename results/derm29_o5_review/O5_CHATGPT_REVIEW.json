@@ -1,0 +1,4629 @@
+{
+  "metadata": {
+    "title": "DermaScan O5 subgroup and calibration review: validation data only",
+    "project": "DermaScan, SCSE3103 Group Bravo (UTM)",
+    "generated": "2026-12-18",
+    "generator": "perception/o5_review.py + scripts/o5_review_export.py (repo faisal1543/dermascan, branch feature/DERM-29-o5-review, commit 795356f)",
+    "data_scope": "HAM10000 validation split only (frozen lesion-grouped 70/15/15 split). The sealed test split was not read, requested or used.",
+    "population": {
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "same_population_in_all_prediction_files": true,
+      "matching": "all files sorted and matched by image_id; identical image sets and identical age/sex/site columns verified"
+    },
+    "class_order": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+    "malignant_classes": ["akiec", "bcc", "mel"],
+    "o5_wording_in_approved_proposal": "Calibration error <= 0.10 after temperature scaling (Guo et al., 2017); balanced-accuracy gap <= 5 points across sex and age bands, larger gaps explained; model card in the interface",
+    "design_report_wording": "Subgroups: balanced accuracy and melanoma recall by sex (female, male) and age band (under 30, 30-59, 60 and over), with n and CIs. A gap above 5 points is reported with a likely cause, such as small n or class mix. ECE (15 bins) after temperature scaling; validation for T, test for the result.",
+    "operating_point": "Predicted class: melanoma if P(mel) >= t, else the most likely non-melanoma class. t = largest threshold with validation melanoma recall >= 0.80 (pre-registered DERM-26 rule), recomputed from each CSV; for the four calibrated sets it equals the committed selection.json threshold exactly. Because t is tuned on these same images, overall melanoma sensitivity is >= 0.80 by construction.",
+    "bootstrap": {
+      "resamples": 2000,
+      "seed": 42,
+      "unit": "lesion (all images of a lesion resampled together)",
+      "interval": "percentile 2.5-97.5"
+    },
+    "proposed_thresholds_APPROVAL_REQUIRED": {
+      "min_images_per_class_for_7class_BA": 5,
+      "min_melanomas_for_melanoma_recall_gap": 10,
+      "min_malignant_and_benign_for_malignant_BA_gap": 10,
+      "min_images_for_ECE_gap": 100,
+      "status": "proposed by the analyst; not in the proposal or design report; need team approval before the test run"
+    },
+    "schema_legend": {
+      "proportion_arrays": "[numerator, denominator, value, ci95_low, ci95_high] with Wilson score 95% CI",
+      "recall_tp_n": "per-class [true positives, images of that class] in class_order",
+      "pred_dist": "number of images predicted as each class, in class_order",
+      "ba7": "seven-class balanced accuracy = mean per-class recall; null when a class is absent or has fewer images than the minimum",
+      "ba7_ci / ece_ci / *_ci": "lesion-grouped bootstrap 95% percentile interval",
+      "mal_ba": "malignant-vs-benign balanced accuracy = (malignant sensitivity + malignant specificity) / 2, where predicted malignant = predicted class in {akiec, bcc, mel}",
+      "ece": "top-label expected calibration error, 15 equal-width confidence bins",
+      "brier": "multiclass Brier score = mean over images of sum over classes (p_k - y_k)^2 (range 0-2)",
+      "brier_mel": "binary Brier score for P(mel) vs is-melanoma",
+      "auc_mel": "AUROC of P(mel) for melanoma vs all other classes (threshold-free)",
+      "gap_pts": "largest minus smallest value across eligible groups, in percentage points ('unknown' groups excluded)",
+      "gap_ci_pts": "bootstrap 95% CI of that range (groups resampled independently); biased upward, so a lower bound above 0 is weak evidence",
+      "signed": "for exactly two eligible groups: difference (first minus second, alphabetical), bootstrap CI, and whether the CI excludes 0"
+    }
+  },
+  "input_files": [
+    {
+      "file": "val_predictions_resnet18-baseline-none.csv",
+      "prediction_set": "resnet18-baseline-none",
+      "calibrated": true,
+      "model_version": "cnn-resnet18-baseline-none-v1",
+      "description": "ResNet-18 baseline (DERM-14), no test-time augmentation, temperature-scaled (T = 1.4213 fitted by validation NLL). Served-model candidate A.",
+      "rows": 1503,
+      "sha256": "99547c6bc370f339a275a9878f34fa897c2684b1ec5f3d2c9d5059a67769701e",
+      "checks": {
+        "duplicate_image_ids": 0,
+        "rows_not_in_validation_split": 0,
+        "dx_disagrees_with_split_file": 0,
+        "nan_probabilities": 0,
+        "max_abs_row_sum_error": 0.0
+      },
+      "columns": "image_id, dx (true label), age, sex, localization, p_akiec..p_vasc (class order fixed), p_malignant (= mel+bcc+akiec), entropy (normalised), model_version",
+      "used_for": "overall_results, subgroup_results, performance_gaps",
+      "calibration_json": {
+        "ece_before_scaling": 0.0764,
+        "ece_after_scaling": 0.0306,
+        "ece_after_ci95_lesion_bootstrap": [0.0251, 0.0556],
+        "ece_after_cross_fitted": 0.0323,
+        "ensemble_temperature": 1.0,
+        "tta": "none",
+        "members": [
+          {
+            "name": "resnet18-baseline",
+            "temperature": 1.4213,
+            "ece_before": 0.07637542077015483,
+            "ece_after": 0.03058426178860061
+          }
+        ]
+      }
+    },
+    {
+      "file": "val_predictions_convnext-small-288-none.csv",
+      "prediction_set": "convnext-small-288-none",
+      "calibrated": true,
+      "model_version": "cnn-convnext-small-288-none-v1",
+      "description": "ConvNeXt-Small 288 px (DERM-26), no test-time augmentation, temperature-scaled (T = 2.2786). Served-model candidate B.",
+      "rows": 1503,
+      "sha256": "5df52a2ec49fcde8634e515de4bde8f7dd0548d03055332c712ada383c508874",
+      "checks": {
+        "duplicate_image_ids": 0,
+        "rows_not_in_validation_split": 0,
+        "dx_disagrees_with_split_file": 0,
+        "nan_probabilities": 0,
+        "max_abs_row_sum_error": 0.0
+      },
+      "columns": "image_id, dx (true label), age, sex, localization, p_akiec..p_vasc (class order fixed), p_malignant (= mel+bcc+akiec), entropy (normalised), model_version",
+      "used_for": "overall_results, subgroup_results, performance_gaps",
+      "calibration_json": {
+        "ece_before_scaling": 0.0888,
+        "ece_after_scaling": 0.0163,
+        "ece_after_ci95_lesion_bootstrap": [0.015, 0.0398],
+        "ece_after_cross_fitted": 0.0218,
+        "ensemble_temperature": 1.0,
+        "tta": "none",
+        "members": [
+          {
+            "name": "convnext-small-288",
+            "temperature": 2.2786,
+            "ece_before": 0.08878143349324664,
+            "ece_after": 0.01628293260568123
+          }
+        ]
+      }
+    },
+    {
+      "file": "val_predictions_ensemble-top3.csv",
+      "prediction_set": "ensemble-top3",
+      "calibrated": true,
+      "model_version": "cnn-ensemble-top3-v1",
+      "description": "Equal-weight ensemble of resnet18-384, convnext-tiny-384, resnet18-baseline with 8-view (dihedral) TTA; member temperatures then ensemble T = 0.7454. Misses the 3 s CPU target on the demo laptop (6.9 s).",
+      "rows": 1503,
+      "sha256": "e00202141537e9a07d5123866762c3de0d8e57d149ca1d8ae5069fe833116fee",
+      "checks": {
+        "duplicate_image_ids": 0,
+        "rows_not_in_validation_split": 0,
+        "dx_disagrees_with_split_file": 0,
+        "nan_probabilities": 0,
+        "max_abs_row_sum_error": 0.0
+      },
+      "columns": "image_id, dx (true label), age, sex, localization, p_akiec..p_vasc (class order fixed), p_malignant (= mel+bcc+akiec), entropy (normalised), model_version",
+      "used_for": "overall_results, subgroup_results, performance_gaps",
+      "calibration_json": {
+        "ece_before_scaling": 0.0192,
+        "ece_after_scaling": 0.0209,
+        "ece_after_ci95_lesion_bootstrap": [0.0186, 0.0419],
+        "ece_after_cross_fitted": 0.018,
+        "ensemble_temperature": 0.7454,
+        "tta": "dihedral8",
+        "members": [
+          {
+            "name": "resnet18-384",
+            "temperature": 1.2926,
+            "ece_before": 0.04738686762984588,
+            "ece_after": 0.021335629258659644
+          },
+          {
+            "name": "convnext-tiny-384",
+            "temperature": 1.5267,
+            "ece_before": 0.05888924377883441,
+            "ece_after": 0.01800373607064134
+          },
+          {
+            "name": "resnet18-baseline",
+            "temperature": 1.2938,
+            "ece_before": 0.05369805408860096,
+            "ece_after": 0.027510560485428596
+          }
+        ]
+      }
+    },
+    {
+      "file": "val_predictions_ensemble-all.csv",
+      "prediction_set": "ensemble-all",
+      "calibrated": true,
+      "model_version": "cnn-ensemble-all-v1",
+      "description": "Equal-weight ensemble of all 7 trained models with 8-view TTA; ensemble T = 0.6172. Pre-registered DERM-26 winner; misses the 3 s CPU target (19.9 s).",
+      "rows": 1503,
+      "sha256": "81ff44ce48f76c18298f984f683463556083a40e883be8636bf555156e076621",
+      "checks": {
+        "duplicate_image_ids": 0,
+        "rows_not_in_validation_split": 0,
+        "dx_disagrees_with_split_file": 0,
+        "nan_probabilities": 0,
+        "max_abs_row_sum_error": 0.0
+      },
+      "columns": "image_id, dx (true label), age, sex, localization, p_akiec..p_vasc (class order fixed), p_malignant (= mel+bcc+akiec), entropy (normalised), model_version",
+      "used_for": "overall_results, subgroup_results, performance_gaps",
+      "calibration_json": {
+        "ece_before_scaling": 0.0393,
+        "ece_after_scaling": 0.0234,
+        "ece_after_ci95_lesion_bootstrap": [0.0185, 0.0419],
+        "ece_after_cross_fitted": 0.0243,
+        "ensemble_temperature": 0.6172,
+        "tta": "dihedral8",
+        "members": [
+          {
+            "name": "convnext-small-288",
+            "temperature": 1.9939,
+            "ece_before": 0.06530074688054832,
+            "ece_after": 0.023101576354196844
+          },
+          {
+            "name": "convnext-tiny",
+            "temperature": 1.8078,
+            "ece_before": 0.09121224477329362,
+            "ece_after": 0.022866584866954365
+          },
+          {
+            "name": "convnext-tiny-384",
+            "temperature": 1.5267,
+            "ece_before": 0.05888924377883441,
+            "ece_after": 0.01800373607064134
+          },
+          {
+            "name": "effnet-b0",
+            "temperature": 1.5037,
+            "ece_before": 0.06988072685113503,
+            "ece_after": 0.02154789118764012
+          },
+          {
+            "name": "effnet-b3-300",
+            "temperature": 1.6431,
+            "ece_before": 0.050164457314834654,
+            "ece_after": 0.022458006405730285
+          },
+          {
+            "name": "resnet18-384",
+            "temperature": 1.2926,
+            "ece_before": 0.04738686762984588,
+            "ece_after": 0.021335629258659644
+          },
+          {
+            "name": "resnet18-baseline",
+            "temperature": 1.2938,
+            "ece_before": 0.05369805408860096,
+            "ece_after": 0.027510560485428596
+          }
+        ]
+      }
+    },
+    {
+      "file": "val_predictions_derm14-resnet18-uncalibrated.csv",
+      "prediction_set": "derm14-resnet18-uncalibrated",
+      "calibrated": false,
+      "model_version": "cnn-resnet18-resnet18-baseline",
+      "description": "Same ResNet-18 checkpoint as candidate A but WITHOUT temperature scaling (T = 1). This is the input behind the design report's fuzzy-layer figures (84.3% / 93.9% / 16.0%). Not an O5 candidate: O5 is assessed after temperature scaling.",
+      "rows": 1503,
+      "sha256": "fedce78c5e645885b999759d2367fc507cf4cccc7bcec35cf1c05b6ea500c8f1",
+      "checks": {
+        "duplicate_image_ids": 0,
+        "rows_not_in_validation_split": 0,
+        "dx_disagrees_with_split_file": 0,
+        "nan_probabilities": 0,
+        "max_abs_row_sum_error": 0.0
+      },
+      "columns": "image_id, dx (true label), age, sex, localization, p_akiec..p_vasc (class order fixed), p_malignant (= mel+bcc+akiec), entropy (normalised), model_version",
+      "used_for": "overall_results, subgroup_results, performance_gaps"
+    },
+    {
+      "file": "val_split_lesion_ids.csv",
+      "description": "image_id, lesion_id, dx, split for the 1,503 validation rows of the frozen split (splits/splits.csv). split = 'val' for every row.",
+      "used_for": "lesion IDs for lesion-level counts and lesion-grouped bootstrap; label cross-check",
+      "sha256": "a6fd35e321cc4668c23e60e2f21bd20dade4df2d0274613235f1259a7366dd20"
+    },
+    {
+      "file": "calibration.json",
+      "description": "DERM-53 calibration report: per candidate ECE before/after temperature scaling, lesion-bootstrap CI, cross-fitted ECE, temperatures, reliability bins.",
+      "used_for": "quoted under input_files[].calibration_json; ECE recomputed independently in overall_results",
+      "sha256": "1f0fe1aad9b95e10d998e3f00fdd4fedaefa4db7fc845665299c8edbab63909d"
+    },
+    {
+      "file": "README_derm53_calibration.md",
+      "description": "Human-readable DERM-53 report (same numbers as calibration.json).",
+      "used_for": "context only",
+      "sha256": "09c8b0af12210c5831ea03fc3a33c23ef8c6b013f11e99cf7862d607577dafa8"
+    },
+    {
+      "file": "README.md",
+      "description": "Index of the ZIP. Correction: it says sex is 'unknown' for 11 images; the data have 12.",
+      "used_for": "context only",
+      "sha256": "bc434b72ae39e016f92386cb6c80713fc94fb78dfa784ff59078a854393d9a3d"
+    }
+  ],
+  "data_quality": {
+    "rows_per_file": 1503,
+    "duplicate_image_ids": 0,
+    "rows_outside_validation_split": 0,
+    "label_mismatches_vs_split_file": 0,
+    "probability_rows_not_summing_to_1": 0,
+    "nan_probabilities": 0,
+    "missing_age": {
+      "n_images": 6,
+      "handling": "age band 'unknown'; never imputed"
+    },
+    "sex_unknown": {
+      "n_images": 12,
+      "handling": "group 'unknown'; excluded from gaps"
+    },
+    "body_site_unknown": {
+      "n_images": 30,
+      "handling": "group 'unknown'; excluded from gaps"
+    },
+    "lesions_with_images_at_two_body_sites": 1,
+    "lesions_spanning_two_age_bands_or_sexes": 0,
+    "note": "Subgroup membership is per image from HAM10000 metadata columns age, sex, localization. One lesion has images recorded at two sites, so for body site a lesion can count in two groups."
+  },
+  "subgroup_definitions": {
+    "age_band": "<30: age < 30; 30-59: 30 <= age < 60; 60+: age >= 60; unknown: age missing (as in the design report's bands)",
+    "sex": "female, male, unknown (HAM10000 'sex')",
+    "body_site": "HAM10000 'localization' values as recorded (15 possible; 14 occur in validation)",
+    "diagnosis": "true class (dx); within one class only recall and call rates are defined",
+    "group_sizes_with_class_counts": {
+      "age_band": {
+        "<30": {
+          "n_images": 102,
+          "n_lesions": 62,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 3,
+            "df": 0,
+            "mel": 3,
+            "nv": 93,
+            "vasc": 3
+          }
+        },
+        "30-59": {
+          "n_images": 892,
+          "n_lesions": 694,
+          "class_counts": {
+            "akiec": 18,
+            "bcc": 23,
+            "bkl": 48,
+            "df": 11,
+            "mel": 81,
+            "nv": 694,
+            "vasc": 17
+          }
+        },
+        "60+": {
+          "n_images": 503,
+          "n_lesions": 360,
+          "class_counts": {
+            "akiec": 32,
+            "bcc": 54,
+            "bkl": 113,
+            "df": 7,
+            "mel": 82,
+            "nv": 214,
+            "vasc": 1
+          }
+        },
+        "unknown": {
+          "n_images": 6,
+          "n_lesions": 6,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 0,
+            "nv": 5,
+            "vasc": 0
+          }
+        }
+      },
+      "sex": {
+        "female": {
+          "n_images": 643,
+          "n_lesions": 493,
+          "class_counts": {
+            "akiec": 16,
+            "bcc": 27,
+            "bkl": 60,
+            "df": 12,
+            "mel": 60,
+            "nv": 455,
+            "vasc": 13
+          }
+        },
+        "male": {
+          "n_images": 848,
+          "n_lesions": 622,
+          "class_counts": {
+            "akiec": 34,
+            "bcc": 50,
+            "bkl": 104,
+            "df": 6,
+            "mel": 106,
+            "nv": 540,
+            "vasc": 8
+          }
+        },
+        "unknown": {
+          "n_images": 12,
+          "n_lesions": 7,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 0,
+            "nv": 11,
+            "vasc": 0
+          }
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_images": 145,
+          "n_lesions": 117,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 2,
+            "bkl": 5,
+            "df": 0,
+            "mel": 5,
+            "nv": 133,
+            "vasc": 0
+          }
+        },
+        "back": {
+          "n_images": 323,
+          "n_lesions": 223,
+          "class_counts": {
+            "akiec": 5,
+            "bcc": 35,
+            "bkl": 29,
+            "df": 0,
+            "mel": 36,
+            "nv": 213,
+            "vasc": 5
+          }
+        },
+        "chest": {
+          "n_images": 61,
+          "n_lesions": 35,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 6,
+            "bkl": 7,
+            "df": 0,
+            "mel": 16,
+            "nv": 32,
+            "vasc": 0
+          }
+        },
+        "ear": {
+          "n_images": 6,
+          "n_lesions": 4,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 4,
+            "nv": 2,
+            "vasc": 0
+          }
+        },
+        "face": {
+          "n_images": 117,
+          "n_lesions": 76,
+          "class_counts": {
+            "akiec": 20,
+            "bcc": 8,
+            "bkl": 56,
+            "df": 0,
+            "mel": 17,
+            "nv": 16,
+            "vasc": 0
+          }
+        },
+        "foot": {
+          "n_images": 57,
+          "n_lesions": 40,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 3,
+            "bkl": 0,
+            "df": 2,
+            "mel": 4,
+            "nv": 48,
+            "vasc": 0
+          }
+        },
+        "genital": {
+          "n_images": 8,
+          "n_lesions": 8,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 1,
+            "mel": 0,
+            "nv": 7,
+            "vasc": 0
+          }
+        },
+        "hand": {
+          "n_images": 14,
+          "n_lesions": 7,
+          "class_counts": {
+            "akiec": 3,
+            "bcc": 2,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 9,
+            "vasc": 0
+          }
+        },
+        "lower extremity": {
+          "n_images": 313,
+          "n_lesions": 244,
+          "class_counts": {
+            "akiec": 11,
+            "bcc": 6,
+            "bkl": 30,
+            "df": 9,
+            "mel": 26,
+            "nv": 225,
+            "vasc": 6
+          }
+        },
+        "neck": {
+          "n_images": 25,
+          "n_lesions": 17,
+          "class_counts": {
+            "akiec": 2,
+            "bcc": 3,
+            "bkl": 5,
+            "df": 0,
+            "mel": 4,
+            "nv": 11,
+            "vasc": 0
+          }
+        },
+        "scalp": {
+          "n_images": 14,
+          "n_lesions": 9,
+          "class_counts": {
+            "akiec": 1,
+            "bcc": 2,
+            "bkl": 3,
+            "df": 0,
+            "mel": 0,
+            "nv": 8,
+            "vasc": 0
+          }
+        },
+        "trunk": {
+          "n_images": 217,
+          "n_lesions": 193,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 12,
+            "df": 0,
+            "mel": 9,
+            "nv": 192,
+            "vasc": 4
+          }
+        },
+        "upper extremity": {
+          "n_images": 173,
+          "n_lesions": 125,
+          "class_counts": {
+            "akiec": 8,
+            "bcc": 10,
+            "bkl": 17,
+            "df": 6,
+            "mel": 42,
+            "nv": 84,
+            "vasc": 6
+          }
+        },
+        "unknown": {
+          "n_images": 30,
+          "n_lesions": 25,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 3,
+            "nv": 26,
+            "vasc": 0
+          }
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_images": 50,
+          "n_lesions": 35,
+          "class_counts": {
+            "akiec": 50,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 0,
+            "vasc": 0
+          }
+        },
+        "bcc": {
+          "n_images": 77,
+          "n_lesions": 49,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 77,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 0,
+            "vasc": 0
+          }
+        },
+        "bkl": {
+          "n_images": 165,
+          "n_lesions": 110,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 165,
+            "df": 0,
+            "mel": 0,
+            "nv": 0,
+            "vasc": 0
+          }
+        },
+        "df": {
+          "n_images": 18,
+          "n_lesions": 12,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 18,
+            "mel": 0,
+            "nv": 0,
+            "vasc": 0
+          }
+        },
+        "mel": {
+          "n_images": 166,
+          "n_lesions": 92,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 166,
+            "nv": 0,
+            "vasc": 0
+          }
+        },
+        "nv": {
+          "n_images": 1006,
+          "n_lesions": 810,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 1006,
+            "vasc": 0
+          }
+        },
+        "vasc": {
+          "n_images": 21,
+          "n_lesions": 14,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 0,
+            "vasc": 21
+          }
+        }
+      }
+    }
+  },
+  "overall_results": {
+    "resnet18-baseline-none": {
+      "calibrated": true,
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "class_counts": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      },
+      "operating_point_mel_threshold": 0.4184,
+      "confusion_matrix_rows_true_cols_pred": [[29, 11, 4, 1, 5, 0, 0], [2, 68, 0, 1, 2, 3, 1], [12, 9, 86, 4, 30, 24, 0], [0, 0, 0, 18, 0, 0, 0], [3, 2, 6, 2, 133, 19, 1], [1, 8, 18, 8, 144, 824, 3], [0, 0, 0, 0, 1, 0, 20]],
+      "balanced_accuracy_7class": 0.7939,
+      "balanced_accuracy_7class_ci95": [0.759, 0.8257],
+      "per_class": {
+        "akiec": {
+          "support": 50,
+          "tp": 29,
+          "fp": 18,
+          "fn": 21,
+          "precision": 0.617,
+          "recall": 0.58,
+          "recall_ci95_wilson": [0.4423, 0.7063],
+          "f1": 0.5979
+        },
+        "bcc": {
+          "support": 77,
+          "tp": 68,
+          "fp": 30,
+          "fn": 9,
+          "precision": 0.6939,
+          "recall": 0.8831,
+          "recall_ci95_wilson": [0.7925, 0.9373],
+          "f1": 0.7771
+        },
+        "bkl": {
+          "support": 165,
+          "tp": 86,
+          "fp": 28,
+          "fn": 79,
+          "precision": 0.7544,
+          "recall": 0.5212,
+          "recall_ci95_wilson": [0.4454, 0.5961],
+          "f1": 0.6165
+        },
+        "df": {
+          "support": 18,
+          "tp": 18,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.5294,
+          "recall": 1.0,
+          "recall_ci95_wilson": [0.8241, 1.0],
+          "f1": 0.6923
+        },
+        "mel": {
+          "support": 166,
+          "tp": 133,
+          "fp": 182,
+          "fn": 33,
+          "precision": 0.4222,
+          "recall": 0.8012,
+          "recall_ci95_wilson": [0.734, 0.8548],
+          "f1": 0.553
+        },
+        "nv": {
+          "support": 1006,
+          "tp": 824,
+          "fp": 46,
+          "fn": 182,
+          "precision": 0.9471,
+          "recall": 0.8191,
+          "recall_ci95_wilson": [0.7941, 0.8416],
+          "f1": 0.8785
+        },
+        "vasc": {
+          "support": 21,
+          "tp": 20,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.8,
+          "recall": 0.9524,
+          "recall_ci95_wilson": [0.7733, 0.9915],
+          "f1": 0.8696
+        }
+      },
+      "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+      "melanoma_specificity": [1155, 1337, 0.8639, 0.8444, 0.8812],
+      "malignant_sensitivity": [255, 293, 0.8703, 0.827, 0.904],
+      "malignant_specificity": [1005, 1210, 0.8306, 0.8084, 0.8507],
+      "malignant_vs_benign_balanced_accuracy": 0.8504,
+      "auroc_melanoma_p_mel": 0.9209,
+      "auroc_melanoma_ci95": [0.8963, 0.9429],
+      "auroc_malignant_p_malignant": 0.9393,
+      "ece_top_label_15bins": 0.0306,
+      "ece_top_label_ci95": [0.0249, 0.0554],
+      "ece_melanoma_one_vs_rest_15bins": 0.0981,
+      "ece_malignant_one_vs_rest_15bins": 0.1119,
+      "brier_multiclass": 0.2855,
+      "brier_melanoma_binary": 0.0838,
+      "argmax_operating_point": {
+        "balanced_accuracy_7class": 0.7957,
+        "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+        "melanoma_specificity": [1163, 1337, 0.8699, 0.8508, 0.8868]
+      }
+    },
+    "convnext-small-288-none": {
+      "calibrated": true,
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "class_counts": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      },
+      "operating_point_mel_threshold": 0.2023,
+      "confusion_matrix_rows_true_cols_pred": [[34, 5, 7, 0, 4, 0, 0], [4, 63, 2, 0, 2, 5, 1], [5, 1, 137, 0, 14, 8, 0], [0, 0, 1, 16, 0, 1, 0], [4, 2, 10, 0, 133, 16, 1], [0, 7, 28, 0, 122, 849, 0], [0, 0, 0, 0, 4, 2, 15]],
+      "balanced_accuracy_7class": 0.7967,
+      "balanced_accuracy_7class_ci95": [0.7436, 0.8427],
+      "per_class": {
+        "akiec": {
+          "support": 50,
+          "tp": 34,
+          "fp": 13,
+          "fn": 16,
+          "precision": 0.7234,
+          "recall": 0.68,
+          "recall_ci95_wilson": [0.5419, 0.7924],
+          "f1": 0.701
+        },
+        "bcc": {
+          "support": 77,
+          "tp": 63,
+          "fp": 15,
+          "fn": 14,
+          "precision": 0.8077,
+          "recall": 0.8182,
+          "recall_ci95_wilson": [0.7176, 0.8885],
+          "f1": 0.8129
+        },
+        "bkl": {
+          "support": 165,
+          "tp": 137,
+          "fp": 48,
+          "fn": 28,
+          "precision": 0.7405,
+          "recall": 0.8303,
+          "recall_ci95_wilson": [0.7657, 0.8799],
+          "f1": 0.7829
+        },
+        "df": {
+          "support": 18,
+          "tp": 16,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8889,
+          "recall_ci95_wilson": [0.672, 0.969],
+          "f1": 0.9412
+        },
+        "mel": {
+          "support": 166,
+          "tp": 133,
+          "fp": 146,
+          "fn": 33,
+          "precision": 0.4767,
+          "recall": 0.8012,
+          "recall_ci95_wilson": [0.734, 0.8548],
+          "f1": 0.5978
+        },
+        "nv": {
+          "support": 1006,
+          "tp": 849,
+          "fp": 32,
+          "fn": 157,
+          "precision": 0.9637,
+          "recall": 0.8439,
+          "recall_ci95_wilson": [0.8202, 0.8651],
+          "f1": 0.8998
+        },
+        "vasc": {
+          "support": 21,
+          "tp": 15,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.8824,
+          "recall": 0.7143,
+          "recall_ci95_wilson": [0.5004, 0.8619],
+          "f1": 0.7895
+        }
+      },
+      "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+      "melanoma_specificity": [1191, 1337, 0.8908, 0.8729, 0.9064],
+      "malignant_sensitivity": [251, 293, 0.8567, 0.8119, 0.8922],
+      "malignant_specificity": [1057, 1210, 0.8736, 0.8536, 0.8911],
+      "malignant_vs_benign_balanced_accuracy": 0.8652,
+      "auroc_melanoma_p_mel": 0.9331,
+      "auroc_melanoma_ci95": [0.9122, 0.9517],
+      "auroc_malignant_p_malignant": 0.9509,
+      "ece_top_label_15bins": 0.0163,
+      "ece_top_label_ci95": [0.0148, 0.0394],
+      "ece_melanoma_one_vs_rest_15bins": 0.0204,
+      "ece_malignant_one_vs_rest_15bins": 0.019,
+      "brier_multiclass": 0.1978,
+      "brier_melanoma_binary": 0.0558,
+      "argmax_operating_point": {
+        "balanced_accuracy_7class": 0.7838,
+        "melanoma_sensitivity": [101, 166, 0.6084, 0.5325, 0.6794],
+        "melanoma_specificity": [1284, 1337, 0.9604, 0.9485, 0.9696]
+      }
+    },
+    "ensemble-top3": {
+      "calibrated": true,
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "class_counts": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      },
+      "operating_point_mel_threshold": 0.3602,
+      "confusion_matrix_rows_true_cols_pred": [[33, 10, 4, 0, 3, 0, 0], [1, 72, 0, 0, 2, 1, 1], [9, 7, 120, 1, 17, 11, 0], [1, 0, 2, 14, 0, 1, 0], [4, 4, 7, 0, 133, 17, 1], [2, 7, 28, 0, 122, 844, 3], [0, 0, 0, 0, 2, 0, 19]],
+      "balanced_accuracy_7class": 0.8064,
+      "balanced_accuracy_7class_ci95": [0.7542, 0.8514],
+      "per_class": {
+        "akiec": {
+          "support": 50,
+          "tp": 33,
+          "fp": 17,
+          "fn": 17,
+          "precision": 0.66,
+          "recall": 0.66,
+          "recall_ci95_wilson": [0.5215, 0.7756],
+          "f1": 0.66
+        },
+        "bcc": {
+          "support": 77,
+          "tp": 72,
+          "fp": 28,
+          "fn": 5,
+          "precision": 0.72,
+          "recall": 0.9351,
+          "recall_ci95_wilson": [0.8568, 0.9719],
+          "f1": 0.8136
+        },
+        "bkl": {
+          "support": 165,
+          "tp": 120,
+          "fp": 41,
+          "fn": 45,
+          "precision": 0.7453,
+          "recall": 0.7273,
+          "recall_ci95_wilson": [0.6547, 0.7895],
+          "f1": 0.7362
+        },
+        "df": {
+          "support": 18,
+          "tp": 14,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9333,
+          "recall": 0.7778,
+          "recall_ci95_wilson": [0.5478, 0.91],
+          "f1": 0.8485
+        },
+        "mel": {
+          "support": 166,
+          "tp": 133,
+          "fp": 146,
+          "fn": 33,
+          "precision": 0.4767,
+          "recall": 0.8012,
+          "recall_ci95_wilson": [0.734, 0.8548],
+          "f1": 0.5978
+        },
+        "nv": {
+          "support": 1006,
+          "tp": 844,
+          "fp": 30,
+          "fn": 162,
+          "precision": 0.9657,
+          "recall": 0.839,
+          "recall_ci95_wilson": [0.815, 0.8604],
+          "f1": 0.8979
+        },
+        "vasc": {
+          "support": 21,
+          "tp": 19,
+          "fp": 5,
+          "fn": 2,
+          "precision": 0.7917,
+          "recall": 0.9048,
+          "recall_ci95_wilson": [0.7109, 0.9735],
+          "f1": 0.8444
+        }
+      },
+      "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+      "melanoma_specificity": [1191, 1337, 0.8908, 0.8729, 0.9064],
+      "malignant_sensitivity": [262, 293, 0.8942, 0.8537, 0.9245],
+      "malignant_specificity": [1043, 1210, 0.862, 0.8414, 0.8803],
+      "malignant_vs_benign_balanced_accuracy": 0.8781,
+      "auroc_melanoma_p_mel": 0.9431,
+      "auroc_melanoma_ci95": [0.9241, 0.9601],
+      "auroc_malignant_p_malignant": 0.9567,
+      "ece_top_label_15bins": 0.0209,
+      "ece_top_label_ci95": [0.0179, 0.0435],
+      "ece_melanoma_one_vs_rest_15bins": 0.062,
+      "ece_malignant_one_vs_rest_15bins": 0.0782,
+      "brier_multiclass": 0.2208,
+      "brier_melanoma_binary": 0.0622,
+      "argmax_operating_point": {
+        "balanced_accuracy_7class": 0.8148,
+        "melanoma_sensitivity": [127, 166, 0.7651, 0.695, 0.8231],
+        "melanoma_specificity": [1236, 1337, 0.9245, 0.909, 0.9374]
+      }
+    },
+    "ensemble-all": {
+      "calibrated": true,
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "class_counts": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      },
+      "operating_point_mel_threshold": 0.3205,
+      "confusion_matrix_rows_true_cols_pred": [[35, 8, 5, 0, 2, 0, 0], [2, 70, 0, 0, 2, 1, 2], [9, 3, 130, 0, 14, 9, 0], [1, 0, 1, 15, 0, 1, 0], [3, 2, 11, 0, 133, 16, 1], [0, 5, 32, 0, 91, 875, 3], [0, 0, 0, 0, 2, 1, 18]],
+      "balanced_accuracy_7class": 0.8226,
+      "balanced_accuracy_7class_ci95": [0.7738, 0.8634],
+      "per_class": {
+        "akiec": {
+          "support": 50,
+          "tp": 35,
+          "fp": 15,
+          "fn": 15,
+          "precision": 0.7,
+          "recall": 0.7,
+          "recall_ci95_wilson": [0.5625, 0.809],
+          "f1": 0.7
+        },
+        "bcc": {
+          "support": 77,
+          "tp": 70,
+          "fp": 18,
+          "fn": 7,
+          "precision": 0.7955,
+          "recall": 0.9091,
+          "recall_ci95_wilson": [0.824, 0.9553],
+          "f1": 0.8485
+        },
+        "bkl": {
+          "support": 165,
+          "tp": 130,
+          "fp": 49,
+          "fn": 35,
+          "precision": 0.7263,
+          "recall": 0.7879,
+          "recall_ci95_wilson": [0.7193, 0.8433],
+          "f1": 0.7558
+        },
+        "df": {
+          "support": 18,
+          "tp": 15,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "recall_ci95_wilson": [0.6078, 0.9416],
+          "f1": 0.9091
+        },
+        "mel": {
+          "support": 166,
+          "tp": 133,
+          "fp": 111,
+          "fn": 33,
+          "precision": 0.5451,
+          "recall": 0.8012,
+          "recall_ci95_wilson": [0.734, 0.8548],
+          "f1": 0.6488
+        },
+        "nv": {
+          "support": 1006,
+          "tp": 875,
+          "fp": 28,
+          "fn": 131,
+          "precision": 0.969,
+          "recall": 0.8698,
+          "recall_ci95_wilson": [0.8476, 0.8892],
+          "f1": 0.9167
+        },
+        "vasc": {
+          "support": 21,
+          "tp": 18,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.75,
+          "recall": 0.8571,
+          "recall_ci95_wilson": [0.6536, 0.9502],
+          "f1": 0.8
+        }
+      },
+      "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+      "melanoma_specificity": [1226, 1337, 0.917, 0.901, 0.9306],
+      "malignant_sensitivity": [257, 293, 0.8771, 0.8346, 0.9099],
+      "malignant_specificity": [1085, 1210, 0.8967, 0.8783, 0.9126],
+      "malignant_vs_benign_balanced_accuracy": 0.8869,
+      "auroc_melanoma_p_mel": 0.9518,
+      "auroc_melanoma_ci95": [0.936, 0.9664],
+      "auroc_malignant_p_malignant": 0.9626,
+      "ece_top_label_15bins": 0.0234,
+      "ece_top_label_ci95": [0.0184, 0.0416],
+      "ece_melanoma_one_vs_rest_15bins": 0.0301,
+      "ece_malignant_one_vs_rest_15bins": 0.0423,
+      "brier_multiclass": 0.1827,
+      "brier_melanoma_binary": 0.0515,
+      "argmax_operating_point": {
+        "balanced_accuracy_7class": 0.8318,
+        "melanoma_sensitivity": [118, 166, 0.7108, 0.6377, 0.7744],
+        "melanoma_specificity": [1273, 1337, 0.9521, 0.9393, 0.9623]
+      }
+    },
+    "derm14-resnet18-uncalibrated": {
+      "calibrated": false,
+      "n_images": 1503,
+      "n_lesions": 1122,
+      "class_counts": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      },
+      "operating_point_mel_threshold": 0.4576,
+      "confusion_matrix_rows_true_cols_pred": [[29, 11, 3, 1, 6, 0, 0], [2, 68, 0, 1, 2, 3, 1], [12, 8, 89, 4, 29, 23, 0], [0, 0, 0, 18, 0, 0, 0], [3, 2, 6, 2, 133, 19, 1], [1, 8, 18, 8, 131, 837, 3], [0, 0, 0, 0, 1, 0, 20]],
+      "balanced_accuracy_7class": 0.7983,
+      "balanced_accuracy_7class_ci95": [0.7637, 0.8307],
+      "per_class": {
+        "akiec": {
+          "support": 50,
+          "tp": 29,
+          "fp": 18,
+          "fn": 21,
+          "precision": 0.617,
+          "recall": 0.58,
+          "recall_ci95_wilson": [0.4423, 0.7063],
+          "f1": 0.5979
+        },
+        "bcc": {
+          "support": 77,
+          "tp": 68,
+          "fp": 29,
+          "fn": 9,
+          "precision": 0.701,
+          "recall": 0.8831,
+          "recall_ci95_wilson": [0.7925, 0.9373],
+          "f1": 0.7816
+        },
+        "bkl": {
+          "support": 165,
+          "tp": 89,
+          "fp": 27,
+          "fn": 76,
+          "precision": 0.7672,
+          "recall": 0.5394,
+          "recall_ci95_wilson": [0.4633, 0.6137],
+          "f1": 0.6335
+        },
+        "df": {
+          "support": 18,
+          "tp": 18,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.5294,
+          "recall": 1.0,
+          "recall_ci95_wilson": [0.8241, 1.0],
+          "f1": 0.6923
+        },
+        "mel": {
+          "support": 166,
+          "tp": 133,
+          "fp": 169,
+          "fn": 33,
+          "precision": 0.4404,
+          "recall": 0.8012,
+          "recall_ci95_wilson": [0.734, 0.8548],
+          "f1": 0.5684
+        },
+        "nv": {
+          "support": 1006,
+          "tp": 837,
+          "fp": 45,
+          "fn": 169,
+          "precision": 0.949,
+          "recall": 0.832,
+          "recall_ci95_wilson": [0.8077, 0.8538],
+          "f1": 0.8867
+        },
+        "vasc": {
+          "support": 21,
+          "tp": 20,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.8,
+          "recall": 0.9524,
+          "recall_ci95_wilson": [0.7733, 0.9915],
+          "f1": 0.8696
+        }
+      },
+      "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+      "melanoma_specificity": [1168, 1337, 0.8736, 0.8547, 0.8903],
+      "malignant_sensitivity": [256, 293, 0.8737, 0.8308, 0.907],
+      "malignant_specificity": [1020, 1210, 0.843, 0.8214, 0.8624],
+      "malignant_vs_benign_balanced_accuracy": 0.8583,
+      "auroc_melanoma_p_mel": 0.9225,
+      "auroc_melanoma_ci95": [0.898, 0.9441],
+      "auroc_malignant_p_malignant": 0.9393,
+      "ece_top_label_15bins": 0.0764,
+      "ece_top_label_ci95": [0.0572, 0.0993],
+      "ece_melanoma_one_vs_rest_15bins": 0.0997,
+      "ece_malignant_one_vs_rest_15bins": 0.1131,
+      "brier_multiclass": 0.2964,
+      "brier_melanoma_binary": 0.0913,
+      "argmax_operating_point": {
+        "balanced_accuracy_7class": 0.7957,
+        "melanoma_sensitivity": [133, 166, 0.8012, 0.734, 0.8548],
+        "melanoma_specificity": [1163, 1337, 0.8699, 0.8508, 0.8868]
+      }
+    }
+  },
+  "subgroup_results": {
+    "resnet18-baseline-none": {
+      "age_band": {
+        "<30": {
+          "n_img": 102,
+          "n_les": 62,
+          "recall_tp_n": [[0, 0], [0, 0], [1, 3], [0, 0], [3, 3], [60, 93], [3, 3]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['bkl', 'mel', 'vasc']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [78, 99, 0.7879, 0.6974, 0.8569],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [77, 99, 0.7778, 0.6864, 0.8484],
+          "mal_ba": 0.8889,
+          "ece": 0.1095,
+          "ece_ci": [0.0851, 0.2175],
+          "brier": 0.4059,
+          "brier_mel": 0.1155,
+          "auc_mel": 0.9697
+        },
+        "30-59": {
+          "n_img": 892,
+          "n_les": 694,
+          "recall_tp_n": [[8, 18], [21, 23], [33, 48], [11, 11], [64, 81], [595, 694], [16, 17]],
+          "ba7": 0.8048,
+          "ba7_ci": [0.7515, 0.8629],
+          "mel_sens": [64, 81, 0.7901, 0.6893, 0.8646],
+          "mel_spec": [723, 811, 0.8915, 0.8682, 0.9111],
+          "mal_sens": [103, 122, 0.8443, 0.7695, 0.898],
+          "mal_spec": [679, 770, 0.8818, 0.8571, 0.9027],
+          "mal_ba": 0.8631,
+          "ece": 0.0388,
+          "ece_ci": [0.0277, 0.0658],
+          "brier": 0.2245,
+          "brier_mel": 0.0721,
+          "auc_mel": 0.9246
+        },
+        "60+": {
+          "n_img": 503,
+          "n_les": 360,
+          "recall_tp_n": [[21, 32], [47, 54], [52, 113], [7, 7], [66, 82], [164, 214], [1, 1]],
+          "ba7": null,
+          "ba7_null_reason": "classes with fewer than 5 images ['vasc']",
+          "mel_sens": [66, 82, 0.8049, 0.7063, 0.8762],
+          "mel_spec": [348, 421, 0.8266, 0.7875, 0.8598],
+          "mal_sens": [149, 168, 0.8869, 0.8301, 0.9264],
+          "mal_spec": [244, 335, 0.7284, 0.6783, 0.7732],
+          "mal_ba": 0.8076,
+          "ece": 0.0626,
+          "ece_ci": [0.0491, 0.1111],
+          "brier": 0.37,
+          "brier_mel": 0.0988,
+          "auc_mel": 0.9167
+        },
+        "unknown": {
+          "n_img": 6,
+          "n_les": 6,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [5, 5], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [6, 6, 1.0, 0.6097, 1.0],
+          "mal_sens": null,
+          "mal_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_ba": null,
+          "ece": 0.1891,
+          "brier": 0.2026,
+          "brier_mel": 0.0237,
+          "auc_mel": null
+        }
+      },
+      "sex": {
+        "female": {
+          "n_img": 643,
+          "n_les": 493,
+          "recall_tp_n": [[7, 16], [25, 27], [36, 60], [12, 12], [46, 60], [374, 455], [12, 13]],
+          "ba7": 0.7822,
+          "ba7_ci": [0.7237, 0.8307],
+          "mel_sens": [46, 60, 0.7667, 0.6456, 0.8556],
+          "mel_spec": [510, 583, 0.8748, 0.8454, 0.8992],
+          "mal_sens": [86, 103, 0.835, 0.7515, 0.8943],
+          "mal_spec": [463, 540, 0.8574, 0.8254, 0.8844],
+          "mal_ba": 0.8462,
+          "ece": 0.0411,
+          "ece_ci": [0.034, 0.0794],
+          "brier": 0.2619,
+          "brier_mel": 0.0784,
+          "auc_mel": 0.9182
+        },
+        "male": {
+          "n_img": 848,
+          "n_les": 622,
+          "recall_tp_n": [[22, 34], [43, 50], [50, 104], [6, 6], [87, 106], [443, 540], [8, 8]],
+          "ba7": 0.8041,
+          "ba7_ci": [0.7565, 0.841],
+          "mel_sens": [87, 106, 0.8208, 0.7369, 0.8821],
+          "mel_spec": [636, 742, 0.8571, 0.8301, 0.8805],
+          "mal_sens": [169, 190, 0.8895, 0.8369, 0.9266],
+          "mal_spec": [534, 658, 0.8116, 0.7799, 0.8396],
+          "mal_ba": 0.8505,
+          "ece": 0.0381,
+          "ece_ci": [0.0335, 0.0718],
+          "brier": 0.2995,
+          "brier_mel": 0.087,
+          "auc_mel": 0.9229
+        },
+        "unknown": {
+          "n_img": 12,
+          "n_les": 7,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [7, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [9, 12, 0.75, 0.4677, 0.9111],
+          "mal_sens": null,
+          "mal_spec": [8, 12, 0.6667, 0.3906, 0.8619],
+          "mal_ba": null,
+          "ece": 0.412,
+          "brier": 0.5568,
+          "brier_mel": 0.1447,
+          "auc_mel": null
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_img": 145,
+          "n_les": 117,
+          "recall_tp_n": [[0, 0], [2, 2], [3, 5], [0, 0], [5, 5], [114, 133], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']; classes with fewer than 5 images ['bcc']",
+          "mel_sens": [5, 5, 1.0, 0.5655, 1.0],
+          "mel_spec": [122, 140, 0.8714, 0.8059, 0.9171],
+          "mal_sens": [7, 7, 1.0, 0.6457, 1.0],
+          "mal_spec": [120, 138, 0.8696, 0.8032, 0.9159],
+          "mal_ba": 0.9348,
+          "ece": 0.0504,
+          "ece_ci": [0.0417, 0.1072],
+          "brier": 0.158,
+          "brier_mel": 0.0593,
+          "auc_mel": 0.9671
+        },
+        "back": {
+          "n_img": 323,
+          "n_les": 223,
+          "recall_tp_n": [[2, 5], [30, 35], [13, 29], [0, 0], [32, 36], [147, 213], [5, 5]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df']",
+          "mel_sens": [32, 36, 0.8889, 0.7468, 0.9559],
+          "mel_spec": [225, 287, 0.784, 0.7328, 0.8277],
+          "mal_sens": [70, 76, 0.9211, 0.8383, 0.9633],
+          "mal_spec": [181, 247, 0.7328, 0.6744, 0.7841],
+          "mal_ba": 0.827,
+          "ece": 0.0849,
+          "ece_ci": [0.0651, 0.1435],
+          "brier": 0.3836,
+          "brier_mel": 0.1209,
+          "auc_mel": 0.9158
+        },
+        "chest": {
+          "n_img": 61,
+          "n_les": 35,
+          "recall_tp_n": [[0, 0], [6, 6], [2, 7], [0, 0], [10, 16], [19, 32], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']",
+          "mel_sens": [10, 16, 0.625, 0.3864, 0.8152],
+          "mel_spec": [30, 45, 0.6667, 0.5207, 0.7864],
+          "mal_sens": [16, 22, 0.7273, 0.5185, 0.8685],
+          "mal_spec": [24, 39, 0.6154, 0.459, 0.7511],
+          "mal_ba": 0.6713,
+          "ece": 0.2066,
+          "brier": 0.5222,
+          "brier_mel": 0.1992,
+          "auc_mel": 0.6889
+        },
+        "ear": {
+          "n_img": 6,
+          "n_les": 4,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [4, 4], [0, 2], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'df', 'vasc']; classes with fewer than 5 images ['mel', 'nv']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [2, 2, 1.0, 0.3424, 1.0],
+          "mal_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mal_spec": [0, 2, 0.0, 0.0, 0.6576],
+          "mal_ba": 0.5,
+          "ece": 0.5609,
+          "brier": 0.7757,
+          "brier_mel": 0.0945,
+          "auc_mel": 1.0
+        },
+        "face": {
+          "n_img": 117,
+          "n_les": 76,
+          "recall_tp_n": [[13, 20], [7, 8], [34, 56], [0, 0], [9, 17], [10, 16], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']",
+          "mel_sens": [9, 17, 0.5294, 0.3096, 0.7384],
+          "mel_spec": [87, 100, 0.87, 0.7902, 0.9224],
+          "mal_sens": [37, 45, 0.8222, 0.6867, 0.9071],
+          "mal_spec": [49, 72, 0.6806, 0.5661, 0.7767],
+          "mal_ba": 0.7514,
+          "ece": 0.091,
+          "ece_ci": [0.079, 0.209],
+          "brier": 0.4854,
+          "brier_mel": 0.1101,
+          "auc_mel": 0.8347
+        },
+        "foot": {
+          "n_img": 57,
+          "n_les": 40,
+          "recall_tp_n": [[0, 0], [3, 3], [0, 0], [2, 2], [0, 4], [41, 48], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bkl', 'vasc']; classes with fewer than 5 images ['bcc', 'df', 'mel']",
+          "mel_sens": [0, 4, 0.0, 0.0, 0.4899],
+          "mel_spec": [49, 53, 0.9245, 0.8214, 0.9703],
+          "mal_sens": [3, 7, 0.4286, 0.1582, 0.7495],
+          "mal_spec": [46, 50, 0.92, 0.8116, 0.9685],
+          "mal_ba": 0.6743,
+          "ece": 0.1272,
+          "brier": 0.2507,
+          "brier_mel": 0.0826,
+          "auc_mel": 0.7736
+        },
+        "genital": {
+          "n_img": 8,
+          "n_les": 8,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [7, 7], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'mel', 'vasc']; classes with fewer than 5 images ['df']",
+          "mel_sens": null,
+          "mel_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_sens": null,
+          "mal_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_ba": null,
+          "ece": 0.1197,
+          "brier": 0.0782,
+          "brier_mel": 0.0212,
+          "auc_mel": null
+        },
+        "hand": {
+          "n_img": 14,
+          "n_les": 7,
+          "recall_tp_n": [[1, 3], [2, 2], [0, 0], [0, 0], [0, 0], [7, 9], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['bkl', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc']",
+          "mel_sens": null,
+          "mel_spec": [13, 14, 0.9286, 0.6853, 0.9873],
+          "mal_sens": [4, 5, 0.8, 0.3755, 0.9638],
+          "mal_spec": [9, 9, 1.0, 0.7008, 1.0],
+          "mal_ba": 0.9,
+          "ece": 0.2395,
+          "brier": 0.3952,
+          "brier_mel": 0.0491,
+          "auc_mel": null
+        },
+        "lower extremity": {
+          "n_img": 313,
+          "n_les": 244,
+          "recall_tp_n": [[10, 11], [6, 6], [12, 30], [9, 9], [22, 26], [206, 225], [6, 6]],
+          "ba7": 0.8673,
+          "ba7_ci": [0.817, 0.9108],
+          "mel_sens": [22, 26, 0.8462, 0.6647, 0.9385],
+          "mel_spec": [267, 287, 0.9303, 0.8948, 0.9544],
+          "mal_sens": [39, 43, 0.907, 0.784, 0.9632],
+          "mal_spec": [244, 270, 0.9037, 0.8626, 0.9334],
+          "mal_ba": 0.9053,
+          "ece": 0.0423,
+          "ece_ci": [0.0408, 0.0896],
+          "brier": 0.2006,
+          "brier_mel": 0.0511,
+          "auc_mel": 0.9614
+        },
+        "neck": {
+          "n_img": 25,
+          "n_les": 17,
+          "recall_tp_n": [[0, 2], [2, 3], [4, 5], [0, 0], [4, 4], [7, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'mel']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [17, 21, 0.8095, 0.6, 0.9233],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [13, 16, 0.8125, 0.5699, 0.9341],
+          "mal_ba": 0.8507,
+          "ece": 0.1994,
+          "brier": 0.4973,
+          "brier_mel": 0.1084,
+          "auc_mel": 0.9167
+        },
+        "scalp": {
+          "n_img": 14,
+          "n_les": 9,
+          "recall_tp_n": [[0, 1], [2, 2], [1, 3], [0, 0], [0, 0], [6, 8], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'bkl']",
+          "mel_sens": null,
+          "mel_spec": [12, 14, 0.8571, 0.6006, 0.9599],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [7, 11, 0.6364, 0.3538, 0.8483],
+          "mal_ba": 0.8182,
+          "ece": 0.3029,
+          "brier": 0.5459,
+          "brier_mel": 0.0755,
+          "auc_mel": null
+        },
+        "trunk": {
+          "n_img": 217,
+          "n_les": 193,
+          "recall_tp_n": [[0, 0], [0, 0], [8, 12], [0, 0], [7, 9], [172, 192], [4, 4]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['vasc']",
+          "mel_sens": [7, 9, 0.7778, 0.4526, 0.9368],
+          "mel_spec": [192, 208, 0.9231, 0.8787, 0.9521],
+          "mal_sens": [7, 9, 0.7778, 0.4526, 0.9368],
+          "mal_spec": [192, 208, 0.9231, 0.8787, 0.9521],
+          "mal_ba": 0.8505,
+          "ece": 0.0613,
+          "ece_ci": [0.044, 0.1079],
+          "brier": 0.1432,
+          "brier_mel": 0.046,
+          "auc_mel": 0.9215
+        },
+        "upper extremity": {
+          "n_img": 173,
+          "n_les": 125,
+          "recall_tp_n": [[3, 8], [8, 10], [9, 17], [6, 6], [37, 42], [70, 84], [5, 6]],
+          "ba7": 0.7503,
+          "ba7_ci": [0.6114, 0.8324],
+          "mel_sens": [37, 42, 0.881, 0.75, 0.9481],
+          "mel_spec": [112, 131, 0.855, 0.7846, 0.9051],
+          "mal_sens": [54, 60, 0.9, 0.7985, 0.9534],
+          "mal_spec": [94, 113, 0.8319, 0.7523, 0.8896],
+          "mal_ba": 0.8659,
+          "ece": 0.0562,
+          "ece_ci": [0.0532, 0.1265],
+          "brier": 0.2523,
+          "brier_mel": 0.073,
+          "auc_mel": 0.964
+        },
+        "unknown": {
+          "n_img": 30,
+          "n_les": 25,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [3, 3], [18, 26], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'vasc']; classes with fewer than 5 images ['bkl', 'mel']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [19, 27, 0.7037, 0.5152, 0.8415],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [18, 27, 0.6667, 0.4782, 0.8136],
+          "mal_ba": 0.8334,
+          "ece": 0.1398,
+          "brier": 0.3629,
+          "brier_mel": 0.1572,
+          "auc_mel": 0.8642
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_img": 50,
+          "n_les": 35,
+          "recall_tp_n": [[29, 50], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [45, 50, 0.9, 0.7864, 0.9565],
+          "mal_sens": [45, 50, 0.9, 0.7864, 0.9565],
+          "mal_spec": null,
+          "ece": 0.2278,
+          "brier": 0.5806,
+          "brier_mel": 0.0736,
+          "pred_dist": [29, 11, 4, 1, 5, 0, 0]
+        },
+        "bcc": {
+          "n_img": 77,
+          "n_les": 49,
+          "recall_tp_n": [[0, 0], [68, 77], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_sens": [72, 77, 0.9351, 0.8568, 0.9719],
+          "mal_spec": null,
+          "ece": 0.1058,
+          "brier": 0.1617,
+          "brier_mel": 0.0174,
+          "pred_dist": [2, 68, 0, 1, 2, 3, 1]
+        },
+        "bkl": {
+          "n_img": 165,
+          "n_les": 110,
+          "recall_tp_n": [[0, 0], [0, 0], [86, 165], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [135, 165, 0.8182, 0.7523, 0.8696],
+          "mal_sens": null,
+          "mal_spec": [114, 165, 0.6909, 0.6167, 0.7564],
+          "ece": 0.1548,
+          "brier": 0.6047,
+          "brier_mel": 0.088,
+          "pred_dist": [12, 9, 86, 4, 30, 24, 0]
+        },
+        "df": {
+          "n_img": 18,
+          "n_les": 12,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [18, 18], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "mal_sens": null,
+          "mal_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "ece": 0.1862,
+          "brier": 0.1005,
+          "brier_mel": 0.0057,
+          "pred_dist": [0, 0, 0, 18, 0, 0, 0]
+        },
+        "mel": {
+          "n_img": 166,
+          "n_les": 92,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [133, 166], [0, 0], [0, 0]],
+          "mel_sens": [133, 166, 0.8012, 0.734, 0.8548],
+          "mel_spec": null,
+          "mal_sens": [138, 166, 0.8313, 0.767, 0.8806],
+          "mal_spec": null,
+          "ece": 0.0713,
+          "brier": 0.2985,
+          "brier_mel": 0.1759,
+          "pred_dist": [3, 2, 6, 2, 133, 19, 1]
+        },
+        "nv": {
+          "n_img": 1006,
+          "n_les": 810,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [824, 1006], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [862, 1006, 0.8569, 0.8339, 0.8771],
+          "mal_sens": null,
+          "mal_spec": [853, 1006, 0.8479, 0.8244, 0.8688],
+          "ece": 0.0347,
+          "brier": 0.2324,
+          "brier_mel": 0.0757,
+          "pred_dist": [1, 8, 18, 8, 144, 824, 3]
+        },
+        "vasc": {
+          "n_img": 21,
+          "n_les": 14,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [20, 21]],
+          "mel_sens": null,
+          "mel_spec": [20, 21, 0.9524, 0.7733, 0.9915],
+          "mal_sens": null,
+          "mal_spec": [20, 21, 0.9524, 0.7733, 0.9915],
+          "ece": 0.1148,
+          "brier": 0.1253,
+          "brier_mel": 0.0452,
+          "pred_dist": [0, 0, 0, 0, 1, 0, 20]
+        }
+      }
+    },
+    "convnext-small-288-none": {
+      "age_band": {
+        "<30": {
+          "n_img": 102,
+          "n_les": 62,
+          "recall_tp_n": [[0, 0], [0, 0], [3, 3], [0, 0], [3, 3], [70, 93], [3, 3]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['bkl', 'mel', 'vasc']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [85, 99, 0.8586, 0.7765, 0.9139],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [84, 99, 0.8485, 0.765, 0.906],
+          "mal_ba": 0.9243,
+          "ece": 0.0546,
+          "ece_ci": [0.0564, 0.1571],
+          "brier": 0.211,
+          "brier_mel": 0.0425,
+          "auc_mel": 0.8822
+        },
+        "30-59": {
+          "n_img": 892,
+          "n_les": 694,
+          "recall_tp_n": [[12, 18], [15, 23], [41, 48], [11, 11], [57, 81], [614, 694], [12, 17]],
+          "ba7": 0.781,
+          "ba7_ci": [0.7108, 0.8492],
+          "mel_sens": [57, 81, 0.7037, 0.5969, 0.7921],
+          "mel_spec": [739, 811, 0.9112, 0.8897, 0.9289],
+          "mal_sens": [91, 122, 0.7459, 0.662, 0.8148],
+          "mal_spec": [696, 770, 0.9039, 0.881, 0.9228],
+          "mal_ba": 0.8249,
+          "ece": 0.0186,
+          "ece_ci": [0.0162, 0.0442],
+          "brier": 0.1664,
+          "brier_mel": 0.0541,
+          "auc_mel": 0.9304
+        },
+        "60+": {
+          "n_img": 503,
+          "n_les": 360,
+          "recall_tp_n": [[22, 32], [48, 54], [92, 113], [5, 7], [73, 82], [161, 214], [0, 1]],
+          "ba7": null,
+          "ba7_null_reason": "classes with fewer than 5 images ['vasc']",
+          "mel_sens": [73, 82, 0.8902, 0.8044, 0.9412],
+          "mel_spec": [362, 421, 0.8599, 0.8234, 0.8898],
+          "mal_sens": [157, 168, 0.9345, 0.8866, 0.963],
+          "mal_spec": [272, 335, 0.8119, 0.7666, 0.8502],
+          "mal_ba": 0.8732,
+          "ece": 0.0305,
+          "ece_ci": [0.0272, 0.0722],
+          "brier": 0.252,
+          "brier_mel": 0.0617,
+          "auc_mel": 0.938
+        },
+        "unknown": {
+          "n_img": 6,
+          "n_les": 6,
+          "recall_tp_n": [[0, 0], [0, 0], [1, 1], [0, 0], [0, 0], [4, 5], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_sens": null,
+          "mal_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_ba": null,
+          "ece": 0.1539,
+          "brier": 0.0972,
+          "brier_mel": 0.0285,
+          "auc_mel": null
+        }
+      },
+      "sex": {
+        "female": {
+          "n_img": 643,
+          "n_les": 493,
+          "recall_tp_n": [[10, 16], [20, 27], [53, 60], [12, 12], [42, 60], [390, 455], [10, 13]],
+          "ba7": 0.7965,
+          "ba7_ci": [0.7192, 0.8584],
+          "mel_sens": [42, 60, 0.7, 0.5749, 0.801],
+          "mel_spec": [528, 583, 0.9057, 0.8792, 0.9268],
+          "mal_sens": [78, 103, 0.7573, 0.6662, 0.8299],
+          "mal_spec": [486, 540, 0.9, 0.8718, 0.9225],
+          "mal_ba": 0.8286,
+          "ece": 0.0213,
+          "ece_ci": [0.0203, 0.0532],
+          "brier": 0.1727,
+          "brier_mel": 0.048,
+          "auc_mel": 0.931
+        },
+        "male": {
+          "n_img": 848,
+          "n_les": 622,
+          "recall_tp_n": [[24, 34], [43, 50], [83, 104], [4, 6], [91, 106], [448, 540], [5, 8]],
+          "ba7": 0.7634,
+          "ba7_ci": [0.6785, 0.8602],
+          "mel_sens": [91, 106, 0.8585, 0.7796, 0.9123],
+          "mel_spec": [651, 742, 0.8774, 0.8518, 0.899],
+          "mal_sens": [173, 190, 0.9105, 0.8614, 0.9434],
+          "mal_spec": [559, 658, 0.8495, 0.8202, 0.8748],
+          "mal_ba": 0.88,
+          "ece": 0.0317,
+          "ece_ci": [0.0257, 0.0614],
+          "brier": 0.2192,
+          "brier_mel": 0.0625,
+          "auc_mel": 0.9323
+        },
+        "unknown": {
+          "n_img": 12,
+          "n_les": 7,
+          "recall_tp_n": [[0, 0], [0, 0], [1, 1], [0, 0], [0, 0], [11, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [12, 12, 1.0, 0.7575, 1.0],
+          "mal_sens": null,
+          "mal_spec": [12, 12, 1.0, 0.7575, 1.0],
+          "mal_ba": null,
+          "ece": 0.1067,
+          "brier": 0.0362,
+          "brier_mel": 0.0021,
+          "auc_mel": null
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_img": 145,
+          "n_les": 117,
+          "recall_tp_n": [[0, 0], [0, 2], [5, 5], [0, 0], [5, 5], [113, 133], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']; classes with fewer than 5 images ['bcc']",
+          "mel_sens": [5, 5, 1.0, 0.5655, 1.0],
+          "mel_spec": [122, 140, 0.8714, 0.8059, 0.9171],
+          "mal_sens": [5, 7, 0.7143, 0.3589, 0.9178],
+          "mal_spec": [120, 138, 0.8696, 0.8032, 0.9159],
+          "mal_ba": 0.792,
+          "ece": 0.0483,
+          "ece_ci": [0.0409, 0.0955],
+          "brier": 0.0888,
+          "brier_mel": 0.0275,
+          "auc_mel": 0.9714
+        },
+        "back": {
+          "n_img": 323,
+          "n_les": 223,
+          "recall_tp_n": [[4, 5], [29, 35], [22, 29], [0, 0], [33, 36], [158, 213], [5, 5]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df']",
+          "mel_sens": [33, 36, 0.9167, 0.7817, 0.9713],
+          "mel_spec": [232, 287, 0.8084, 0.7589, 0.8497],
+          "mal_sens": [69, 76, 0.9079, 0.8219, 0.9547],
+          "mal_spec": [192, 247, 0.7773, 0.7214, 0.8247],
+          "mal_ba": 0.8426,
+          "ece": 0.028,
+          "ece_ci": [0.0319, 0.0806],
+          "brier": 0.2153,
+          "brier_mel": 0.0621,
+          "auc_mel": 0.9291
+        },
+        "chest": {
+          "n_img": 61,
+          "n_les": 35,
+          "recall_tp_n": [[0, 0], [6, 6], [6, 7], [0, 0], [10, 16], [17, 32], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']",
+          "mel_sens": [10, 16, 0.625, 0.3864, 0.8152],
+          "mel_spec": [32, 45, 0.7111, 0.5663, 0.8227],
+          "mal_sens": [16, 22, 0.7273, 0.5185, 0.8685],
+          "mal_spec": [26, 39, 0.6667, 0.5098, 0.7937],
+          "mal_ba": 0.697,
+          "ece": 0.1456,
+          "brier": 0.4249,
+          "brier_mel": 0.1719,
+          "auc_mel": 0.7736
+        },
+        "ear": {
+          "n_img": 6,
+          "n_les": 4,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [2, 4], [0, 2], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'df', 'vasc']; classes with fewer than 5 images ['mel', 'nv']",
+          "mel_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mel_spec": [2, 2, 1.0, 0.3424, 1.0],
+          "mal_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mal_spec": [0, 2, 0.0, 0.0, 0.6576],
+          "mal_ba": 0.25,
+          "ece": 0.7396,
+          "brier": 1.2751,
+          "brier_mel": 0.3797,
+          "auc_mel": 1.0
+        },
+        "face": {
+          "n_img": 117,
+          "n_les": 76,
+          "recall_tp_n": [[14, 20], [5, 8], [50, 56], [0, 0], [9, 17], [11, 16], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']",
+          "mel_sens": [9, 17, 0.5294, 0.3096, 0.7384],
+          "mel_spec": [95, 100, 0.95, 0.8882, 0.9785],
+          "mal_sens": [38, 45, 0.8444, 0.7122, 0.9225],
+          "mal_spec": [64, 72, 0.8889, 0.7958, 0.9426],
+          "mal_ba": 0.8667,
+          "ece": 0.1578,
+          "ece_ci": [0.1073, 0.2481],
+          "brier": 0.3799,
+          "brier_mel": 0.094,
+          "auc_mel": 0.8688
+        },
+        "foot": {
+          "n_img": 57,
+          "n_les": 40,
+          "recall_tp_n": [[0, 0], [3, 3], [0, 0], [1, 2], [2, 4], [40, 48], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bkl', 'vasc']; classes with fewer than 5 images ['bcc', 'df', 'mel']",
+          "mel_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mel_spec": [50, 53, 0.9434, 0.8463, 0.9806],
+          "mal_sens": [5, 7, 0.7143, 0.3589, 0.9178],
+          "mal_spec": [44, 50, 0.88, 0.7619, 0.9438],
+          "mal_ba": 0.7972,
+          "ece": 0.0843,
+          "brier": 0.233,
+          "brier_mel": 0.0475,
+          "auc_mel": 0.9575
+        },
+        "genital": {
+          "n_img": 8,
+          "n_les": 8,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [6, 7], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'mel', 'vasc']; classes with fewer than 5 images ['df']",
+          "mel_sens": null,
+          "mel_spec": [7, 8, 0.875, 0.5291, 0.9776],
+          "mal_sens": null,
+          "mal_spec": [7, 8, 0.875, 0.5291, 0.9776],
+          "mal_ba": null,
+          "ece": 0.0911,
+          "brier": 0.0354,
+          "brier_mel": 0.0118,
+          "auc_mel": null
+        },
+        "hand": {
+          "n_img": 14,
+          "n_les": 7,
+          "recall_tp_n": [[1, 3], [2, 2], [0, 0], [0, 0], [0, 0], [6, 9], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['bkl', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc']",
+          "mel_sens": null,
+          "mel_spec": [14, 14, 1.0, 0.7847, 1.0],
+          "mal_sens": [3, 5, 0.6, 0.2307, 0.8824],
+          "mal_spec": [9, 9, 1.0, 0.7008, 1.0],
+          "mal_ba": 0.8,
+          "ece": 0.3278,
+          "brier": 0.4591,
+          "brier_mel": 0.0023,
+          "auc_mel": null
+        },
+        "lower extremity": {
+          "n_img": 313,
+          "n_les": 244,
+          "recall_tp_n": [[9, 11], [4, 6], [20, 30], [9, 9], [19, 26], [209, 225], [4, 6]],
+          "ba7": 0.7825,
+          "ba7_ci": [0.6426, 0.8749],
+          "mel_sens": [19, 26, 0.7308, 0.5392, 0.863],
+          "mel_spec": [265, 287, 0.9233, 0.8867, 0.9488],
+          "mal_sens": [37, 43, 0.8605, 0.7274, 0.9344],
+          "mal_spec": [250, 270, 0.9259, 0.8884, 0.9515],
+          "mal_ba": 0.8932,
+          "ece": 0.0484,
+          "ece_ci": [0.0388, 0.0872],
+          "brier": 0.1559,
+          "brier_mel": 0.0419,
+          "auc_mel": 0.9535
+        },
+        "neck": {
+          "n_img": 25,
+          "n_les": 17,
+          "recall_tp_n": [[0, 2], [3, 3], [5, 5], [0, 0], [4, 4], [5, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'mel']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [18, 21, 0.8571, 0.6536, 0.9502],
+          "mal_sens": [7, 9, 0.7778, 0.4526, 0.9368],
+          "mal_spec": [13, 16, 0.8125, 0.5699, 0.9341],
+          "mal_ba": 0.7952,
+          "ece": 0.2005,
+          "brier": 0.3789,
+          "brier_mel": 0.0305,
+          "auc_mel": 1.0
+        },
+        "scalp": {
+          "n_img": 14,
+          "n_les": 9,
+          "recall_tp_n": [[1, 1], [2, 2], [1, 3], [0, 0], [0, 0], [5, 8], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'bkl']",
+          "mel_sens": null,
+          "mel_spec": [14, 14, 1.0, 0.7847, 1.0],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [9, 11, 0.8182, 0.523, 0.9486],
+          "mal_ba": 0.9091,
+          "ece": 0.2559,
+          "brier": 0.5063,
+          "brier_mel": 0.0013,
+          "auc_mel": null
+        },
+        "trunk": {
+          "n_img": 217,
+          "n_les": 193,
+          "recall_tp_n": [[0, 0], [0, 0], [12, 12], [0, 0], [8, 9], [183, 192], [4, 4]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['vasc']",
+          "mel_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mel_spec": [200, 208, 0.9615, 0.926, 0.9804],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [200, 208, 0.9615, 0.926, 0.9804],
+          "mal_ba": 0.9252,
+          "ece": 0.0369,
+          "ece_ci": [0.0285, 0.0641],
+          "brier": 0.0441,
+          "brier_mel": 0.0132,
+          "auc_mel": 0.977
+        },
+        "upper extremity": {
+          "n_img": 173,
+          "n_les": 125,
+          "recall_tp_n": [[5, 8], [9, 10], [15, 17], [5, 6], [38, 42], [77, 84], [2, 6]],
+          "ba7": 0.7708,
+          "ba7_ci": [0.6672, 0.8996],
+          "mel_sens": [38, 42, 0.9048, 0.7793, 0.9623],
+          "mel_spec": [120, 131, 0.916, 0.8559, 0.9525],
+          "mal_sens": [55, 60, 0.9167, 0.8193, 0.9639],
+          "mal_spec": [103, 113, 0.9115, 0.8447, 0.9512],
+          "mal_ba": 0.9141,
+          "ece": 0.0419,
+          "ece_ci": [0.0386, 0.1173],
+          "brier": 0.209,
+          "brier_mel": 0.0792,
+          "auc_mel": 0.9575
+        },
+        "unknown": {
+          "n_img": 30,
+          "n_les": 25,
+          "recall_tp_n": [[0, 0], [0, 0], [1, 1], [0, 0], [3, 3], [19, 26], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'vasc']; classes with fewer than 5 images ['bkl', 'mel']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [20, 27, 0.7407, 0.5532, 0.8683],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [20, 27, 0.7407, 0.5532, 0.8683],
+          "mal_ba": 0.8703,
+          "ece": 0.1281,
+          "brier": 0.1952,
+          "brier_mel": 0.0913,
+          "auc_mel": 0.8765
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_img": 50,
+          "n_les": 35,
+          "recall_tp_n": [[34, 50], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [46, 50, 0.92, 0.8116, 0.9685],
+          "mal_sens": [43, 50, 0.86, 0.7381, 0.9305],
+          "mal_spec": null,
+          "ece": 0.2006,
+          "brier": 0.445,
+          "brier_mel": 0.0139,
+          "pred_dist": [34, 5, 7, 0, 4, 0, 0]
+        },
+        "bcc": {
+          "n_img": 77,
+          "n_les": 49,
+          "recall_tp_n": [[0, 0], [63, 77], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_sens": [69, 77, 0.8961, 0.8082, 0.9464],
+          "mal_spec": null,
+          "ece": 0.1042,
+          "brier": 0.232,
+          "brier_mel": 0.0202,
+          "pred_dist": [4, 63, 2, 0, 2, 5, 1]
+        },
+        "bkl": {
+          "n_img": 165,
+          "n_les": 110,
+          "recall_tp_n": [[0, 0], [0, 0], [137, 165], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [151, 165, 0.9152, 0.8626, 0.9488],
+          "mal_sens": null,
+          "mal_spec": [145, 165, 0.8788, 0.8202, 0.9201],
+          "ece": 0.0691,
+          "brier": 0.2588,
+          "brier_mel": 0.0277,
+          "pred_dist": [5, 1, 137, 0, 14, 8, 0]
+        },
+        "df": {
+          "n_img": 18,
+          "n_les": 12,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [16, 18], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "mal_sens": null,
+          "mal_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "ece": 0.2418,
+          "brier": 0.2131,
+          "brier_mel": 0.0027,
+          "pred_dist": [0, 0, 1, 16, 0, 1, 0]
+        },
+        "mel": {
+          "n_img": 166,
+          "n_les": 92,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [133, 166], [0, 0], [0, 0]],
+          "mel_sens": [133, 166, 0.8012, 0.734, 0.8548],
+          "mel_spec": null,
+          "mal_sens": [139, 166, 0.8373, 0.7737, 0.8857],
+          "mal_spec": null,
+          "ece": 0.1647,
+          "brier": 0.5215,
+          "brier_mel": 0.2949,
+          "pred_dist": [4, 2, 10, 0, 133, 16, 1]
+        },
+        "nv": {
+          "n_img": 1006,
+          "n_les": 810,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [849, 1006], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [884, 1006, 0.8787, 0.8571, 0.8975],
+          "mal_sens": null,
+          "mal_spec": [877, 1006, 0.8718, 0.8497, 0.891],
+          "ece": 0.0309,
+          "brier": 0.1139,
+          "brier_mel": 0.0245,
+          "pred_dist": [0, 7, 28, 0, 122, 849, 0]
+        },
+        "vasc": {
+          "n_img": 21,
+          "n_les": 14,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [15, 21]],
+          "mel_sens": null,
+          "mel_spec": [17, 21, 0.8095, 0.6, 0.9233],
+          "mal_sens": null,
+          "mal_spec": [17, 21, 0.8095, 0.6, 0.9233],
+          "ece": 0.2357,
+          "brier": 0.4536,
+          "brier_mel": 0.1591,
+          "pred_dist": [0, 0, 0, 0, 4, 2, 15]
+        }
+      }
+    },
+    "ensemble-top3": {
+      "age_band": {
+        "<30": {
+          "n_img": 102,
+          "n_les": 62,
+          "recall_tp_n": [[0, 0], [0, 0], [3, 3], [0, 0], [3, 3], [68, 93], [3, 3]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['bkl', 'mel', 'vasc']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [84, 99, 0.8485, 0.765, 0.906],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [83, 99, 0.8384, 0.7535, 0.898],
+          "mal_ba": 0.9192,
+          "ece": 0.1089,
+          "ece_ci": [0.0862, 0.2128],
+          "brier": 0.3185,
+          "brier_mel": 0.0726,
+          "auc_mel": 0.9461
+        },
+        "30-59": {
+          "n_img": 892,
+          "n_les": 694,
+          "recall_tp_n": [[10, 18], [21, 23], [39, 48], [9, 11], [59, 81], [606, 694], [15, 17]],
+          "ba7": 0.7976,
+          "ba7_ci": [0.7258, 0.8662],
+          "mel_sens": [59, 81, 0.7284, 0.6228, 0.8133],
+          "mel_spec": [734, 811, 0.9051, 0.8829, 0.9234],
+          "mal_sens": [101, 122, 0.8279, 0.7511, 0.8846],
+          "mal_spec": [687, 770, 0.8922, 0.8683, 0.9122],
+          "mal_ba": 0.86,
+          "ece": 0.0254,
+          "ece_ci": [0.0219, 0.0512],
+          "brier": 0.1766,
+          "brier_mel": 0.0585,
+          "auc_mel": 0.9337
+        },
+        "60+": {
+          "n_img": 503,
+          "n_les": 360,
+          "recall_tp_n": [[23, 32], [51, 54], [78, 113], [5, 7], [71, 82], [165, 214], [1, 1]],
+          "ba7": null,
+          "ba7_null_reason": "classes with fewer than 5 images ['vasc']",
+          "mel_sens": [71, 82, 0.8659, 0.7755, 0.9234],
+          "mel_spec": [367, 421, 0.8717, 0.8364, 0.9003],
+          "mal_sens": [158, 168, 0.9405, 0.8939, 0.9674],
+          "mal_spec": [268, 335, 0.8, 0.7539, 0.8393],
+          "mal_ba": 0.8702,
+          "ece": 0.0306,
+          "ece_ci": [0.0299, 0.0756],
+          "brier": 0.2801,
+          "brier_mel": 0.0669,
+          "auc_mel": 0.9567
+        },
+        "unknown": {
+          "n_img": 6,
+          "n_les": 6,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [5, 5], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [6, 6, 1.0, 0.6097, 1.0],
+          "mal_sens": null,
+          "mal_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_ba": null,
+          "ece": 0.1984,
+          "brier": 0.1468,
+          "brier_mel": 0.0213,
+          "auc_mel": null
+        }
+      },
+      "sex": {
+        "female": {
+          "n_img": 643,
+          "n_les": 493,
+          "recall_tp_n": [[10, 16], [26, 27], [48, 60], [10, 12], [44, 60], [386, 455], [12, 13]],
+          "ba7": 0.818,
+          "ba7_ci": [0.7457, 0.877],
+          "mel_sens": [44, 60, 0.7333, 0.6099, 0.8287],
+          "mel_spec": [533, 583, 0.9142, 0.8887, 0.9343],
+          "mal_sens": [88, 103, 0.8544, 0.7735, 0.9097],
+          "mal_spec": [484, 540, 0.8963, 0.8677, 0.9193],
+          "mal_ba": 0.8754,
+          "ece": 0.0388,
+          "ece_ci": [0.0278, 0.0681],
+          "brier": 0.2016,
+          "brier_mel": 0.0558,
+          "auc_mel": 0.9358
+        },
+        "male": {
+          "n_img": 848,
+          "n_les": 622,
+          "recall_tp_n": [[23, 34], [46, 50], [72, 104], [4, 6], [89, 106], [450, 540], [7, 8]],
+          "ba7": 0.7862,
+          "ba7_ci": [0.6774, 0.8689],
+          "mel_sens": [89, 106, 0.8396, 0.7581, 0.8974],
+          "mel_spec": [649, 742, 0.8747, 0.8489, 0.8966],
+          "mal_sens": [174, 190, 0.9158, 0.8676, 0.9475],
+          "mal_spec": [551, 658, 0.8374, 0.8072, 0.8636],
+          "mal_ba": 0.8766,
+          "ece": 0.0235,
+          "ece_ci": [0.0231, 0.0561],
+          "brier": 0.2346,
+          "brier_mel": 0.0666,
+          "auc_mel": 0.9473
+        },
+        "unknown": {
+          "n_img": 12,
+          "n_les": 7,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [8, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [9, 12, 0.75, 0.4677, 0.9111],
+          "mal_sens": null,
+          "mal_spec": [8, 12, 0.6667, 0.3906, 0.8619],
+          "mal_ba": null,
+          "ece": 0.2252,
+          "brier": 0.2713,
+          "brier_mel": 0.0881,
+          "auc_mel": null
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_img": 145,
+          "n_les": 117,
+          "recall_tp_n": [[0, 0], [2, 2], [5, 5], [0, 0], [5, 5], [118, 133], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']; classes with fewer than 5 images ['bcc']",
+          "mel_sens": [5, 5, 1.0, 0.5655, 1.0],
+          "mel_spec": [125, 140, 0.8929, 0.8307, 0.934],
+          "mal_sens": [7, 7, 1.0, 0.6457, 1.0],
+          "mal_spec": [123, 138, 0.8913, 0.8284, 0.933],
+          "mal_ba": 0.9456,
+          "ece": 0.0457,
+          "ece_ci": [0.0422, 0.0962],
+          "brier": 0.0959,
+          "brier_mel": 0.0425,
+          "auc_mel": 0.97
+        },
+        "back": {
+          "n_img": 323,
+          "n_les": 223,
+          "recall_tp_n": [[2, 5], [32, 35], [19, 29], [0, 0], [35, 36], [152, 213], [5, 5]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df']",
+          "mel_sens": [35, 36, 0.9722, 0.8583, 0.9951],
+          "mel_spec": [227, 287, 0.7909, 0.7402, 0.834],
+          "mal_sens": [75, 76, 0.9868, 0.9292, 0.9977],
+          "mal_spec": [186, 247, 0.753, 0.6957, 0.8027],
+          "mal_ba": 0.8699,
+          "ece": 0.0553,
+          "ece_ci": [0.0431, 0.1099],
+          "brier": 0.285,
+          "brier_mel": 0.0896,
+          "auc_mel": 0.9512
+        },
+        "chest": {
+          "n_img": 61,
+          "n_les": 35,
+          "recall_tp_n": [[0, 0], [6, 6], [6, 7], [0, 0], [8, 16], [21, 32], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']",
+          "mel_sens": [8, 16, 0.5, 0.28, 0.72],
+          "mel_spec": [36, 45, 0.8, 0.6618, 0.891],
+          "mal_sens": [14, 22, 0.6364, 0.4295, 0.8027],
+          "mal_spec": [30, 39, 0.7692, 0.6166, 0.8735],
+          "mal_ba": 0.7028,
+          "ece": 0.104,
+          "brier": 0.4184,
+          "brier_mel": 0.1646,
+          "auc_mel": 0.7625
+        },
+        "ear": {
+          "n_img": 6,
+          "n_les": 4,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [3, 4], [0, 2], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'df', 'vasc']; classes with fewer than 5 images ['mel', 'nv']",
+          "mel_sens": [3, 4, 0.75, 0.3006, 0.9544],
+          "mel_spec": [2, 2, 1.0, 0.3424, 1.0],
+          "mal_sens": [3, 4, 0.75, 0.3006, 0.9544],
+          "mal_spec": [0, 2, 0.0, 0.0, 0.6576],
+          "mal_ba": 0.375,
+          "ece": 0.5369,
+          "brier": 0.9961,
+          "brier_mel": 0.2141,
+          "auc_mel": 1.0
+        },
+        "face": {
+          "n_img": 117,
+          "n_les": 76,
+          "recall_tp_n": [[13, 20], [7, 8], [42, 56], [0, 0], [7, 17], [13, 16], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']",
+          "mel_sens": [7, 17, 0.4118, 0.2161, 0.6399],
+          "mel_spec": [93, 100, 0.93, 0.8625, 0.9657],
+          "mal_sens": [38, 45, 0.8444, 0.7122, 0.9225],
+          "mal_spec": [57, 72, 0.7917, 0.6843, 0.8695],
+          "mal_ba": 0.818,
+          "ece": 0.096,
+          "ece_ci": [0.0788, 0.196],
+          "brier": 0.4302,
+          "brier_mel": 0.0941,
+          "auc_mel": 0.8647
+        },
+        "foot": {
+          "n_img": 57,
+          "n_les": 40,
+          "recall_tp_n": [[0, 0], [3, 3], [0, 0], [0, 2], [2, 4], [39, 48], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bkl', 'vasc']; classes with fewer than 5 images ['bcc', 'df', 'mel']",
+          "mel_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mel_spec": [48, 53, 0.9057, 0.7975, 0.959],
+          "mal_sens": [5, 7, 0.7143, 0.3589, 0.9178],
+          "mal_spec": [44, 50, 0.88, 0.7619, 0.9438],
+          "mal_ba": 0.7972,
+          "ece": 0.0863,
+          "brier": 0.2405,
+          "brier_mel": 0.0574,
+          "auc_mel": 0.9198
+        },
+        "genital": {
+          "n_img": 8,
+          "n_les": 8,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [6, 7], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'mel', 'vasc']; classes with fewer than 5 images ['df']",
+          "mel_sens": null,
+          "mel_spec": [7, 8, 0.875, 0.5291, 0.9776],
+          "mal_sens": null,
+          "mal_spec": [7, 8, 0.875, 0.5291, 0.9776],
+          "mal_ba": null,
+          "ece": 0.1247,
+          "brier": 0.0794,
+          "brier_mel": 0.0178,
+          "auc_mel": null
+        },
+        "hand": {
+          "n_img": 14,
+          "n_les": 7,
+          "recall_tp_n": [[2, 3], [2, 2], [0, 0], [0, 0], [0, 0], [6, 9], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['bkl', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc']",
+          "mel_sens": null,
+          "mel_spec": [13, 14, 0.9286, 0.6853, 0.9873],
+          "mal_sens": [4, 5, 0.8, 0.3755, 0.9638],
+          "mal_spec": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_ba": 0.8445,
+          "ece": 0.1148,
+          "brier": 0.2731,
+          "brier_mel": 0.0226,
+          "auc_mel": null
+        },
+        "lower extremity": {
+          "n_img": 313,
+          "n_les": 244,
+          "recall_tp_n": [[9, 11], [6, 6], [17, 30], [9, 9], [20, 26], [205, 225], [6, 6]],
+          "ba7": 0.8665,
+          "ba7_ci": [0.7904, 0.9211],
+          "mel_sens": [20, 26, 0.7692, 0.5795, 0.8897],
+          "mel_spec": [272, 287, 0.9477, 0.9156, 0.9681],
+          "mal_sens": [38, 43, 0.8837, 0.7552, 0.9493],
+          "mal_spec": [250, 270, 0.9259, 0.8884, 0.9515],
+          "mal_ba": 0.9048,
+          "ece": 0.0328,
+          "ece_ci": [0.0286, 0.0806],
+          "brier": 0.1726,
+          "brier_mel": 0.0414,
+          "auc_mel": 0.9661
+        },
+        "neck": {
+          "n_img": 25,
+          "n_les": 17,
+          "recall_tp_n": [[1, 2], [3, 3], [5, 5], [0, 0], [4, 4], [6, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'mel']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [18, 21, 0.8571, 0.6536, 0.9502],
+          "mal_sens": [9, 9, 1.0, 0.7008, 1.0],
+          "mal_spec": [14, 16, 0.875, 0.6398, 0.965],
+          "mal_ba": 0.9375,
+          "ece": 0.1808,
+          "brier": 0.3066,
+          "brier_mel": 0.0403,
+          "auc_mel": 1.0
+        },
+        "scalp": {
+          "n_img": 14,
+          "n_les": 9,
+          "recall_tp_n": [[1, 1], [2, 2], [1, 3], [0, 0], [0, 0], [3, 8], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'bkl']",
+          "mel_sens": null,
+          "mel_spec": [12, 14, 0.8571, 0.6006, 0.9599],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [6, 11, 0.5455, 0.2801, 0.7873],
+          "mal_ba": 0.7728,
+          "ece": 0.3256,
+          "brier": 0.6495,
+          "brier_mel": 0.0444,
+          "auc_mel": null
+        },
+        "trunk": {
+          "n_img": 217,
+          "n_les": 193,
+          "recall_tp_n": [[0, 0], [0, 0], [11, 12], [0, 0], [8, 9], [177, 192], [4, 4]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['vasc']",
+          "mel_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mel_spec": [195, 208, 0.9375, 0.896, 0.9631],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [195, 208, 0.9375, 0.896, 0.9631],
+          "mal_ba": 0.9132,
+          "ece": 0.0505,
+          "ece_ci": [0.0355, 0.0918],
+          "brier": 0.0728,
+          "brier_mel": 0.0257,
+          "auc_mel": 0.9658
+        },
+        "upper extremity": {
+          "n_img": 173,
+          "n_les": 125,
+          "recall_tp_n": [[5, 8], [9, 10], [14, 17], [4, 6], [38, 42], [77, 84], [4, 6]],
+          "ba7": 0.7862,
+          "ba7_ci": [0.6583, 0.8796],
+          "mel_sens": [38, 42, 0.9048, 0.7793, 0.9623],
+          "mel_spec": [121, 131, 0.9237, 0.8652, 0.958],
+          "mal_sens": [55, 60, 0.9167, 0.8193, 0.9639],
+          "mal_spec": [102, 113, 0.9027, 0.8341, 0.9448],
+          "mal_ba": 0.9097,
+          "ece": 0.0503,
+          "ece_ci": [0.0461, 0.1104],
+          "brier": 0.1834,
+          "brier_mel": 0.0531,
+          "auc_mel": 0.9787
+        },
+        "unknown": {
+          "n_img": 30,
+          "n_les": 25,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [3, 3], [21, 26], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'vasc']; classes with fewer than 5 images ['bkl', 'mel']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [22, 27, 0.8148, 0.633, 0.9182],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [21, 27, 0.7778, 0.5924, 0.8939],
+          "mal_ba": 0.8889,
+          "ece": 0.2234,
+          "brier": 0.2516,
+          "brier_mel": 0.0968,
+          "auc_mel": 0.9877
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_img": 50,
+          "n_les": 35,
+          "recall_tp_n": [[33, 50], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [47, 50, 0.94, 0.8378, 0.9794],
+          "mal_sens": [46, 50, 0.92, 0.8116, 0.9685],
+          "mal_spec": null,
+          "ece": 0.1943,
+          "brier": 0.4612,
+          "brier_mel": 0.0201,
+          "pred_dist": [33, 10, 4, 0, 3, 0, 0]
+        },
+        "bcc": {
+          "n_img": 77,
+          "n_les": 49,
+          "recall_tp_n": [[0, 0], [72, 77], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_sens": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_spec": null,
+          "ece": 0.0492,
+          "brier": 0.0947,
+          "brier_mel": 0.0136,
+          "pred_dist": [1, 72, 0, 0, 2, 1, 1]
+        },
+        "bkl": {
+          "n_img": 165,
+          "n_les": 110,
+          "recall_tp_n": [[0, 0], [0, 0], [120, 165], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [148, 165, 0.897, 0.8412, 0.9347],
+          "mal_sens": null,
+          "mal_spec": [132, 165, 0.8, 0.7325, 0.8539],
+          "ece": 0.1008,
+          "brier": 0.4055,
+          "brier_mel": 0.0543,
+          "pred_dist": [9, 7, 120, 1, 17, 11, 0]
+        },
+        "df": {
+          "n_img": 18,
+          "n_les": 12,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [14, 18], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "mal_sens": null,
+          "mal_spec": [17, 18, 0.9444, 0.7424, 0.9901],
+          "ece": 0.1321,
+          "brier": 0.2107,
+          "brier_mel": 0.0009,
+          "pred_dist": [1, 0, 2, 14, 0, 1, 0]
+        },
+        "mel": {
+          "n_img": 166,
+          "n_les": 92,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [133, 166], [0, 0], [0, 0]],
+          "mel_sens": [133, 166, 0.8012, 0.734, 0.8548],
+          "mel_spec": null,
+          "mal_sens": [141, 166, 0.8494, 0.7871, 0.8959],
+          "mal_spec": null,
+          "ece": 0.0647,
+          "brier": 0.328,
+          "brier_mel": 0.1846,
+          "pred_dist": [4, 4, 7, 0, 133, 17, 1]
+        },
+        "nv": {
+          "n_img": 1006,
+          "n_les": 810,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [844, 1006], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [884, 1006, 0.8787, 0.8571, 0.8975],
+          "mal_sens": null,
+          "mal_spec": [875, 1006, 0.8698, 0.8476, 0.8892],
+          "ece": 0.0253,
+          "brier": 0.1728,
+          "brier_mel": 0.0504,
+          "pred_dist": [2, 7, 28, 0, 122, 844, 3]
+        },
+        "vasc": {
+          "n_img": 21,
+          "n_les": 14,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [19, 21]],
+          "mel_sens": null,
+          "mel_spec": [19, 21, 0.9048, 0.7109, 0.9735],
+          "mal_sens": null,
+          "mal_spec": [19, 21, 0.9048, 0.7109, 0.9735],
+          "ece": 0.1186,
+          "brier": 0.1206,
+          "brier_mel": 0.0511,
+          "pred_dist": [0, 0, 0, 0, 2, 0, 19]
+        }
+      }
+    },
+    "ensemble-all": {
+      "age_band": {
+        "<30": {
+          "n_img": 102,
+          "n_les": 62,
+          "recall_tp_n": [[0, 0], [0, 0], [3, 3], [0, 0], [2, 3], [71, 93], [3, 3]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['bkl', 'mel', 'vasc']",
+          "mel_sens": [2, 3, 0.6667, 0.2077, 0.9385],
+          "mel_spec": [89, 99, 0.899, 0.824, 0.9442],
+          "mal_sens": [2, 3, 0.6667, 0.2077, 0.9385],
+          "mal_spec": [89, 99, 0.899, 0.824, 0.9442],
+          "mal_ba": 0.7829,
+          "ece": 0.0904,
+          "ece_ci": [0.0765, 0.1783],
+          "brier": 0.2479,
+          "brier_mel": 0.0497,
+          "auc_mel": 0.9259
+        },
+        "30-59": {
+          "n_img": 892,
+          "n_les": 694,
+          "recall_tp_n": [[10, 18], [19, 23], [40, 48], [9, 11], [59, 81], [627, 694], [15, 17]],
+          "ba7": 0.7925,
+          "ba7_ci": [0.7177, 0.8641],
+          "mel_sens": [59, 81, 0.7284, 0.6228, 0.8133],
+          "mel_spec": [755, 811, 0.9309, 0.9114, 0.9464],
+          "mal_sens": [98, 122, 0.8033, 0.724, 0.8641],
+          "mal_spec": [709, 770, 0.9208, 0.8995, 0.9378],
+          "mal_ba": 0.862,
+          "ece": 0.0209,
+          "ece_ci": [0.0202, 0.0453],
+          "brier": 0.1547,
+          "brier_mel": 0.0505,
+          "auc_mel": 0.9428
+        },
+        "60+": {
+          "n_img": 503,
+          "n_les": 360,
+          "recall_tp_n": [[25, 32], [51, 54], [87, 113], [6, 7], [72, 82], [173, 214], [0, 1]],
+          "ba7": null,
+          "ba7_null_reason": "classes with fewer than 5 images ['vasc']",
+          "mel_sens": [72, 82, 0.878, 0.7899, 0.9324],
+          "mel_spec": [377, 421, 0.8955, 0.8626, 0.9212],
+          "mal_sens": [157, 168, 0.9345, 0.8866, 0.963],
+          "mal_spec": [283, 335, 0.8448, 0.8021, 0.8796],
+          "mal_ba": 0.8897,
+          "ece": 0.0424,
+          "ece_ci": [0.0339, 0.0769],
+          "brier": 0.2186,
+          "brier_mel": 0.054,
+          "auc_mel": 0.9657
+        },
+        "unknown": {
+          "n_img": 6,
+          "n_les": 6,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [4, 5], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_sens": null,
+          "mal_spec": [4, 6, 0.6667, 0.3, 0.9032],
+          "mal_ba": null,
+          "ece": 0.2282,
+          "brier": 0.2168,
+          "brier_mel": 0.0347,
+          "auc_mel": null
+        }
+      },
+      "sex": {
+        "female": {
+          "n_img": 643,
+          "n_les": 493,
+          "recall_tp_n": [[12, 16], [26, 27], [51, 60], [10, 12], [46, 60], [407, 455], [11, 13]],
+          "ba7": 0.8434,
+          "ba7_ci": [0.7658, 0.9006],
+          "mel_sens": [46, 60, 0.7667, 0.6456, 0.8556],
+          "mel_spec": [550, 583, 0.9434, 0.9216, 0.9594],
+          "mal_sens": [88, 103, 0.8544, 0.7735, 0.9097],
+          "mal_spec": [503, 540, 0.9315, 0.907, 0.9499],
+          "mal_ba": 0.893,
+          "ece": 0.0348,
+          "ece_ci": [0.0261, 0.0607],
+          "brier": 0.1577,
+          "brier_mel": 0.0437,
+          "auc_mel": 0.9483
+        },
+        "male": {
+          "n_img": 848,
+          "n_les": 622,
+          "recall_tp_n": [[23, 34], [44, 50], [79, 104], [5, 6], [87, 106], [460, 540], [7, 8]],
+          "ba7": 0.8139,
+          "ba7_ci": [0.7463, 0.8766],
+          "mel_sens": [87, 106, 0.8208, 0.7369, 0.8821],
+          "mel_spec": [667, 742, 0.8989, 0.8751, 0.9186],
+          "mal_sens": [169, 190, 0.8895, 0.8369, 0.9266],
+          "mal_spec": [574, 658, 0.8723, 0.8447, 0.8957],
+          "mal_ba": 0.8809,
+          "ece": 0.0199,
+          "ece_ci": [0.0189, 0.0485],
+          "brier": 0.2002,
+          "brier_mel": 0.0568,
+          "auc_mel": 0.953
+        },
+        "unknown": {
+          "n_img": 12,
+          "n_les": 7,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [8, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [9, 12, 0.75, 0.4677, 0.9111],
+          "mal_sens": null,
+          "mal_spec": [8, 12, 0.6667, 0.3906, 0.8619],
+          "mal_ba": null,
+          "ece": 0.2586,
+          "brier": 0.2776,
+          "brier_mel": 0.0996,
+          "auc_mel": null
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_img": 145,
+          "n_les": 117,
+          "recall_tp_n": [[0, 0], [2, 2], [5, 5], [0, 0], [5, 5], [120, 133], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']; classes with fewer than 5 images ['bcc']",
+          "mel_sens": [5, 5, 1.0, 0.5655, 1.0],
+          "mel_spec": [127, 140, 0.9071, 0.8476, 0.9449],
+          "mal_sens": [7, 7, 1.0, 0.6457, 1.0],
+          "mal_spec": [125, 138, 0.9058, 0.8455, 0.9441],
+          "mal_ba": 0.9529,
+          "ece": 0.054,
+          "ece_ci": [0.0387, 0.0882],
+          "brier": 0.0833,
+          "brier_mel": 0.0356,
+          "auc_mel": 0.96
+        },
+        "back": {
+          "n_img": 323,
+          "n_les": 223,
+          "recall_tp_n": [[2, 5], [31, 35], [22, 29], [0, 0], [34, 36], [165, 213], [5, 5]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df']",
+          "mel_sens": [34, 36, 0.9444, 0.8186, 0.9846],
+          "mel_spec": [242, 287, 0.8432, 0.7966, 0.8807],
+          "mal_sens": [73, 76, 0.9605, 0.8903, 0.9865],
+          "mal_spec": [201, 247, 0.8138, 0.7605, 0.8574],
+          "mal_ba": 0.8871,
+          "ece": 0.0435,
+          "ece_ci": [0.0356, 0.0886],
+          "brier": 0.2183,
+          "brier_mel": 0.0648,
+          "auc_mel": 0.958
+        },
+        "chest": {
+          "n_img": 61,
+          "n_les": 35,
+          "recall_tp_n": [[0, 0], [6, 6], [5, 7], [0, 0], [8, 16], [22, 32], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']",
+          "mel_sens": [8, 16, 0.5, 0.28, 0.72],
+          "mel_spec": [36, 45, 0.8, 0.6618, 0.891],
+          "mal_sens": [14, 22, 0.6364, 0.4295, 0.8027],
+          "mal_spec": [30, 39, 0.7692, 0.6166, 0.8735],
+          "mal_ba": 0.7028,
+          "ece": 0.0928,
+          "brier": 0.3979,
+          "brier_mel": 0.158,
+          "auc_mel": 0.8042
+        },
+        "ear": {
+          "n_img": 6,
+          "n_les": 4,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [2, 4], [0, 2], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'df', 'vasc']; classes with fewer than 5 images ['mel', 'nv']",
+          "mel_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mel_spec": [2, 2, 1.0, 0.3424, 1.0],
+          "mal_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mal_spec": [0, 2, 0.0, 0.0, 0.6576],
+          "mal_ba": 0.25,
+          "ece": 0.6122,
+          "brier": 1.1887,
+          "brier_mel": 0.2972,
+          "auc_mel": 1.0
+        },
+        "face": {
+          "n_img": 117,
+          "n_les": 76,
+          "recall_tp_n": [[13, 20], [7, 8], [45, 56], [0, 0], [9, 17], [11, 16], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']",
+          "mel_sens": [9, 17, 0.5294, 0.3096, 0.7384],
+          "mel_spec": [94, 100, 0.94, 0.8752, 0.9722],
+          "mal_sens": [37, 45, 0.8222, 0.6867, 0.9071],
+          "mal_spec": [61, 72, 0.8472, 0.7468, 0.9125],
+          "mal_ba": 0.8347,
+          "ece": 0.1098,
+          "ece_ci": [0.0745, 0.211],
+          "brier": 0.3687,
+          "brier_mel": 0.0807,
+          "auc_mel": 0.9294
+        },
+        "foot": {
+          "n_img": 57,
+          "n_les": 40,
+          "recall_tp_n": [[0, 0], [3, 3], [0, 0], [1, 2], [2, 4], [44, 48], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bkl', 'vasc']; classes with fewer than 5 images ['bcc', 'df', 'mel']",
+          "mel_sens": [2, 4, 0.5, 0.15, 0.85],
+          "mel_spec": [51, 53, 0.9623, 0.8725, 0.9896],
+          "mal_sens": [5, 7, 0.7143, 0.3589, 0.9178],
+          "mal_spec": [48, 50, 0.96, 0.8654, 0.989],
+          "mal_ba": 0.8372,
+          "ece": 0.0897,
+          "brier": 0.1542,
+          "brier_mel": 0.0385,
+          "auc_mel": 0.9528
+        },
+        "genital": {
+          "n_img": 8,
+          "n_les": 8,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [7, 7], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'mel', 'vasc']; classes with fewer than 5 images ['df']",
+          "mel_sens": null,
+          "mel_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_sens": null,
+          "mal_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_ba": null,
+          "ece": 0.1071,
+          "brier": 0.0583,
+          "brier_mel": 0.013,
+          "auc_mel": null
+        },
+        "hand": {
+          "n_img": 14,
+          "n_les": 7,
+          "recall_tp_n": [[2, 3], [2, 2], [0, 0], [0, 0], [0, 0], [7, 9], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['bkl', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc']",
+          "mel_sens": null,
+          "mel_spec": [14, 14, 1.0, 0.7847, 1.0],
+          "mal_sens": [4, 5, 0.8, 0.3755, 0.9638],
+          "mal_spec": [9, 9, 1.0, 0.7008, 1.0],
+          "mal_ba": 0.9,
+          "ece": 0.1782,
+          "brier": 0.3108,
+          "brier_mel": 0.0057,
+          "auc_mel": null
+        },
+        "lower extremity": {
+          "n_img": 313,
+          "n_les": 244,
+          "recall_tp_n": [[11, 11], [5, 6], [20, 30], [9, 9], [20, 26], [209, 225], [5, 6]],
+          "ba7": 0.8616,
+          "ba7_ci": [0.7508, 0.9304],
+          "mel_sens": [20, 26, 0.7692, 0.5795, 0.8897],
+          "mel_spec": [276, 287, 0.9617, 0.9327, 0.9785],
+          "mal_sens": [38, 43, 0.8837, 0.7552, 0.9493],
+          "mal_spec": [255, 270, 0.9444, 0.9104, 0.966],
+          "mal_ba": 0.9141,
+          "ece": 0.0405,
+          "ece_ci": [0.0313, 0.0781],
+          "brier": 0.1361,
+          "brier_mel": 0.0351,
+          "auc_mel": 0.9752
+        },
+        "neck": {
+          "n_img": 25,
+          "n_les": 17,
+          "recall_tp_n": [[1, 2], [3, 3], [5, 5], [0, 0], [4, 4], [6, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'mel']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [20, 21, 0.9524, 0.7733, 0.9915],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [15, 16, 0.9375, 0.7167, 0.9889],
+          "mal_ba": 0.9132,
+          "ece": 0.1492,
+          "brier": 0.2956,
+          "brier_mel": 0.0257,
+          "auc_mel": 1.0
+        },
+        "scalp": {
+          "n_img": 14,
+          "n_les": 9,
+          "recall_tp_n": [[1, 1], [2, 2], [1, 3], [0, 0], [0, 0], [4, 8], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'bkl']",
+          "mel_sens": null,
+          "mel_spec": [13, 14, 0.9286, 0.6853, 0.9873],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [8, 11, 0.7273, 0.4343, 0.9025],
+          "mal_ba": 0.8637,
+          "ece": 0.2422,
+          "brier": 0.5984,
+          "brier_mel": 0.0258,
+          "auc_mel": null
+        },
+        "trunk": {
+          "n_img": 217,
+          "n_les": 193,
+          "recall_tp_n": [[0, 0], [0, 0], [12, 12], [0, 0], [8, 9], [181, 192], [4, 4]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['vasc']",
+          "mel_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mel_spec": [198, 208, 0.9519, 0.9138, 0.9737],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [198, 208, 0.9519, 0.9138, 0.9737],
+          "mal_ba": 0.9204,
+          "ece": 0.043,
+          "ece_ci": [0.0282, 0.0703],
+          "brier": 0.0525,
+          "brier_mel": 0.0195,
+          "auc_mel": 0.961
+        },
+        "upper extremity": {
+          "n_img": 173,
+          "n_les": 125,
+          "recall_tp_n": [[5, 8], [9, 10], [15, 17], [4, 6], [38, 42], [78, 84], [4, 6]],
+          "ba7": 0.7963,
+          "ba7_ci": [0.6672, 0.8904],
+          "mel_sens": [38, 42, 0.9048, 0.7793, 0.9623],
+          "mel_spec": [122, 131, 0.9313, 0.8746, 0.9634],
+          "mal_sens": [55, 60, 0.9167, 0.8193, 0.9639],
+          "mal_spec": [105, 113, 0.9292, 0.8665, 0.9637],
+          "mal_ba": 0.9229,
+          "ece": 0.0855,
+          "ece_ci": [0.0616, 0.126],
+          "brier": 0.1556,
+          "brier_mel": 0.0548,
+          "auc_mel": 0.978
+        },
+        "unknown": {
+          "n_img": 30,
+          "n_les": 25,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [3, 3], [21, 26], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'vasc']; classes with fewer than 5 images ['bkl', 'mel']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [23, 27, 0.8519, 0.6752, 0.9408],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [22, 27, 0.8148, 0.633, 0.9182],
+          "mal_ba": 0.9074,
+          "ece": 0.1255,
+          "brier": 0.2386,
+          "brier_mel": 0.0808,
+          "auc_mel": 0.963
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_img": 50,
+          "n_les": 35,
+          "recall_tp_n": [[35, 50], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [48, 50, 0.96, 0.8654, 0.989],
+          "mal_sens": [45, 50, 0.9, 0.7864, 0.9565],
+          "mal_spec": null,
+          "ece": 0.2033,
+          "brier": 0.4112,
+          "brier_mel": 0.0084,
+          "pred_dist": [35, 8, 5, 0, 2, 0, 0]
+        },
+        "bcc": {
+          "n_img": 77,
+          "n_les": 49,
+          "recall_tp_n": [[0, 0], [70, 77], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_sens": [74, 77, 0.961, 0.8916, 0.9867],
+          "mal_spec": null,
+          "ece": 0.0749,
+          "brier": 0.1021,
+          "brier_mel": 0.0116,
+          "pred_dist": [2, 70, 0, 0, 2, 1, 2]
+        },
+        "bkl": {
+          "n_img": 165,
+          "n_les": 110,
+          "recall_tp_n": [[0, 0], [0, 0], [130, 165], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [151, 165, 0.9152, 0.8626, 0.9488],
+          "mal_sens": null,
+          "mal_spec": [139, 165, 0.8424, 0.7791, 0.8901],
+          "ece": 0.0687,
+          "brier": 0.2507,
+          "brier_mel": 0.0298,
+          "pred_dist": [9, 3, 130, 0, 14, 9, 0]
+        },
+        "df": {
+          "n_img": 18,
+          "n_les": 12,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [15, 18], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "mal_sens": null,
+          "mal_spec": [17, 18, 0.9444, 0.7424, 0.9901],
+          "ece": 0.1619,
+          "brier": 0.1666,
+          "brier_mel": 0.0032,
+          "pred_dist": [1, 0, 1, 15, 0, 1, 0]
+        },
+        "mel": {
+          "n_img": 166,
+          "n_les": 92,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [133, 166], [0, 0], [0, 0]],
+          "mel_sens": [133, 166, 0.8012, 0.734, 0.8548],
+          "mel_spec": null,
+          "mal_sens": [138, 166, 0.8313, 0.767, 0.8806],
+          "mal_spec": null,
+          "ece": 0.0928,
+          "brier": 0.3957,
+          "brier_mel": 0.2188,
+          "pred_dist": [3, 2, 11, 0, 133, 16, 1]
+        },
+        "nv": {
+          "n_img": 1006,
+          "n_les": 810,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [875, 1006], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [915, 1006, 0.9095, 0.8902, 0.9257],
+          "mal_sens": null,
+          "mal_spec": [910, 1006, 0.9046, 0.8848, 0.9212],
+          "ece": 0.0257,
+          "brier": 0.1322,
+          "brier_mel": 0.0336,
+          "pred_dist": [0, 5, 32, 0, 91, 875, 3]
+        },
+        "vasc": {
+          "n_img": 21,
+          "n_les": 14,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [18, 21]],
+          "mel_sens": null,
+          "mel_spec": [19, 21, 0.9048, 0.7109, 0.9735],
+          "mal_sens": null,
+          "mal_spec": [19, 21, 0.9048, 0.7109, 0.9735],
+          "ece": 0.1359,
+          "brier": 0.1455,
+          "brier_mel": 0.0504,
+          "pred_dist": [0, 0, 0, 0, 2, 1, 18]
+        }
+      }
+    },
+    "derm14-resnet18-uncalibrated": {
+      "age_band": {
+        "<30": {
+          "n_img": 102,
+          "n_les": 62,
+          "recall_tp_n": [[0, 0], [0, 0], [1, 3], [0, 0], [3, 3], [61, 93], [3, 3]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['bkl', 'mel', 'vasc']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [79, 99, 0.798, 0.7085, 0.8652],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [78, 99, 0.7879, 0.6974, 0.8569],
+          "mal_ba": 0.894,
+          "ece": 0.1437,
+          "ece_ci": [0.1007, 0.2593],
+          "brier": 0.4316,
+          "brier_mel": 0.1277,
+          "auc_mel": 0.9697
+        },
+        "30-59": {
+          "n_img": 892,
+          "n_les": 694,
+          "recall_tp_n": [[8, 18], [21, 23], [34, 48], [11, 11], [65, 81], [604, 694], [16, 17]],
+          "ba7": 0.8114,
+          "ba7_ci": [0.757, 0.8695],
+          "mel_sens": [65, 81, 0.8025, 0.703, 0.8746],
+          "mel_spec": [733, 811, 0.9038, 0.8816, 0.9223],
+          "mal_sens": [104, 122, 0.8525, 0.7788, 0.9046],
+          "mal_spec": [689, 770, 0.8948, 0.8711, 0.9146],
+          "mal_ba": 0.8737,
+          "ece": 0.056,
+          "ece_ci": [0.0417, 0.0826],
+          "brier": 0.2282,
+          "brier_mel": 0.0764,
+          "auc_mel": 0.926
+        },
+        "60+": {
+          "n_img": 503,
+          "n_les": 360,
+          "recall_tp_n": [[21, 32], [47, 54], [54, 113], [7, 7], [65, 82], [167, 214], [1, 1]],
+          "ba7": null,
+          "ba7_null_reason": "classes with fewer than 5 images ['vasc']",
+          "mel_sens": [65, 82, 0.7927, 0.6928, 0.8663],
+          "mel_spec": [350, 421, 0.8314, 0.7926, 0.8641],
+          "mal_sens": [149, 168, 0.8869, 0.8301, 0.9264],
+          "mal_spec": [248, 335, 0.7403, 0.6908, 0.7843],
+          "mal_ba": 0.8136,
+          "ece": 0.122,
+          "ece_ci": [0.0865, 0.1623],
+          "brier": 0.391,
+          "brier_mel": 0.1111,
+          "auc_mel": 0.9175
+        },
+        "unknown": {
+          "n_img": 6,
+          "n_les": 6,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [5, 5], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [6, 6, 1.0, 0.6097, 1.0],
+          "mal_sens": null,
+          "mal_spec": [5, 6, 0.8333, 0.4365, 0.9699],
+          "mal_ba": null,
+          "ece": 0.1599,
+          "brier": 0.2108,
+          "brier_mel": 0.0117,
+          "auc_mel": null
+        }
+      },
+      "sex": {
+        "female": {
+          "n_img": 643,
+          "n_les": 493,
+          "recall_tp_n": [[7, 16], [25, 27], [38, 60], [12, 12], [47, 60], [380, 455], [12, 13]],
+          "ba7": 0.7912,
+          "ba7_ci": [0.7328, 0.8409],
+          "mel_sens": [47, 60, 0.7833, 0.6638, 0.8688],
+          "mel_spec": [517, 583, 0.8868, 0.8585, 0.91],
+          "mal_sens": [88, 103, 0.8544, 0.7735, 0.9097],
+          "mal_spec": [471, 540, 0.8722, 0.8414, 0.8978],
+          "mal_ba": 0.8633,
+          "ece": 0.0658,
+          "ece_ci": [0.0468, 0.1035],
+          "brier": 0.2699,
+          "brier_mel": 0.0836,
+          "auc_mel": 0.9196
+        },
+        "male": {
+          "n_img": 848,
+          "n_les": 622,
+          "recall_tp_n": [[22, 34], [43, 50], [51, 104], [6, 6], [86, 106], [450, 540], [8, 8]],
+          "ba7": 0.806,
+          "ba7_ci": [0.7592, 0.8427],
+          "mel_sens": [86, 106, 0.8113, 0.7265, 0.8744],
+          "mel_spec": [642, 742, 0.8652, 0.8388, 0.8879],
+          "mal_sens": [168, 190, 0.8842, 0.8309, 0.9223],
+          "mal_spec": [541, 658, 0.8222, 0.7911, 0.8495],
+          "mal_ba": 0.8532,
+          "ece": 0.0818,
+          "ece_ci": [0.059, 0.1146],
+          "brier": 0.3119,
+          "brier_mel": 0.096,
+          "auc_mel": 0.9241
+        },
+        "unknown": {
+          "n_img": 12,
+          "n_les": 7,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0], [7, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['bkl']",
+          "mel_sens": null,
+          "mel_spec": [9, 12, 0.75, 0.4677, 0.9111],
+          "mal_sens": null,
+          "mal_spec": [8, 12, 0.6667, 0.3906, 0.8619],
+          "mal_ba": null,
+          "ece": 0.432,
+          "brier": 0.619,
+          "brier_mel": 0.1674,
+          "auc_mel": null
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "n_img": 145,
+          "n_les": 117,
+          "recall_tp_n": [[0, 0], [2, 2], [3, 5], [0, 0], [5, 5], [115, 133], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']; classes with fewer than 5 images ['bcc']",
+          "mel_sens": [5, 5, 1.0, 0.5655, 1.0],
+          "mel_spec": [123, 140, 0.8786, 0.8141, 0.9228],
+          "mal_sens": [7, 7, 1.0, 0.6457, 1.0],
+          "mal_spec": [121, 138, 0.8768, 0.8116, 0.9216],
+          "mal_ba": 0.9384,
+          "ece": 0.0459,
+          "ece_ci": [0.035, 0.1068],
+          "brier": 0.158,
+          "brier_mel": 0.0627,
+          "auc_mel": 0.9671
+        },
+        "back": {
+          "n_img": 323,
+          "n_les": 223,
+          "recall_tp_n": [[2, 5], [30, 35], [13, 29], [0, 0], [31, 36], [150, 213], [5, 5]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df']",
+          "mel_sens": [31, 36, 0.8611, 0.7134, 0.9392],
+          "mel_spec": [227, 287, 0.7909, 0.7402, 0.834],
+          "mal_sens": [70, 76, 0.9211, 0.8383, 0.9633],
+          "mal_spec": [183, 247, 0.7409, 0.6829, 0.7915],
+          "mal_ba": 0.831,
+          "ece": 0.12,
+          "ece_ci": [0.083, 0.1827],
+          "brier": 0.4086,
+          "brier_mel": 0.1361,
+          "auc_mel": 0.9163
+        },
+        "chest": {
+          "n_img": 61,
+          "n_les": 35,
+          "recall_tp_n": [[0, 0], [6, 6], [3, 7], [0, 0], [9, 16], [21, 32], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'df', 'vasc']",
+          "mel_sens": [9, 16, 0.5625, 0.3318, 0.769],
+          "mel_spec": [33, 45, 0.7333, 0.5896, 0.8404],
+          "mal_sens": [15, 22, 0.6818, 0.4732, 0.8364],
+          "mal_spec": [27, 39, 0.6923, 0.5358, 0.8143],
+          "mal_ba": 0.687,
+          "ece": 0.2043,
+          "brier": 0.5462,
+          "brier_mel": 0.2162,
+          "auc_mel": 0.6806
+        },
+        "ear": {
+          "n_img": 6,
+          "n_les": 4,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [4, 4], [0, 2], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'df', 'vasc']; classes with fewer than 5 images ['mel', 'nv']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [2, 2, 1.0, 0.3424, 1.0],
+          "mal_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mal_spec": [0, 2, 0.0, 0.0, 0.6576],
+          "mal_ba": 0.5,
+          "ece": 0.5054,
+          "brier": 0.7653,
+          "brier_mel": 0.0598,
+          "auc_mel": 1.0
+        },
+        "face": {
+          "n_img": 117,
+          "n_les": 76,
+          "recall_tp_n": [[13, 20], [7, 8], [35, 56], [0, 0], [10, 17], [10, 16], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']",
+          "mel_sens": [10, 17, 0.5882, 0.3601, 0.7839],
+          "mel_spec": [86, 100, 0.86, 0.7786, 0.9147],
+          "mal_sens": [38, 45, 0.8444, 0.7122, 0.9225],
+          "mal_spec": [50, 72, 0.6944, 0.5805, 0.7887],
+          "mal_ba": 0.7694,
+          "ece": 0.1619,
+          "ece_ci": [0.1096, 0.2702],
+          "brier": 0.5075,
+          "brier_mel": 0.1184,
+          "auc_mel": 0.8388
+        },
+        "foot": {
+          "n_img": 57,
+          "n_les": 40,
+          "recall_tp_n": [[0, 0], [3, 3], [0, 0], [2, 2], [0, 4], [41, 48], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bkl', 'vasc']; classes with fewer than 5 images ['bcc', 'df', 'mel']",
+          "mel_sens": [0, 4, 0.0, 0.0, 0.4899],
+          "mel_spec": [49, 53, 0.9245, 0.8214, 0.9703],
+          "mal_sens": [3, 7, 0.4286, 0.1582, 0.7495],
+          "mal_spec": [46, 50, 0.92, 0.8116, 0.9685],
+          "mal_ba": 0.6743,
+          "ece": 0.1267,
+          "brier": 0.2492,
+          "brier_mel": 0.0879,
+          "auc_mel": 0.7689
+        },
+        "genital": {
+          "n_img": 8,
+          "n_les": 8,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [7, 7], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'bkl', 'mel', 'vasc']; classes with fewer than 5 images ['df']",
+          "mel_sens": null,
+          "mel_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_sens": null,
+          "mal_spec": [8, 8, 1.0, 0.6756, 1.0],
+          "mal_ba": null,
+          "ece": 0.0897,
+          "brier": 0.0601,
+          "brier_mel": 0.0196,
+          "auc_mel": null
+        },
+        "hand": {
+          "n_img": 14,
+          "n_les": 7,
+          "recall_tp_n": [[1, 3], [2, 2], [0, 0], [0, 0], [0, 0], [7, 9], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['bkl', 'df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc']",
+          "mel_sens": null,
+          "mel_spec": [13, 14, 0.9286, 0.6853, 0.9873],
+          "mal_sens": [4, 5, 0.8, 0.3755, 0.9638],
+          "mal_spec": [9, 9, 1.0, 0.7008, 1.0],
+          "mal_ba": 0.9,
+          "ece": 0.2361,
+          "brier": 0.4359,
+          "brier_mel": 0.0603,
+          "auc_mel": null
+        },
+        "lower extremity": {
+          "n_img": 313,
+          "n_les": 244,
+          "recall_tp_n": [[10, 11], [6, 6], [12, 30], [9, 9], [22, 26], [208, 225], [6, 6]],
+          "ba7": 0.8685,
+          "ba7_ci": [0.8182, 0.9118],
+          "mel_sens": [22, 26, 0.8462, 0.6647, 0.9385],
+          "mel_spec": [269, 287, 0.9373, 0.903, 0.96],
+          "mal_sens": [39, 43, 0.907, 0.784, 0.9632],
+          "mal_spec": [246, 270, 0.9111, 0.8711, 0.9395],
+          "mal_ba": 0.9091,
+          "ece": 0.0597,
+          "ece_ci": [0.0437, 0.1045],
+          "brier": 0.2,
+          "brier_mel": 0.0528,
+          "auc_mel": 0.9618
+        },
+        "neck": {
+          "n_img": 25,
+          "n_les": 17,
+          "recall_tp_n": [[0, 2], [2, 3], [4, 5], [0, 0], [4, 4], [7, 11], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'mel']",
+          "mel_sens": [4, 4, 1.0, 0.5101, 1.0],
+          "mel_spec": [17, 21, 0.8095, 0.6, 0.9233],
+          "mal_sens": [8, 9, 0.8889, 0.565, 0.9801],
+          "mal_spec": [13, 16, 0.8125, 0.5699, 0.9341],
+          "mal_ba": 0.8507,
+          "ece": 0.2208,
+          "brier": 0.5272,
+          "brier_mel": 0.1249,
+          "auc_mel": 0.9167
+        },
+        "scalp": {
+          "n_img": 14,
+          "n_les": 9,
+          "recall_tp_n": [[0, 1], [2, 2], [1, 3], [0, 0], [0, 0], [6, 8], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['df', 'mel', 'vasc']; classes with fewer than 5 images ['akiec', 'bcc', 'bkl']",
+          "mel_sens": null,
+          "mel_spec": [12, 14, 0.8571, 0.6006, 0.9599],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [7, 11, 0.6364, 0.3538, 0.8483],
+          "mal_ba": 0.8182,
+          "ece": 0.2622,
+          "brier": 0.5744,
+          "brier_mel": 0.0921,
+          "auc_mel": null
+        },
+        "trunk": {
+          "n_img": 217,
+          "n_les": 193,
+          "recall_tp_n": [[0, 0], [0, 0], [8, 12], [0, 0], [7, 9], [173, 192], [4, 4]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df']; classes with fewer than 5 images ['vasc']",
+          "mel_sens": [7, 9, 0.7778, 0.4526, 0.9368],
+          "mel_spec": [193, 208, 0.9279, 0.8844, 0.9558],
+          "mal_sens": [7, 9, 0.7778, 0.4526, 0.9368],
+          "mal_spec": [193, 208, 0.9279, 0.8844, 0.9558],
+          "mal_ba": 0.8528,
+          "ece": 0.0614,
+          "ece_ci": [0.0339, 0.1105],
+          "brier": 0.1498,
+          "brier_mel": 0.0497,
+          "auc_mel": 0.9215
+        },
+        "upper extremity": {
+          "n_img": 173,
+          "n_les": 125,
+          "recall_tp_n": [[3, 8], [8, 10], [10, 17], [6, 6], [38, 42], [72, 84], [5, 6]],
+          "ba7": 0.7655,
+          "ba7_ci": [0.6239, 0.8495],
+          "mel_sens": [38, 42, 0.9048, 0.7793, 0.9623],
+          "mel_spec": [115, 131, 0.8779, 0.8108, 0.9234],
+          "mal_sens": [55, 60, 0.9167, 0.8193, 0.9639],
+          "mal_spec": [97, 113, 0.8584, 0.7823, 0.9109],
+          "mal_ba": 0.8876,
+          "ece": 0.0679,
+          "ece_ci": [0.0487, 0.1387],
+          "brier": 0.2604,
+          "brier_mel": 0.0812,
+          "auc_mel": 0.9609
+        },
+        "unknown": {
+          "n_img": 30,
+          "n_les": 25,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 1], [0, 0], [3, 3], [20, 26], [0, 0]],
+          "ba7": null,
+          "ba7_null_reason": "not meaningful: classes absent ['akiec', 'bcc', 'df', 'vasc']; classes with fewer than 5 images ['bkl', 'mel']",
+          "mel_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mel_spec": [21, 27, 0.7778, 0.5924, 0.8939],
+          "mal_sens": [3, 3, 1.0, 0.4385, 1.0],
+          "mal_spec": [20, 27, 0.7407, 0.5532, 0.8683],
+          "mal_ba": 0.8703,
+          "ece": 0.1296,
+          "brier": 0.3719,
+          "brier_mel": 0.1642,
+          "auc_mel": 0.9259
+        }
+      },
+      "diagnosis": {
+        "akiec": {
+          "n_img": 50,
+          "n_les": 35,
+          "recall_tp_n": [[29, 50], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [44, 50, 0.88, 0.7619, 0.9438],
+          "mal_sens": [46, 50, 0.92, 0.8116, 0.9685],
+          "mal_spec": null,
+          "ece": 0.2536,
+          "brier": 0.6247,
+          "brier_mel": 0.0901,
+          "pred_dist": [29, 11, 3, 1, 6, 0, 0]
+        },
+        "bcc": {
+          "n_img": 77,
+          "n_les": 49,
+          "recall_tp_n": [[0, 0], [68, 77], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [75, 77, 0.974, 0.9102, 0.9928],
+          "mal_sens": [72, 77, 0.9351, 0.8568, 0.9719],
+          "mal_spec": null,
+          "ece": 0.0745,
+          "brier": 0.149,
+          "brier_mel": 0.0179,
+          "pred_dist": [2, 68, 0, 1, 2, 3, 1]
+        },
+        "bkl": {
+          "n_img": 165,
+          "n_les": 110,
+          "recall_tp_n": [[0, 0], [0, 0], [89, 165], [0, 0], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [136, 165, 0.8242, 0.759, 0.8747],
+          "mal_sens": null,
+          "mal_spec": [116, 165, 0.703, 0.6293, 0.7675],
+          "ece": 0.2295,
+          "brier": 0.6507,
+          "brier_mel": 0.1081,
+          "pred_dist": [12, 8, 89, 4, 29, 23, 0]
+        },
+        "df": {
+          "n_img": 18,
+          "n_les": 12,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [18, 18], [0, 0], [0, 0], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "mal_sens": null,
+          "mal_spec": [18, 18, 1.0, 0.8241, 1.0],
+          "ece": 0.119,
+          "brier": 0.0545,
+          "brier_mel": 0.0026,
+          "pred_dist": [0, 0, 0, 18, 0, 0, 0]
+        },
+        "mel": {
+          "n_img": 166,
+          "n_les": 92,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [133, 166], [0, 0], [0, 0]],
+          "mel_sens": [133, 166, 0.8012, 0.734, 0.8548],
+          "mel_spec": null,
+          "mal_sens": [138, 166, 0.8313, 0.767, 0.8806],
+          "mal_spec": null,
+          "ece": 0.054,
+          "brier": 0.2971,
+          "brier_mel": 0.1637,
+          "pred_dist": [3, 2, 6, 2, 133, 19, 1]
+        },
+        "nv": {
+          "n_img": 1006,
+          "n_les": 810,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [837, 1006], [0, 0]],
+          "mel_sens": null,
+          "mel_spec": [875, 1006, 0.8698, 0.8476, 0.8892],
+          "mal_sens": null,
+          "mal_spec": [866, 1006, 0.8608, 0.8381, 0.8809],
+          "ece": 0.067,
+          "brier": 0.2412,
+          "brier_mel": 0.0847,
+          "pred_dist": [1, 8, 18, 8, 131, 837, 3]
+        },
+        "vasc": {
+          "n_img": 21,
+          "n_les": 14,
+          "recall_tp_n": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [20, 21]],
+          "mel_sens": null,
+          "mel_spec": [20, 21, 0.9524, 0.7733, 0.9915],
+          "mal_sens": null,
+          "mal_spec": [20, 21, 0.9524, 0.7733, 0.9915],
+          "ece": 0.0913,
+          "brier": 0.1166,
+          "brier_mel": 0.0479,
+          "pred_dist": [0, 0, 0, 0, 1, 0, 20]
+        }
+      }
+    }
+  },
+  "performance_gaps": {
+    "resnet18-baseline-none": {
+      "age_band": {
+        "balanced_accuracy_7class": {
+          "eligible": ["30-59"],
+          "excluded": ["60+", "<30"],
+          "gap_pts": null,
+          "reason": "fewer than two eligible groups"
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.7901,
+            "60+": 0.8049
+          },
+          "hi": ["60+", 0.8049],
+          "lo": ["30-59", 0.7901],
+          "gap_pts": 1.4755,
+          "gap_ci_pts": [0.24, 18.07],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -1.4755,
+            "ci_pts": [-17.19, 14.1],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.863,
+            "60+": 0.8076
+          },
+          "hi": ["30-59", 0.863],
+          "lo": ["60+", 0.8076],
+          "gap_pts": 5.5409,
+          "gap_ci_pts": [0.52, 11.37],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": 5.5409,
+            "ci_pts": [-0.56, 11.37],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["30-59", "60+", "<30"],
+          "excluded": [],
+          "values": {
+            "<30": 0.1095,
+            "30-59": 0.0388,
+            "60+": 0.0626
+          },
+          "hi": ["<30", 0.1095],
+          "lo": ["30-59", 0.0388],
+          "gap_pts": 7.0665,
+          "gap_ci_pts": [0.82, 16.94]
+        }
+      },
+      "sex": {
+        "balanced_accuracy_7class": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7822,
+            "male": 0.8041
+          },
+          "hi": ["male", 0.8041],
+          "lo": ["female", 0.7822],
+          "gap_pts": 2.1972,
+          "gap_ci_pts": [0.13, 9.02],
+          "signed": {
+            "def": "female minus male",
+            "pts": -2.1972,
+            "ci_pts": [-9.02, 4.08],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7667,
+            "male": 0.8208
+          },
+          "hi": ["male", 0.8208],
+          "lo": ["female", 0.7667],
+          "gap_pts": 5.4088,
+          "gap_ci_pts": [0.32, 20.81],
+          "signed": {
+            "def": "female minus male",
+            "pts": -5.4088,
+            "ci_pts": [-20.81, 10.58],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8462,
+            "male": 0.8505
+          },
+          "hi": ["male", 0.8505],
+          "lo": ["female", 0.8462],
+          "gap_pts": 0.4332,
+          "gap_ci_pts": [0.12, 6.81],
+          "signed": {
+            "def": "female minus male",
+            "pts": -0.4332,
+            "ci_pts": [-6.33, 5.5],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.0411,
+            "male": 0.0381
+          },
+          "hi": ["female", 0.0411],
+          "lo": ["male", 0.0381],
+          "gap_pts": 0.2945,
+          "gap_ci_pts": [0.05, 3.55],
+          "signed": {
+            "def": "female minus male",
+            "pts": 0.2945,
+            "ci_pts": [-2.56, 3.36],
+            "ci_excludes_0": false
+          }
+        }
+      },
+      "body_site": {
+        "balanced_accuracy_7class": {
+          "eligible": ["lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "back", "chest", "ear", "face", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "lower extremity": 0.8673,
+            "upper extremity": 0.7503
+          },
+          "hi": ["lower extremity", 0.8673],
+          "lo": ["upper extremity", 0.7503],
+          "gap_pts": 11.6967,
+          "gap_ci_pts": [3.09, 19.38],
+          "signed": {
+            "def": "lower extremity minus upper extremity",
+            "pts": 11.6967,
+            "ci_pts": [3.03, 19.38],
+            "ci_excludes_0": true
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8889,
+            "chest": 0.625,
+            "face": 0.5294,
+            "lower extremity": 0.8462,
+            "upper extremity": 0.881
+          },
+          "hi": ["back", 0.8889],
+          "lo": ["face", 0.5294],
+          "gap_pts": 35.9477,
+          "gap_ci_pts": [16.67, 71.44]
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8269,
+            "chest": 0.6713,
+            "face": 0.7514,
+            "lower extremity": 0.9053,
+            "upper extremity": 0.8659
+          },
+          "hi": ["lower extremity", 0.9053],
+          "lo": ["chest", 0.6713],
+          "gap_pts": 23.4012,
+          "gap_ci_pts": [12.82, 39.89]
+        },
+        "ece_top_label": {
+          "eligible": ["abdomen", "back", "face", "lower extremity", "trunk", "upper extremity"],
+          "excluded": ["chest", "ear", "foot", "genital", "hand", "neck", "scalp"],
+          "values": {
+            "abdomen": 0.0504,
+            "back": 0.0849,
+            "face": 0.091,
+            "lower extremity": 0.0423,
+            "trunk": 0.0613,
+            "upper extremity": 0.0562
+          },
+          "hi": ["face", 0.091],
+          "lo": ["lower extremity", 0.0423],
+          "gap_pts": 4.8632,
+          "gap_ci_pts": [3.52, 15.52]
+        }
+      }
+    },
+    "convnext-small-288-none": {
+      "age_band": {
+        "balanced_accuracy_7class": {
+          "eligible": ["30-59"],
+          "excluded": ["60+", "<30"],
+          "gap_pts": null,
+          "reason": "fewer than two eligible groups"
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.7037,
+            "60+": 0.8902
+          },
+          "hi": ["60+", 0.8902],
+          "lo": ["30-59", 0.7037],
+          "gap_pts": 18.654,
+          "gap_ci_pts": [4.67, 32.71],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -18.654,
+            "ci_pts": [-32.71, -4.6],
+            "ci_excludes_0": true
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.8249,
+            "60+": 0.8732
+          },
+          "hi": ["60+", 0.8732],
+          "lo": ["30-59", 0.8249],
+          "gap_pts": 4.8333,
+          "gap_ci_pts": [0.38, 10.76],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -4.8333,
+            "ci_pts": [-10.76, 1.17],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["30-59", "60+", "<30"],
+          "excluded": [],
+          "values": {
+            "<30": 0.0546,
+            "30-59": 0.0186,
+            "60+": 0.0305
+          },
+          "hi": ["<30", 0.0546],
+          "lo": ["30-59", 0.0186],
+          "gap_pts": 3.6032,
+          "gap_ci_pts": [0.32, 12.23]
+        }
+      },
+      "sex": {
+        "balanced_accuracy_7class": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7965,
+            "male": 0.7634
+          },
+          "hi": ["female", 0.7965],
+          "lo": ["male", 0.7634],
+          "gap_pts": 3.31,
+          "gap_ci_pts": [0.23, 14.27],
+          "signed": {
+            "def": "female minus male",
+            "pts": 3.31,
+            "ci_pts": [-7.99, 14.1],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7,
+            "male": 0.8585
+          },
+          "hi": ["male", 0.8585],
+          "lo": ["female", 0.7],
+          "gap_pts": 15.8491,
+          "gap_ci_pts": [1.48, 32.97],
+          "signed": {
+            "def": "female minus male",
+            "pts": -15.8491,
+            "ci_pts": [-32.97, 0.17],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8286,
+            "male": 0.88
+          },
+          "hi": ["male", 0.88],
+          "lo": ["female", 0.8286],
+          "gap_pts": 5.1394,
+          "gap_ci_pts": [0.31, 11.16],
+          "signed": {
+            "def": "female minus male",
+            "pts": -5.1394,
+            "ci_pts": [-11.16, 0.83],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.0213,
+            "male": 0.0317
+          },
+          "hi": ["male", 0.0317],
+          "lo": ["female", 0.0213],
+          "gap_pts": 1.035,
+          "gap_ci_pts": [0.04, 3.2],
+          "signed": {
+            "def": "female minus male",
+            "pts": -1.035,
+            "ci_pts": [-3.17, 1.72],
+            "ci_excludes_0": false
+          }
+        }
+      },
+      "body_site": {
+        "balanced_accuracy_7class": {
+          "eligible": ["lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "back", "chest", "ear", "face", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "lower extremity": 0.7825,
+            "upper extremity": 0.7708
+          },
+          "hi": ["lower extremity", 0.7825],
+          "lo": ["upper extremity", 0.7708],
+          "gap_pts": 1.177,
+          "gap_ci_pts": [0.21, 15.55],
+          "signed": {
+            "def": "lower extremity minus upper extremity",
+            "pts": 1.177,
+            "ci_pts": [-12.09, 14.07],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.9167,
+            "chest": 0.625,
+            "face": 0.5294,
+            "lower extremity": 0.7308,
+            "upper extremity": 0.9048
+          },
+          "hi": ["back", 0.9167],
+          "lo": ["face", 0.5294],
+          "gap_pts": 38.7255,
+          "gap_ci_pts": [22.32, 73.0]
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8426,
+            "chest": 0.697,
+            "face": 0.8667,
+            "lower extremity": 0.8932,
+            "upper extremity": 0.9141
+          },
+          "hi": ["upper extremity", 0.9141],
+          "lo": ["chest", 0.697],
+          "gap_pts": 21.7116,
+          "gap_ci_pts": [9.36, 40.0]
+        },
+        "ece_top_label": {
+          "eligible": ["abdomen", "back", "face", "lower extremity", "trunk", "upper extremity"],
+          "excluded": ["chest", "ear", "foot", "genital", "hand", "neck", "scalp"],
+          "values": {
+            "abdomen": 0.0483,
+            "back": 0.028,
+            "face": 0.1578,
+            "lower extremity": 0.0484,
+            "trunk": 0.0369,
+            "upper extremity": 0.0419
+          },
+          "hi": ["face", 0.1578],
+          "lo": ["back", 0.028],
+          "gap_pts": 12.9833,
+          "gap_ci_pts": [6.43, 20.82]
+        }
+      }
+    },
+    "ensemble-top3": {
+      "age_band": {
+        "balanced_accuracy_7class": {
+          "eligible": ["30-59"],
+          "excluded": ["60+", "<30"],
+          "gap_pts": null,
+          "reason": "fewer than two eligible groups"
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.7284,
+            "60+": 0.8659
+          },
+          "hi": ["60+", 0.8659],
+          "lo": ["30-59", 0.7284],
+          "gap_pts": 13.7459,
+          "gap_ci_pts": [1.08, 29.31],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -13.7459,
+            "ci_pts": [-29.31, 1.14],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.86,
+            "60+": 0.8702
+          },
+          "hi": ["60+", 0.8702],
+          "lo": ["30-59", 0.86],
+          "gap_pts": 1.02,
+          "gap_ci_pts": [0.1, 7.05],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -1.02,
+            "ci_pts": [-6.88, 4.35],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["30-59", "60+", "<30"],
+          "excluded": [],
+          "values": {
+            "<30": 0.1089,
+            "30-59": 0.0254,
+            "60+": 0.0306
+          },
+          "hi": ["<30", 0.1089],
+          "lo": ["30-59", 0.0254],
+          "gap_pts": 8.3527,
+          "gap_ci_pts": [0.22, 17.43]
+        }
+      },
+      "sex": {
+        "balanced_accuracy_7class": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.818,
+            "male": 0.7862
+          },
+          "hi": ["female", 0.818],
+          "lo": ["male", 0.7862],
+          "gap_pts": 3.1808,
+          "gap_ci_pts": [0.22, 14.16],
+          "signed": {
+            "def": "female minus male",
+            "pts": 3.1808,
+            "ci_pts": [-6.29, 14.16],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7333,
+            "male": 0.8396
+          },
+          "hi": ["male", 0.8396],
+          "lo": ["female", 0.7333],
+          "gap_pts": 10.6289,
+          "gap_ci_pts": [0.51, 27.44],
+          "signed": {
+            "def": "female minus male",
+            "pts": -10.6289,
+            "ci_pts": [-27.44, 5.25],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8753,
+            "male": 0.8766
+          },
+          "hi": ["male", 0.8766],
+          "lo": ["female", 0.8753],
+          "gap_pts": 0.1255,
+          "gap_ci_pts": [0.08, 6.18],
+          "signed": {
+            "def": "female minus male",
+            "pts": -0.1255,
+            "ci_pts": [-5.56, 4.88],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.0388,
+            "male": 0.0235
+          },
+          "hi": ["female", 0.0388],
+          "lo": ["male", 0.0235],
+          "gap_pts": 1.527,
+          "gap_ci_pts": [0.05, 3.42],
+          "signed": {
+            "def": "female minus male",
+            "pts": 1.527,
+            "ci_pts": [-1.73, 3.42],
+            "ci_excludes_0": false
+          }
+        }
+      },
+      "body_site": {
+        "balanced_accuracy_7class": {
+          "eligible": ["lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "back", "chest", "ear", "face", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "lower extremity": 0.8665,
+            "upper extremity": 0.7862
+          },
+          "hi": ["lower extremity", 0.8665],
+          "lo": ["upper extremity", 0.7862],
+          "gap_pts": 8.0271,
+          "gap_ci_pts": [0.43, 18.47],
+          "signed": {
+            "def": "lower extremity minus upper extremity",
+            "pts": 8.0271,
+            "ci_pts": [-0.63, 18.47],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.9722,
+            "chest": 0.5,
+            "face": 0.4118,
+            "lower extremity": 0.7692,
+            "upper extremity": 0.9048
+          },
+          "hi": ["back", 0.9722],
+          "lo": ["face", 0.4118],
+          "gap_pts": 56.0458,
+          "gap_ci_pts": [33.33, 88.31]
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8699,
+            "chest": 0.7028,
+            "face": 0.8181,
+            "lower extremity": 0.9048,
+            "upper extremity": 0.9097
+          },
+          "hi": ["upper extremity", 0.9097],
+          "lo": ["chest", 0.7028],
+          "gap_pts": 20.6864,
+          "gap_ci_pts": [8.61, 40.03]
+        },
+        "ece_top_label": {
+          "eligible": ["abdomen", "back", "face", "lower extremity", "trunk", "upper extremity"],
+          "excluded": ["chest", "ear", "foot", "genital", "hand", "neck", "scalp"],
+          "values": {
+            "abdomen": 0.0457,
+            "back": 0.0553,
+            "face": 0.096,
+            "lower extremity": 0.0328,
+            "trunk": 0.0505,
+            "upper extremity": 0.0503
+          },
+          "hi": ["face", 0.096],
+          "lo": ["lower extremity", 0.0328],
+          "gap_pts": 6.3147,
+          "gap_ci_pts": [3.64, 15.47]
+        }
+      }
+    },
+    "ensemble-all": {
+      "age_band": {
+        "balanced_accuracy_7class": {
+          "eligible": ["30-59"],
+          "excluded": ["60+", "<30"],
+          "gap_pts": null,
+          "reason": "fewer than two eligible groups"
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.7284,
+            "60+": 0.878
+          },
+          "hi": ["60+", 0.878],
+          "lo": ["30-59", 0.7284],
+          "gap_pts": 14.9654,
+          "gap_ci_pts": [1.65, 29.86],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -14.9654,
+            "ci_pts": [-29.86, 0.21],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.862,
+            "60+": 0.8896
+          },
+          "hi": ["60+", 0.8896],
+          "lo": ["30-59", 0.862],
+          "gap_pts": 2.7621,
+          "gap_ci_pts": [0.15, 8.56],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": -2.7621,
+            "ci_pts": [-8.56, 2.82],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["30-59", "60+", "<30"],
+          "excluded": [],
+          "values": {
+            "<30": 0.0904,
+            "30-59": 0.0209,
+            "60+": 0.0424
+          },
+          "hi": ["<30", 0.0904],
+          "lo": ["30-59", 0.0209],
+          "gap_pts": 6.946,
+          "gap_ci_pts": [0.45, 14.47]
+        }
+      },
+      "sex": {
+        "balanced_accuracy_7class": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8434,
+            "male": 0.8139
+          },
+          "hi": ["female", 0.8434],
+          "lo": ["male", 0.8139],
+          "gap_pts": 2.9514,
+          "gap_ci_pts": [0.17, 11.23],
+          "signed": {
+            "def": "female minus male",
+            "pts": 2.9514,
+            "ci_pts": [-6.03, 11.23],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7667,
+            "male": 0.8208
+          },
+          "hi": ["male", 0.8208],
+          "lo": ["female", 0.7667],
+          "gap_pts": 5.4088,
+          "gap_ci_pts": [0.35, 21.28],
+          "signed": {
+            "def": "female minus male",
+            "pts": -5.4088,
+            "ci_pts": [-21.28, 9.45],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8929,
+            "male": 0.8809
+          },
+          "hi": ["female", 0.8929],
+          "lo": ["male", 0.8809],
+          "gap_pts": 1.2018,
+          "gap_ci_pts": [0.11, 6.62],
+          "signed": {
+            "def": "female minus male",
+            "pts": 1.2018,
+            "ci_pts": [-4.19, 6.39],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.0348,
+            "male": 0.0199
+          },
+          "hi": ["female", 0.0348],
+          "lo": ["male", 0.0199],
+          "gap_pts": 1.4856,
+          "gap_ci_pts": [0.05, 3.3],
+          "signed": {
+            "def": "female minus male",
+            "pts": 1.4856,
+            "ci_pts": [-1.2, 3.3],
+            "ci_excludes_0": false
+          }
+        }
+      },
+      "body_site": {
+        "balanced_accuracy_7class": {
+          "eligible": ["lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "back", "chest", "ear", "face", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "lower extremity": 0.8616,
+            "upper extremity": 0.7963
+          },
+          "hi": ["lower extremity", 0.8616],
+          "lo": ["upper extremity", 0.7963],
+          "gap_pts": 6.5348,
+          "gap_ci_pts": [0.49, 17.36],
+          "signed": {
+            "def": "lower extremity minus upper extremity",
+            "pts": 6.5348,
+            "ci_pts": [-3.23, 17.36],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.9444,
+            "chest": 0.5,
+            "face": 0.5294,
+            "lower extremity": 0.7692,
+            "upper extremity": 0.9048
+          },
+          "hi": ["back", 0.9444],
+          "lo": ["chest", 0.5],
+          "gap_pts": 44.4444,
+          "gap_ci_pts": [25.0, 81.99]
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8871,
+            "chest": 0.7028,
+            "face": 0.8347,
+            "lower extremity": 0.9141,
+            "upper extremity": 0.9229
+          },
+          "hi": ["upper extremity", 0.9229],
+          "lo": ["chest", 0.7028],
+          "gap_pts": 22.0138,
+          "gap_ci_pts": [8.8, 40.82]
+        },
+        "ece_top_label": {
+          "eligible": ["abdomen", "back", "face", "lower extremity", "trunk", "upper extremity"],
+          "excluded": ["chest", "ear", "foot", "genital", "hand", "neck", "scalp"],
+          "values": {
+            "abdomen": 0.054,
+            "back": 0.0435,
+            "face": 0.1098,
+            "lower extremity": 0.0405,
+            "trunk": 0.043,
+            "upper extremity": 0.0855
+          },
+          "hi": ["face", 0.1098],
+          "lo": ["lower extremity", 0.0405],
+          "gap_pts": 6.9256,
+          "gap_ci_pts": [4.29, 17.04]
+        }
+      }
+    },
+    "derm14-resnet18-uncalibrated": {
+      "age_band": {
+        "balanced_accuracy_7class": {
+          "eligible": ["30-59"],
+          "excluded": ["60+", "<30"],
+          "gap_pts": null,
+          "reason": "fewer than two eligible groups"
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.8025,
+            "60+": 0.7927
+          },
+          "hi": ["30-59", 0.8025],
+          "lo": ["60+", 0.7927],
+          "gap_pts": 0.9786,
+          "gap_ci_pts": [0.24, 16.74],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": 0.9786,
+            "ci_pts": [-13.92, 15.59],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["30-59", "60+"],
+          "excluded": ["<30"],
+          "values": {
+            "30-59": 0.8736,
+            "60+": 0.8136
+          },
+          "hi": ["30-59", 0.8736],
+          "lo": ["60+", 0.8136],
+          "gap_pts": 6.003,
+          "gap_ci_pts": [0.74, 11.46],
+          "signed": {
+            "def": "30-59 minus 60+",
+            "pts": 6.003,
+            "ci_pts": [0.03, 11.46],
+            "ci_excludes_0": true
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["30-59", "60+", "<30"],
+          "excluded": [],
+          "values": {
+            "<30": 0.1437,
+            "30-59": 0.056,
+            "60+": 0.122
+          },
+          "hi": ["<30", 0.1437],
+          "lo": ["30-59", 0.056],
+          "gap_pts": 8.7691,
+          "gap_ci_pts": [2.92, 19.75]
+        }
+      },
+      "sex": {
+        "balanced_accuracy_7class": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7912,
+            "male": 0.806
+          },
+          "hi": ["male", 0.806],
+          "lo": ["female", 0.7912],
+          "gap_pts": 1.4823,
+          "gap_ci_pts": [0.09, 8.31],
+          "signed": {
+            "def": "female minus male",
+            "pts": -1.4823,
+            "ci_pts": [-8.18, 4.83],
+            "ci_excludes_0": false
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7833,
+            "male": 0.8113
+          },
+          "hi": ["male", 0.8113],
+          "lo": ["female", 0.7833],
+          "gap_pts": 2.7987,
+          "gap_ci_pts": [0.23, 17.54],
+          "signed": {
+            "def": "female minus male",
+            "pts": -2.7987,
+            "ci_pts": [-17.31, 11.79],
+            "ci_excludes_0": false
+          }
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8633,
+            "male": 0.8532
+          },
+          "hi": ["female", 0.8633],
+          "lo": ["male", 0.8532],
+          "gap_pts": 1.0096,
+          "gap_ci_pts": [0.09, 6.63],
+          "signed": {
+            "def": "female minus male",
+            "pts": 1.0096,
+            "ci_pts": [-4.54, 6.5],
+            "ci_excludes_0": false
+          }
+        },
+        "ece_top_label": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.0658,
+            "male": 0.0818
+          },
+          "hi": ["male", 0.0818],
+          "lo": ["female", 0.0658],
+          "gap_pts": 1.6052,
+          "gap_ci_pts": [0.09, 4.97],
+          "signed": {
+            "def": "female minus male",
+            "pts": -1.6052,
+            "ci_pts": [-4.9, 2.71],
+            "ci_excludes_0": false
+          }
+        }
+      },
+      "body_site": {
+        "balanced_accuracy_7class": {
+          "eligible": ["lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "back", "chest", "ear", "face", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "lower extremity": 0.8685,
+            "upper extremity": 0.7655
+          },
+          "hi": ["lower extremity", 0.8685],
+          "lo": ["upper extremity", 0.7655],
+          "gap_pts": 10.3031,
+          "gap_ci_pts": [1.82, 18.76],
+          "signed": {
+            "def": "lower extremity minus upper extremity",
+            "pts": 10.3031,
+            "ci_pts": [1.25, 18.76],
+            "ci_excludes_0": true
+          }
+        },
+        "melanoma_sensitivity": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.8611,
+            "chest": 0.5625,
+            "face": 0.5882,
+            "lower extremity": 0.8462,
+            "upper extremity": 0.9048
+          },
+          "hi": ["upper extremity", 0.9048],
+          "lo": ["chest", 0.5625],
+          "gap_pts": 34.2262,
+          "gap_ci_pts": [19.13, 69.12]
+        },
+        "malignant_vs_benign_balanced_accuracy": {
+          "eligible": ["back", "chest", "face", "lower extremity", "upper extremity"],
+          "excluded": ["abdomen", "ear", "foot", "genital", "hand", "neck", "scalp", "trunk"],
+          "values": {
+            "back": 0.831,
+            "chest": 0.6871,
+            "face": 0.7694,
+            "lower extremity": 0.909,
+            "upper extremity": 0.8875
+          },
+          "hi": ["lower extremity", 0.909],
+          "lo": ["chest", 0.6871],
+          "gap_pts": 22.1981,
+          "gap_ci_pts": [11.86, 38.14]
+        },
+        "ece_top_label": {
+          "eligible": ["abdomen", "back", "face", "lower extremity", "trunk", "upper extremity"],
+          "excluded": ["chest", "ear", "foot", "genital", "hand", "neck", "scalp"],
+          "values": {
+            "abdomen": 0.0459,
+            "back": 0.12,
+            "face": 0.1619,
+            "lower extremity": 0.0597,
+            "trunk": 0.0614,
+            "upper extremity": 0.0679
+          },
+          "hi": ["face", 0.1619],
+          "lo": ["abdomen", 0.0459],
+          "gap_pts": 11.5986,
+          "gap_ci_pts": [6.4, 22.15]
+        }
+      }
+    }
+  },
+  "methodology": {
+    "level": "All metrics are image-level. Lesion level is used only for counting lesions and for bootstrap resampling.",
+    "balanced_accuracy": "mean over classes of TP_c / N_c (per-class recall); confusion matrix rows = true class.",
+    "precision_recall_f1": "precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2PR/(P+R); support = N_c.",
+    "melanoma_sensitivity_specificity": "sensitivity = predicted mel among true mel; specificity = predicted not-mel among true not-mel.",
+    "malignant_vs_benign": "true malignant = dx in {akiec, bcc, mel}; predicted malignant = predicted class in that set; sensitivity, specificity and their mean.",
+    "ece": "top-label: bin by max probability into 15 equal-width bins on (0,1]; ECE = sum over bins (n_bin/N) * |accuracy_bin - mean confidence_bin| (perception/calibration.py). One-vs-rest ECE for P(mel) and P(malignant) uses the same binning on that probability against the binary outcome.",
+    "brier": "multiclass and binary as in schema_legend.",
+    "auroc": "Mann-Whitney with average ranks for ties.",
+    "confidence_intervals": "proportions: Wilson score 95%; BA, ECE, AUROC and gaps: lesion-grouped bootstrap, 2000 resamples, seed 42; subgroup bootstraps resample lesions within the subgroup; ECE CIs only for groups with >= 100 images; no CIs for diagnosis subgroups beyond Wilson.",
+    "columns_used": "p_akiec..p_vasc for predictions and calibration; dx for truth; age, sex, localization for subgroups; lesion_id from val_split_lesion_ids.csv.",
+    "missing_values": "never imputed; reported as 'unknown' groups.",
+    "multiple_comparisons": "No correction. Many subgroup comparisons are made; an interval excluding 0 in one of them is not by itself evidence of a real disparity.",
+    "reproduce": "python -m perception.o5_review --inputs <unzipped folder> --out raw.json; python -m scripts.o5_review_export --raw raw.json --inputs <folder> --out O5_CHATGPT_REVIEW.json"
+  },
+  "limitations": ["Validation data only. The same 1,503 images chose the training epoch, the temperatures, the melanoma threshold and the model, so every figure here is optimistic. O5 is defined on the sealed test set (DERM-32).", "The melanoma threshold is set so that overall validation melanoma sensitivity is >= 0.80; subgroup melanoma sensitivities are therefore relative to a threshold tuned on the pooled set.", "Seven-class balanced accuracy is not meaningful for any age band except 30-59: under 30 has no akiec, bcc or df (and 3 mel, 3 bkl, 3 vasc); 60+ has only 1 vasc; unknown has 6 images. So the approved 'BA gap across age bands' cannot be computed as written on validation, and the test split (similar size and class mix by construction) will very likely have the same problem.", "Sex: both female and male meet the minimum class counts, but df (12 / 6) and vasc (13 / 8) are small, so the sex BA gap has wide CIs (about +/- 10 points).", "Body site: most sites have few images or few melanomas; only the large sites support any comparison, and site-level gaps are exploratory.", "No skin-tone information exists in HAM10000 (Austrian and Australian clinics); fairness across skin tones cannot be assessed and is a stated limitation.", "HAM10000 non-melanocytic benign labels are not all histopathology-confirmed (about 37% of nv per the design report); label noise affects nv/bkl recall.", "No multiple-comparison correction; bootstrap CIs of a max-minus-min range are biased upward.", "Image-level metrics weight lesions with several images more heavily; lesion-grouped bootstrap accounts for the dependence in the intervals only.", "The uncalibrated DERM-14 set is included for comparison and traceability only; O5 is about calibrated outputs."],
+  "o5_requirement_assessment": {
+    "calibration_ece_le_0_10": {
+      "status": "demonstrated on validation for all four calibrated sets",
+      "evidence": {
+        "resnet18-baseline-none": [0.0306, [0.0249, 0.0554]],
+        "convnext-small-288-none": [0.0163, [0.0148, 0.0394]],
+        "ensemble-top3": [0.0209, [0.0179, 0.0435]],
+        "ensemble-all": [0.0234, [0.0184, 0.0416]]
+      },
+      "caveat": "temperatures were fitted on the same images; calibration.json's cross-fitted ECE (0.018-0.032) is similar. The test run gives the real number. Top-label ECE does not show that P(mel), which the fuzzy layer reads, is calibrated; see ece_melanoma_one_vs_rest (ResNet-18 0.098 vs ConvNeXt-Small 0.020)."
+    },
+    "ba_gap_le_5_points_sex": {
+      "status": "computable; point estimate within 5 points for every calibrated set, but CIs are too wide to demonstrate it",
+      "evidence": {
+        "resnet18-baseline-none": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7822,
+            "male": 0.8041
+          },
+          "hi": ["male", 0.8041],
+          "lo": ["female", 0.7822],
+          "gap_pts": 2.1972,
+          "gap_ci_pts": [0.13, 9.02],
+          "signed": {
+            "def": "female minus male",
+            "pts": -2.1972,
+            "ci_pts": [-9.02, 4.08],
+            "ci_excludes_0": false
+          }
+        },
+        "convnext-small-288-none": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.7965,
+            "male": 0.7634
+          },
+          "hi": ["female", 0.7965],
+          "lo": ["male", 0.7634],
+          "gap_pts": 3.31,
+          "gap_ci_pts": [0.23, 14.27],
+          "signed": {
+            "def": "female minus male",
+            "pts": 3.31,
+            "ci_pts": [-7.99, 14.1],
+            "ci_excludes_0": false
+          }
+        },
+        "ensemble-top3": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.818,
+            "male": 0.7862
+          },
+          "hi": ["female", 0.818],
+          "lo": ["male", 0.7862],
+          "gap_pts": 3.1808,
+          "gap_ci_pts": [0.22, 14.16],
+          "signed": {
+            "def": "female minus male",
+            "pts": 3.1808,
+            "ci_pts": [-6.29, 14.16],
+            "ci_excludes_0": false
+          }
+        },
+        "ensemble-all": {
+          "eligible": ["female", "male"],
+          "excluded": [],
+          "values": {
+            "female": 0.8434,
+            "male": 0.8139
+          },
+          "hi": ["female", 0.8434],
+          "lo": ["male", 0.8139],
+          "gap_pts": 2.9514,
+          "gap_ci_pts": [0.17, 11.23],
+          "signed": {
+            "def": "female minus male",
+            "pts": 2.9514,
+            "ci_pts": [-6.03, 11.23],
+            "ci_excludes_0": false
+          }
+        }
+      }
+    },
+    "ba_gap_le_5_points_age_bands": {
+      "status": "cannot be computed as written",
+      "reason": "only the 30-59 band has every class with >= 5 images; <30 lacks akiec, bcc and df entirely; 60+ has 1 vasc."
+    },
+    "larger_gaps_explained": {
+      "status": "partly possible",
+      "observations": ["ConvNeXt-Small: melanoma sensitivity 0.704 in 30-59 vs 0.890 in 60+ (difference -18.7 points, CI -32.7 to -4.6, excludes 0). With the pooled threshold, younger melanomas are missed more often.", "ConvNeXt-Small: melanoma sensitivity female 0.700 vs male 0.858 (difference -15.8 points, CI -33.0 to +0.2, borderline).", "ResNet-18 (calibrated): no age or sex melanoma-sensitivity difference with a CI excluding 0 (30-59 vs 60+: -1.5 points, CI -17.2 to +14.1; female vs male: -5.4, CI -20.8 to +10.6).", "Top-label ECE is highest in the <30 band for every set (0.055-0.144, n = 102), which is almost all nevi."]
+    },
+    "model_card_in_interface": {
+      "status": "not started: no model card file or UI link exists in the repository"
+    },
+    "is_current_methodology_defensible": "Partly. Image-level metrics with lesion-grouped bootstrap CIs and explicit null handling are defensible. The approved metric (seven-class BA gap by age band) is not computable on this data, so a defensible alternative must be agreed and recorded BEFORE the test run, without dropping the original.",
+    "decisions_requiring_approval_before_test": ["Minimum class counts for reporting seven-class BA in a subgroup (proposed: every class >= 5 images), and that groups failing it are reported as 'not computable' rather than with a partial BA.", "Supplementary subgroup measures to report alongside the approved one when it is not computable (proposed: melanoma sensitivity, malignant-vs-benign balanced accuracy, top-label ECE, each with CIs), and how a gap in them is judged.", "Whether a gap 'within 5 points' requires the CI or only the point estimate (proposed: report both; claim compliance only from the point estimate with the CI shown, and call a gap 'shown' only when its CI excludes 0).", "Whether body site is reported (design report: share of urgent recommendations by site, a different measure) and that it is exploratory.", "How cannot-assess (out-of-scope gate) images are counted in subgroup metrics on test."],
+    "risks_of_unsupported_claims": ["Do not write 'fair across age groups': the approved age-band measure cannot be computed.", "Do not write 'no disparity' from a gap whose CI spans +/- 10 points or more.", "Do not quote validation subgroup numbers as the O5 result; they are selection-biased.", "Do not generalise to skin types not represented in HAM10000."]
+  },
+  "model_card_inputs": {
+    "intended_use": "Clinician-facing decision support for triage of dermoscopic images of pigmented skin lesions; not a diagnosis; every recommendation confirmed or overridden by a named reviewer.",
+    "out_of_scope": "Patient self-screening; smartphone or clinical (non-dermoscopic) photos; diagnosis or treatment decisions; populations or skin types not represented in HAM10000.",
+    "training_data": "HAM10000 (Tschandl et al., 2018), CC BY-NC 4.0; frozen lesion-grouped split, train 7,009 / val 1,503 / test 1,503 images.",
+    "evaluation_data_here": "validation split, 1,503 images, 1,122 lesions",
+    "candidate_performance_validation": {
+      "resnet18-baseline-none": {
+        "ba7": 0.7939,
+        "ba7_ci": [0.759, 0.8257],
+        "mel_sens": 0.8012,
+        "mel_spec": 0.8639,
+        "auc_mel": 0.9209,
+        "ece": 0.0306
+      },
+      "convnext-small-288-none": {
+        "ba7": 0.7967,
+        "ba7_ci": [0.7436, 0.8427],
+        "mel_sens": 0.8012,
+        "mel_spec": 0.8908,
+        "auc_mel": 0.9331,
+        "ece": 0.0163
+      },
+      "ensemble-top3": {
+        "ba7": 0.8064,
+        "ba7_ci": [0.7542, 0.8514],
+        "mel_sens": 0.8012,
+        "mel_spec": 0.8908,
+        "auc_mel": 0.9431,
+        "ece": 0.0209
+      },
+      "ensemble-all": {
+        "ba7": 0.8226,
+        "ba7_ci": [0.7738, 0.8634],
+        "mel_sens": 0.8012,
+        "mel_spec": 0.917,
+        "auc_mel": 0.9518,
+        "ece": 0.0234
+      }
+    },
+    "subgroup_section": "sex and age-band tables from subgroup_results for the served model, with the 'not computable' rows kept; melanoma-sensitivity differences by age and sex stated with CIs",
+    "calibration_section": "temperature value, ECE before/after, reliability diagram (results/derm53_calibration/reliability.png), cross-fitted ECE, note on P(mel) calibration",
+    "known_failure_modes": "melanomas predicted benign with high confidence (perception limit, DERM-15 failure analysis); lower melanoma sensitivity in younger patients for ConvNeXt-Small; small classes (df, vasc) unreliable.",
+    "limitations_to_state": "no skin-tone labels; benign labels partly not biopsy-confirmed; single dataset from two centres; validation numbers optimistic; test results pending (DERM-32).",
+    "pending": "served-model decision (ResNet-18 vs ConvNeXt-Small), test-set results, OOD gate refusal rates, final rule version."
+  }
+}
