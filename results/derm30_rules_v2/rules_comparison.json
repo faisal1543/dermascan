@@ -1,0 +1,46 @@
+[
+  {
+    "rules": "fuzzy-v0.1-draft",
+    "file": "reasoning/rules/rules_v1.json",
+    "mel_images_urgent": "140/166",
+    "malignant_images_referred": "281/293",
+    "benign_images_urgent": "194/1210",
+    "mel_lesions_all_images_urgent": "75/92",
+    "malignant_lesions_all_images_referred": "165/176",
+    "benign_lesions_any_image_urgent": "134/946",
+    "non_monotone_combinations": "920/2430"
+  },
+  {
+    "rules": "fuzzy-v0.1-draft+F3fix",
+    "file": "results/derm30_rules_v2/rules_f3_fix_only.json",
+    "mel_images_urgent": "140/166",
+    "malignant_images_referred": "281/293",
+    "benign_images_urgent": "196/1210",
+    "mel_lesions_all_images_urgent": "75/92",
+    "malignant_lesions_all_images_referred": "165/176",
+    "benign_lesions_any_image_urgent": "135/946",
+    "non_monotone_combinations": "0/2430"
+  },
+  {
+    "rules": "fuzzy-v0.1-draft+mel-0.075",
+    "file": "results/derm30_rules_v2/rules_option_b_only.json",
+    "mel_images_urgent": "148/166",
+    "malignant_images_referred": "281/293",
+    "benign_images_urgent": "237/1210",
+    "mel_lesions_all_images_urgent": "79/92",
+    "malignant_lesions_all_images_referred": "165/176",
+    "benign_lesions_any_image_urgent": "160/946",
+    "non_monotone_combinations": "920/2430"
+  },
+  {
+    "rules": "fuzzy-v0.2",
+    "file": "reasoning/rules/rules_v2.json",
+    "mel_images_urgent": "148/166",
+    "malignant_images_referred": "281/293",
+    "benign_images_urgent": "238/1210",
+    "mel_lesions_all_images_urgent": "79/92",
+    "malignant_lesions_all_images_referred": "165/176",
+    "benign_lesions_any_image_urgent": "160/946",
+    "non_monotone_combinations": "0/2430"
+  }
+]
