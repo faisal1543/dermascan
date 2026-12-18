@@ -23,7 +23,11 @@ COLUMNS = (
     "case_id", "created_at", "image_sha256", "age", "site", "probs_json", "in_distribution",
     "recommended_urgency", "score", "fired_rules_json", "final_decision", "override_reason",
     "clinician", "decided_at", "model_version", "rules_version",
+    "assessed_by", "ood_reason", "ood_score",
 )
+# Added in C4 v1.2 (R12): who ran the assessment (never changed by the decision), and why the out-of-scope check
+# refused an image. Older log files gain these columns automatically on first use (NULL for old rows).
+ADDED_COLUMNS = {"assessed_by": "TEXT", "ood_reason": "TEXT", "ood_score": "REAL"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
@@ -42,7 +46,10 @@ CREATE TABLE IF NOT EXISTS cases (
     clinician TEXT NOT NULL,
     decided_at TEXT,
     model_version TEXT NOT NULL,
-    rules_version TEXT NOT NULL
+    rules_version TEXT NOT NULL,
+    assessed_by TEXT,
+    ood_reason TEXT,
+    ood_score REAL
 )
 """
 
@@ -67,6 +74,10 @@ class CaseLog:
         try:
             with conn:
                 conn.execute(SCHEMA)
+                have = {r["name"] for r in conn.execute("PRAGMA table_info(cases)")}
+                for col, kind in ADDED_COLUMNS.items():  # migrate a log file made before C4 v1.2
+                    if col not in have:
+                        conn.execute(f"ALTER TABLE cases ADD COLUMN {col} {kind}")
                 yield conn
         finally:
             conn.close()
@@ -91,6 +102,9 @@ class CaseLog:
             "decided_at": None,
             "model_version": c1["model_version"],
             "rules_version": c2["rules_version"],
+            "assessed_by": log["clinician"],
+            "ood_reason": c1.get("ood_reason"),
+            "ood_score": c1.get("ood_score"),
         }
         with self._connect() as conn:
             conn.execute(f"INSERT INTO cases ({', '.join(COLUMNS)}) VALUES ({', '.join('?' * len(COLUMNS))})",
