@@ -1,7 +1,7 @@
 # O4 usability study protocol (DERM-31, DERM-34)
 
-**Status: DRAFT. Ethics review: not required (project lead, 18 Dec 2026). Recruitment may start once the team
-approves this protocol and picks the six session images (section 8).** Prepared 18 Dec 2026 for Maged Al-Shami (owner of DERM-31 and DERM-34).
+**Status: DRAFT. Ethics status: NOT YET CONFIRMED by the institution (section 8). No participant is contacted until
+the lecturer (or the UTM Research Ethics Committee) confirms what this course study needs.** Prepared 18 Dec 2026 for Maged Al-Shami (owner of DERM-31 and DERM-34).
 
 ## 1. Aim and what the study can show
 
@@ -85,7 +85,7 @@ video.
 
 | Approval | Who | Status |
 |---|---|---|
-| Whether this course study needs formal ethics review (project brief, Section 8) | Project lead | **Decided 18 Dec 2026: not required** (project lead, from the course requirements as he recalls them; the brief was not re-checked). Informed consent and anonymous responses stay, as the proposal commits |
+| Whether this course study needs formal ethics review (project brief, Section 8) | Lecturer (course owner); UTM Research Ethics Committee (ethics@utm.my) if she is unsure | **Open.** The project lead's view (18 Dec) is that none is needed, but he asked for it to be checked against the actual requirements. UTM's Research Ethics Committee reviews "any research involving human" participants before it starts (research.utm.my/office/ethics). Whether a course usability evaluation with classmates counts as such research is the lecturer's call. The project brief (Section 8) was not available to check. Informed consent and anonymous responses stay either way |
 | Approval of this protocol and the participant pack | Project lead and the team | Draft |
 | The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. Re-check their urgencies after the rules freeze (DERM-30) |
 
@@ -96,3 +96,12 @@ Recruitment starts only when every row says approved. The date and the approver 
 Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan, B. Thomas, B. A. Weerdmeester and
 I. L. McClelland (Eds.), *Usability Evaluation in Industry* (pp. 189–194). Taylor & Francis. The SUS is free to use
 with acknowledgement of the source.
+
+## Draft question to the lecturer (to send from the project lead's university email)
+
+> Dear Dr Hiew, for our SCSE3103 project (DermaScan, Group Bravo) we plan a 20-minute usability session with 6–10
+> classmates acting as GPs: they use our prototype on public HAM10000 images and fill in the anonymous System
+> Usability Scale. No personal or health data is collected, and consent forms are kept apart from the answers. Does
+> this need UTM Research Ethics Committee approval, or is your approval as course lecturer enough? Our protocol is
+> attached. Thank you, Alfaisal (Group Bravo)
+
