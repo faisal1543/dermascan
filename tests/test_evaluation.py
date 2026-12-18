@@ -220,3 +220,52 @@ def test_dry_run_numbers_match_committed_validation_results():
         == (75, 165)
     assert o2r["benign_urgent"]["image"]["k"] == 194
     assert np.isclose(m["o5_calibration"]["ece_top_label_15_bins"], 0.0306, atol=1e-3)
+
+
+# --- refused images: specialist referral, never an urgent melanoma (project lead, 18 Dec) ----------
+
+def _one_lesion(statuses_urgencies, dx="mel"):
+    truth = pd.DataFrame({"image_id": [f"i{k}" for k in range(len(statuses_urgencies))],
+                          "lesion_id": "L1", "dx": dx})
+    rows = []
+    for k, (status, urgency) in enumerate(statuses_urgencies):
+        row = {"image_id": f"i{k}", "status": status, "urgency": urgency}
+        if status == "assessed":
+            row |= probs(mel=0.9, nv=0.1)
+        rows.append(row)
+    return assemble(truth, pd.DataFrame(rows))
+
+
+def test_refused_melanoma_is_referred_but_never_an_urgent_melanoma():
+    res = o2(_one_lesion([("cannot_assess", "cannot_assess")]), DEFINITION)
+    mel, mal = res["melanoma_urgent"], res["malignant_referred"]
+    for level in ("image", "lesion_any_image", "lesion_all_images"):
+        assert mel[level]["k"] == 0, level        # never an urgent melanoma
+        assert mal[level]["k"] == 1, level        # but a specialist referral
+    assert mel["refused_images_counted_as_urgent"] == 0 and mal["refused_images_counted_as_referred"] == 1
+
+
+def test_a_refused_image_breaks_an_all_images_urgent_lesion():
+    """Lesion with one urgent image and one refused image: referred, but not 'every image urgent'."""
+    res = o2(_one_lesion([("assessed", "urgent"), ("cannot_assess", "cannot_assess")]), DEFINITION)
+    assert res["melanoma_urgent"]["lesion_all_images"]["k"] == 0
+    assert res["melanoma_urgent"]["lesion_any_image"]["k"] == 1
+    assert res["malignant_referred"]["lesion_all_images"]["k"] == 1
+
+
+def test_refused_image_is_never_a_correct_melanoma_prediction():
+    df = _one_lesion([("cannot_assess", "cannot_assess")])
+    assert predictions_o1(df, mel_threshold=0.0).tolist() == [-1]
+
+
+def test_referral_rule_matches_what_the_app_tells_the_gp():
+    """Counting a refusal as 'referred' is only valid while gate G1 and the screen send it for specialist review."""
+    from reasoning.fuzzy import TriageEngine
+    engine = TriageEngine()
+    c2 = engine.assess({**{f"p_{c}": 1 / 7 for c in CLASSES}, "in_distribution": False})
+    assert c2["urgency"] == "cannot_assess"
+    assert "specialist review" in c2["fired_rules"][0]["explanation"].lower()
+    app_js = (guard.ROOT / "app" / "static" / "app.js").read_text()
+    assert 'cannot_assess: "Cannot assess this image. Refer for specialist review."' in app_js
+    assert DEFINITION["outcomes"]["cannot_assess"] == DEFINITION["outcomes"]["cannot_assess"] | {
+        "urgent": False, "referred": True}

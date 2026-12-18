@@ -112,7 +112,7 @@ subgroup result is reported as proof or absence of bias. **Subgroup minimums (ap
 |---|---|---|
 | Seven-class balanced accuracy | every class has ≥ 5 images in the subgroup | Below 5, one image moves a class recall by 20 points or more, and its 95% Wilson interval spans about 60 points (4/5: 38–96%). The subgroup BA would mostly measure noise |
 | Melanoma sensitivity gap | each group has ≥ 10 melanomas; groups under 5 are flagged | At 10, one melanoma is 10 points and 8/10 has a 95% CI of 49–94%. Below that a gap is uninformative. Even at 10 the CI is about ±25 points, so a 5-point tolerance can never be shown |
-| ECE gap | each group has ≥ 100 images | 15-bin ECE is biased upward in small samples. In an illustrative simulation, a perfectly calibrated model has an expected ECE of about 0.20 at 30 images, 0.11 at 100 and 0.05 at 500. Below 100, ECE says more about sample size than calibration, and even at 100 it cannot be read against the 0.10 target |
+| ECE gap | each group has ≥ 100 images | 15-bin ECE is biased upward in small samples. **Illustration (not a sufficiency proof):** `python -m evaluation.ece_small_sample` simulates a perfectly calibrated model (true ECE 0). Its mean ECE is 0.20 at 30 images, 0.11 at 100, 0.08 at 200 and 0.05 at 500 (95th percentiles 0.28, 0.16, 0.11 and 0.07). So 100 is a pragmatic floor below which ECE mostly reflects sample size; it is not a demonstrated adequate size |
 
 **When a subgroup is too small:**
 - The measure is reported as "not computable" with its n.
@@ -120,6 +120,13 @@ subgroup result is reported as proof or absence of bias. **Subgroup minimums (ap
 - The pre-registered reading is **inconclusive**, never "no disparity".
 
 **Limitations:**
+- **ECE simulation limits.** It assumes confidences uniform on [0.3, 1] and perfect calibration. Real confidence
+  distributions (mostly high confidences on naevi) and real miscalibration give different bias, so the numbers are
+  indicative only.
+  - Even at 100 images, a perfectly calibrated model averages ECE 0.11, above the 0.10 target. A subgroup ECE near
+    0.10 at about 100 images therefore cannot be read as passing or failing.
+  - Subgroup ECEs are reported with their lesion bootstrap CI and n, and are compared descriptively.
+  - The O5 ECE judgement uses the whole test split only.
 - These minimums are conventions, not power calculations. Passing them does not give enough power to show a 5-point gap is within tolerance; with test-split sizes most comparisons will be inconclusive.
 - The under-30 band (and possibly 60+) is expected to be "not computable" for seven-class BA.
 - Skin tone is not recorded, so it cannot be evaluated at all.
