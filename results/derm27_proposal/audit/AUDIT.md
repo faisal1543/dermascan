@@ -104,13 +104,20 @@ infeasible halves as failures, B still meets 85% in more halves (47 vs 28 strict
   based on 1,122 lesions with 92 melanoma lesions.
 - **None of these is a forecast of the sealed-test result.** They describe how the selection procedure behaves on
   resampled validation data.
+- **Correction (see `UNCERTAINTY_AND_O2.md`).**
+  - Nadeau–Bengio assumes halves correlate at +0.5. Complementary halves actually correlate at −0.76, so it is not a
+    valid interval here.
+  - The procedure bootstrap re-tunes the rule in every replicate, so it understates the uncertainty of a fixed rule.
+  - The primary estimate is now the fixed rule B with a lesion-cluster bootstrap, 89.2% [83.0, 94.5]. After about 1.8
+    points of selection optimism, that gives roughly 87% (approximate 95% range 82–93%).
 
 ## 5. What the evidence supports
 
 - B gives a higher melanoma-urgent rate than A on held-out data, consistently and by about 2-2.5 points, at about
   1.7-2 points more benign urgent. **Supported.**
 - B's procedure reaches about 86-88% on held-out validation data on average; the uncertainty around that mean spans
-  roughly 83-91% (lesion bootstrap, decoupled) or wider. **The full-validation 89.2% is not supported as an expected
+  roughly 83-91% (lesion bootstrap, decoupled) or wider. *[Superseded: that range was too narrow for a fixed rule.
+  The figure to use is about 87%, approximate 95% range 82–93%; see `UNCERTAINTY_AND_O2.md`.]* **The full-validation 89.2% is not supported as an expected
   out-of-sample result.**
 - Whether B will meet 85% on the sealed test set: **not established.** Plausible, but a result below 85% is well
   within the uncertainty.
@@ -155,8 +162,9 @@ lesion definition (a definitional decision, not a way to pass).
 B is **sufficiently supported to remain the candidate for approval**, ahead of A and of no change, on two grounds:
 it consistently catches more melanomas on held-out data, and its extra benign cost is small and measured. It is
 **not** supported as a guarantee of ≥ 85% on test, and it does nothing for the malignant criterion. If approved, the
-decision record should state the cross-validated expectation (about 86-88%, uncertainty roughly 83-91% or wider), not
-89.2%.
+decision record should state the cross-validated expectation, not 89.2%. That expectation is about 87%, with an
+approximate 95% range of 82–93%. This corrects the earlier "83-91% or wider"; see `UNCERTAINTY_AND_O2.md` and
+`docs/decisions/derm27-option-b.md`.
 
 ## 8. Unresolved risks and limitations
 

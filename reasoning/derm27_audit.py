@@ -228,7 +228,7 @@ def summarise(df_folds: pd.DataFrame, n_img: int) -> dict:
 
 
 def lesion_bootstrap(df, arr: Arrays, n_boot=300, repeats=5, seed=SEED) -> dict:
-    """Bootstrap the whole nested procedure: resample lesions with replacement (each copy a new group), rebuild the
+    """Bootstrap the whole nested procedure: resample lesions with replacement (all copies of a lesion share one group), rebuild the
     split-half folds, re-run selection on training halves, and average the held-out results."""
     rng = np.random.default_rng(seed)
     les = df["lesion_id"].to_numpy()
@@ -267,11 +267,82 @@ def lesion_bootstrap(df, arr: Arrays, n_boot=300, repeats=5, seed=SEED) -> dict:
                 r["infeasible_share"].append(inf / len(folds))
     out = {}
     for k, r in res.items():
-        out[k] = {key: {"mean": round(float(np.nanmean(v)), 4),
+        out[k] = {key: {"mean": round(float(np.nanmean(v)), 4), "sd": round(float(np.nanstd(v, ddof=1)), 4),
                         "ci95_percentile": [round(float(np.nanpercentile(v, 2.5)), 4), round(float(np.nanpercentile(v, 97.5)), 4)]}
                   for key, v in r.items()}
         out[k]["bootstrap_resamples"] = n_boot
         out[k]["repeats_per_resample"] = repeats
+    return out
+
+
+def cluster_bootstrap_rate(hit: np.ndarray, groups: np.ndarray, n_boot: int = 4000, seed: int = SEED) -> dict:
+    """Rate of a FIXED rule with a lesion-cluster bootstrap CI (resample lesions; each lesion keeps its images).
+    This is the sampling uncertainty of one fixed rule on this data, not of a selection procedure."""
+    g = pd.DataFrame({"g": groups, "h": hit.astype(int)}).groupby("g")["h"].agg(["sum", "count"])
+    k, n = g["sum"].to_numpy(), g["count"].to_numpy()
+    rng = np.random.default_rng(seed)
+    boots = np.array([k[i].sum() / n[i].sum() for i in (rng.integers(0, len(g), len(g)) for _ in range(n_boot))])
+    rate = k.sum() / n.sum()
+    se_bin = math.sqrt(rate * (1 - rate) / n.sum())
+    lo, hi = wilson_interval(int(k.sum()), int(n.sum()))
+    return {"k": int(k.sum()), "n_images": int(n.sum()), "n_lesions": int(len(g)), "rate": round(float(rate), 4),
+            "lesion_bootstrap_ci95": [round(float(np.percentile(boots, 2.5)), 4), round(float(np.percentile(boots, 97.5)), 4)],
+            "lesion_bootstrap_se": round(float(boots.std()), 4), "wilson_ci95_images_independent": [round(lo, 4), round(hi, 4)],
+            "design_effect": round(float((boots.std() / se_bin) ** 2), 2) if se_bin else None, "n_boot": n_boot}
+
+
+def within_repeat_correlation(folds: pd.DataFrame) -> dict:
+    """Correlation of melanoma-urgent between the two complementary halves of a repeat. Nadeau-Bengio assumes every
+    pair of held-out estimates correlates at about n_test/n_total (+0.5 for halves)."""
+    out = {"assumed_by_nadeau_bengio": 0.5}
+    for (p, pol), g in folds.groupby(["procedure", "policy"]):
+        w = g[g["feasible"]].pivot(index="repeat", columns="fold", values="mel_urgent_rate").dropna()
+        out[f"{p}|{pol}"] = {"repeats": int(len(w)),
+                             "within_repeat_corr": round(float(np.corrcoef(w[0], w[1])[0, 1]), 3) if len(w) > 2 else None}
+    return out
+
+
+def selection_optimism(arr: Arrays, splits) -> dict:
+    """How far the held-out melanoma-urgent rate falls below the training-half rate at the shift the training half
+    chose: an estimate of the optimism of choosing a shift and scoring it on the same data."""
+    out = {}
+    r = lambda R, k: R["mel_urgent"][0][k] / R["mel_urgent"][1]
+    for p, target in PROCEDURES.items():
+        for pol in ("strict", "decoupled+fallback"):
+            tr_at, te_at = [], []
+            for _, _, tr, te in splits:
+                trr = arr.rates(tr)
+                if pol == "strict":
+                    i, _ = choose(trr, arr.shifts, "mel_urgent", target, ("mal_referred", MAL_TARGET))
+                else:
+                    i, _ = fallback_choice(trr, arr.shifts, "mel_urgent", target)
+                if i is None:
+                    continue
+                tr_at.append(r(trr, i))
+                te_at.append(r(arr.rates(te), i))
+            out[f"{p}|{pol}"] = {"halves": len(te_at), "train_rate_at_chosen_shift": round(float(np.mean(tr_at)), 4),
+                                 "heldout_rate": round(float(np.mean(te_at)), 4),
+                                 "optimism": round(float(np.mean(tr_at) - np.mean(te_at)), 4)}
+    return out
+
+
+def melanoma_lesion_definitions(df, arr) -> dict:
+    """Melanoma-urgent under the three counting rules (image, lesion any image, lesion all images) for fixed shifts,
+    so the O2 melanoma and malignant criteria can be read on the same definition."""
+    les = df["lesion_id"].to_numpy()[arr.is_mel]
+    out = {}
+    for sh in (0.0, -0.05, -0.075):
+        hit = arr.urgent[arr.is_mel, arr.shifts.index(sh)]
+        g = pd.DataFrame({"l": les, "h": hit}).groupby("l")["h"]
+        n = int(g.ngroups)
+        k_any, k_all = int(g.any().sum()), int(g.all().sum())
+        out[f"{sh:+.3f}"] = {
+            "image_level": {"k": int(hit.sum()), "n": int(len(hit)), "rate": round(float(hit.mean()), 4)},
+            "lesion_any_image": {"k": k_any, "n": n, "rate": round(k_any / n, 4),
+                                 "wilson95": [round(x, 4) for x in wilson_interval(k_any, n)]},
+            "lesion_all_images": {"k": k_all, "n": n, "rate": round(k_all / n, 4),
+                                  "wilson95": [round(x, 4) for x in wilson_interval(k_all, n)]},
+            "lesion_weighted_share": round(float(g.mean().mean()), 4)}
     return out
 
 
@@ -396,11 +467,23 @@ def main(argv=None) -> int:
         "paired_A_vs_B_on_halves_feasible_for_both": {"halves": int(len(paired)),
                                                       "B_minus_A_mel_urgent": pct(paired["B"] - paired["A"])},
         "lesion_bootstrap_of_whole_procedure": lesion_bootstrap(df, mel_arr, n_boot=a.n_boot),
+        "fixed_rule_sampling_uncertainty_full_validation": {
+            f"{sh:+.3f}": cluster_bootstrap_rate(mel_arr.urgent[mel_arr.is_mel, mel_arr.shifts.index(sh)],
+                                                 df["lesion_id"].to_numpy()[mel_arr.is_mel])
+            for sh in (0.0, -0.05, -0.075)},
+        "melanoma_urgent_lesion_level_definitions": melanoma_lesion_definitions(df, mel_arr),
+        "selection_optimism": selection_optimism(mel_arr, splits),
+        "nadeau_bengio_assumption_check": within_repeat_correlation(mel_folds),
         "malignant_referral": {
             "image_level_current": {"k": int(ref0.sum()), "n": int(len(ref0)), "rate": round(float(ref0.mean()), 4),
                                     "wilson95": [round(x, 4) for x in wilson_interval(int(ref0.sum()), int(len(ref0)))]},
             "lesion_level_any_image_referred": {"k": k_any, "n": n_les, "rate": round(k_any / n_les, 4)},
             "lesion_level_all_images_referred": {"k": k_all, "n": n_les, "rate": round(k_all / n_les, 4)},
+            "lesion_level_any_wilson95": [round(x, 4) for x in wilson_interval(k_any, n_les)],
+            "lesion_level_all_wilson95": [round(x, 4) for x in wilson_interval(k_all, n_les)],
+            "lesion_weighted_share_of_images_referred": round(float(by_les.mean().mean()), 4),
+            "image_level_lesion_bootstrap": cluster_bootstrap_rate(ref0, mal_img["lesion_id"].to_numpy()),
+            "malignant_lesions_with_more_than_one_image": int((by_les.count() > 1).sum()),
             "note": "O2 says 'malignant lesions'; the implemented count (DERM-15) is per image. Which definition is meant needs a decision; nothing is changed here.",
             "cases": "malignant_not_referred.csv",
             "malignancy_shift_proposal": summarise(mal_folds.assign(policy="nested"), n)}}

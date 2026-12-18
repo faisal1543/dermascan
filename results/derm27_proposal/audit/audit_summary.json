@@ -1077,6 +1077,7 @@
   "A|strict": {
    "mean_mel": {
     "mean": 0.8338,
+    "sd": 0.0485,
     "ci95_percentile": [
      0.7174,
      0.9045
@@ -1084,6 +1085,7 @@
    },
    "mean_ben": {
     "mean": 0.1722,
+    "sd": 0.0172,
     "ci95_percentile": [
      0.1385,
      0.2079
@@ -1091,6 +1093,7 @@
    },
    "infeasible_share": {
     "mean": 0.315,
+    "sd": 0.2448,
     "ci95_percentile": [
      0.0,
      0.8
@@ -1102,6 +1105,7 @@
   "A|decoupled+fallback": {
    "mean_mel": {
     "mean": 0.8616,
+    "sd": 0.0231,
     "ci95_percentile": [
      0.8142,
      0.9059
@@ -1109,6 +1113,7 @@
    },
    "mean_ben": {
     "mean": 0.1794,
+    "sd": 0.0176,
     "ci95_percentile": [
      0.146,
      0.2134
@@ -1116,6 +1121,7 @@
    },
    "infeasible_share": {
     "mean": 0.0,
+    "sd": 0.0,
     "ci95_percentile": [
      0.0,
      0.0
@@ -1127,6 +1133,7 @@
   "B|strict": {
    "mean_mel": {
     "mean": 0.8444,
+    "sd": 0.0472,
     "ci95_percentile": [
      0.7382,
      0.9059
@@ -1134,6 +1141,7 @@
    },
    "mean_ben": {
     "mean": 0.1849,
+    "sd": 0.0201,
     "ci95_percentile": [
      0.1446,
      0.2219
@@ -1141,6 +1149,7 @@
    },
    "infeasible_share": {
     "mean": 0.3503,
+    "sd": 0.2497,
     "ci95_percentile": [
      0.0,
      0.8
@@ -1152,6 +1161,7 @@
   "B|decoupled+fallback": {
    "mean_mel": {
     "mean": 0.8749,
+    "sd": 0.0213,
     "ci95_percentile": [
      0.8301,
      0.908
@@ -1159,6 +1169,7 @@
    },
    "mean_ben": {
     "mean": 0.1921,
+    "sd": 0.0187,
     "ci95_percentile": [
      0.1543,
      0.2271
@@ -1166,6 +1177,7 @@
    },
    "infeasible_share": {
     "mean": 0.0,
+    "sd": 0.0,
     "ci95_percentile": [
      0.0,
      0.0
@@ -1173,6 +1185,192 @@
    },
    "bootstrap_resamples": 300,
    "repeats_per_resample": 5
+  }
+ },
+ "fixed_rule_sampling_uncertainty_full_validation": {
+  "+0.000": {
+   "k": 140,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8434,
+   "lesion_bootstrap_ci95": [
+    0.7707,
+    0.9097
+   ],
+   "lesion_bootstrap_se": 0.0358,
+   "wilson_ci95_images_independent": [
+    0.7804,
+    0.8908
+   ],
+   "design_effect": 1.61,
+   "n_boot": 4000
+  },
+  "-0.050": {
+   "k": 143,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8614,
+   "lesion_bootstrap_ci95": [
+    0.7898,
+    0.9255
+   ],
+   "lesion_bootstrap_se": 0.0345,
+   "wilson_ci95_images_independent": [
+    0.8007,
+    0.9059
+   ],
+   "design_effect": 1.65,
+   "n_boot": 4000
+  },
+  "-0.075": {
+   "k": 148,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8916,
+   "lesion_bootstrap_ci95": [
+    0.8304,
+    0.9451
+   ],
+   "lesion_bootstrap_se": 0.0293,
+   "wilson_ci95_images_independent": [
+    0.8351,
+    0.9303
+   ],
+   "design_effect": 1.47,
+   "n_boot": 4000
+  }
+ },
+ "melanoma_urgent_lesion_level_definitions": {
+  "+0.000": {
+   "image_level": {
+    "k": 140,
+    "n": 166,
+    "rate": 0.8434
+   },
+   "lesion_any_image": {
+    "k": 85,
+    "n": 92,
+    "rate": 0.9239,
+    "wilson95": [
+     0.8512,
+     0.9627
+    ]
+   },
+   "lesion_all_images": {
+    "k": 75,
+    "n": 92,
+    "rate": 0.8152,
+    "wilson95": [
+     0.7239,
+     0.8813
+    ]
+   },
+   "lesion_weighted_share": 0.875
+  },
+  "-0.050": {
+   "image_level": {
+    "k": 143,
+    "n": 166,
+    "rate": 0.8614
+   },
+   "lesion_any_image": {
+    "k": 86,
+    "n": 92,
+    "rate": 0.9348,
+    "wilson95": [
+     0.8649,
+     0.9698
+    ]
+   },
+   "lesion_all_images": {
+    "k": 77,
+    "n": 92,
+    "rate": 0.837,
+    "wilson95": [
+     0.7483,
+     0.8986
+    ]
+   },
+   "lesion_weighted_share": 0.8895
+  },
+  "-0.075": {
+   "image_level": {
+    "k": 148,
+    "n": 166,
+    "rate": 0.8916
+   },
+   "lesion_any_image": {
+    "k": 87,
+    "n": 92,
+    "rate": 0.9457,
+    "wilson95": [
+     0.879,
+     0.9766
+    ]
+   },
+   "lesion_all_images": {
+    "k": 79,
+    "n": 92,
+    "rate": 0.8587,
+    "wilson95": [
+     0.7731,
+     0.9155
+    ]
+   },
+   "lesion_weighted_share": 0.9094
+  }
+ },
+ "selection_optimism": {
+  "A|strict": {
+   "halves": 77,
+   "train_rate_at_chosen_shift": 0.8749,
+   "heldout_rate": 0.8423,
+   "optimism": 0.0326
+  },
+  "A|decoupled+fallback": {
+   "halves": 100,
+   "train_rate_at_chosen_shift": 0.8724,
+   "heldout_rate": 0.8598,
+   "optimism": 0.0126
+  },
+  "B|strict": {
+   "halves": 71,
+   "train_rate_at_chosen_shift": 0.9047,
+   "heldout_rate": 0.8618,
+   "optimism": 0.0429
+  },
+  "B|decoupled+fallback": {
+   "halves": 100,
+   "train_rate_at_chosen_shift": 0.898,
+   "heldout_rate": 0.8805,
+   "optimism": 0.0176
+  }
+ },
+ "nadeau_bengio_assumption_check": {
+  "assumed_by_nadeau_bengio": 0.5,
+  "A|decoupled+fallback": {
+   "repeats": 50,
+   "within_repeat_corr": -0.917
+  },
+  "A|strict": {
+   "repeats": 27,
+   "within_repeat_corr": -0.913
+  },
+  "B|decoupled+fallback": {
+   "repeats": 50,
+   "within_repeat_corr": -0.758
+  },
+  "B|strict": {
+   "repeats": 21,
+   "within_repeat_corr": -0.633
+  },
+  "fixed -0.050|fixed (chosen on full validation)": {
+   "repeats": 50,
+   "within_repeat_corr": -0.973
+  },
+  "fixed -0.075|fixed (chosen on full validation)": {
+   "repeats": 50,
+   "within_repeat_corr": -0.979
   }
  },
  "malignant_referral": {
@@ -1195,6 +1393,33 @@
    "n": 176,
    "rate": 0.9375
   },
+  "lesion_level_any_wilson95": [
+   0.9595,
+   0.9969
+  ],
+  "lesion_level_all_wilson95": [
+   0.8916,
+   0.9647
+  ],
+  "lesion_weighted_share_of_images_referred": 0.965,
+  "image_level_lesion_bootstrap": {
+   "k": 281,
+   "n_images": 293,
+   "n_lesions": 176,
+   "rate": 0.959,
+   "lesion_bootstrap_ci95": [
+    0.9338,
+    0.9821
+   ],
+   "lesion_bootstrap_se": 0.012,
+   "wilson_ci95_images_independent": [
+    0.9298,
+    0.9764
+   ],
+   "design_effect": 1.08,
+   "n_boot": 4000
+  },
+  "malignant_lesions_with_more_than_one_image": 93,
   "note": "O2 says 'malignant lesions'; the implemented count (DERM-15) is per image. Which definition is meant needs a decision; nothing is changed here.",
   "cases": "malignant_not_referred.csv",
   "malignancy_shift_proposal": {
