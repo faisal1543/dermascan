@@ -49,13 +49,38 @@ and `results/derm53_calibration/`.
   best, 95% CI −0.013 to +0.064), so these differences are within validation noise. Melanoma precision is the
   same as top-3 (0.477 vs 0.477).
 
+## Revised recommendation (18 Dec): ResNet-18 baseline, unless the gaming laptop runs top-3 under 3 s
+
+Two checks made after the first version of this README change the pick:
+
+1. **Our pre-registered rule** (DERM-26: near-ties within 0.01 BA go to the faster candidate on CPU), applied to
+   the candidates that meet O6 on this laptop: ConvNeXt-Small no-TTA (0.797) and ResNet-18 no-TTA (0.794) are
+   a near-tie, so the rule picks **ResNet-18** (0.21 s per case).
+2. **Triage safety (O2) with the current rules** (`reasoning/rules`, fuzzy v0.1, tuned on ResNet-18 outputs),
+   using the calibrated validation CSVs from DERM-53:
+
+| Served model | Melanoma urgent (O2 ≥ 85%) | Malignant urgent or routine (O2 ≥ 95%) | Benign urgent |
+|---|---|---|---|
+| ResNet-18 baseline, no TTA | 84.3% | 95.9% | 16.0% |
+| ensemble-top3 | 83.1% | 94.9% | 10.9% |
+| ensemble-all | 75.3% | 90.1% | 7.4% |
+| ConvNeXt-Small 288, no TTA | **65.1%** (34 melanomas to "monitor") | 85.3% | 6.0% |
+
+ConvNeXt-Small's calibrated probabilities are spread differently, so the rules tuned on ResNet-18 send far
+fewer melanomas to urgent. Serving it would need DERM-27 to re-tune the rules first.
+
+**So:** serve the ResNet-18 baseline on CPU (meets O1, O5 and O6; O2 is within a point of target before
+DERM-27 tunes the rules). If the gaming laptop runs ensemble-top3 under 3 s per case (BA 0.806, the team's 0.80
+goal), that is the alternative, with O6 measured on that machine. Whichever model is chosen, DERM-27 tunes the
+rules on that model's calibrated CSV (`results/derm53_calibration/`), and the OOD gate is fitted for it.
+
 ## Decision needed (team meeting)
 
 The proposal fixes O6 at under 3 s on CPU, so the served model has to change from the pre-registered winner.
 Options:
 
-1. **Serve ConvNeXt-Small 288 without TTA** (recommended): meets O1, O5 and O6 on validation; BA 0.797.
-   Report ensemble-all as the accuracy upper bound that we could not afford on CPU.
+1. Serve ConvNeXt-Small 288 without TTA: meets O1, O5 and O6, but the current rules miss O2 badly with it
+   (see above). Superseded by the revised recommendation.
 2. Serve ensemble-top3 and report O6 as not met (6.9 s), or meet it only on a GPU machine.
 3. Speed up top-3 (fewer TTA views, a cheaper Grad-CAM member, ONNX Runtime). Each changes the scored maths and
    would need re-validation, so it is not something to do days before the design report.
