@@ -26,9 +26,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image, ImageFilter
+from PIL import ImageFilter
 
 from perception.ensemble import load_spec
+from perception.imageio import decode_rgb
 from perception.inference import load_for_inference, pooled
 from perception.labels import CLASS_TO_INDEX
 from perception.ood import Mahalanobis, OodGate, auroc, lower_threshold, sharpness, upper_threshold
@@ -43,8 +44,7 @@ def features(pred, paths, blur: float = 0.0, batch: int = 32):
     for i in range(0, len(paths), batch):
         imgs = []
         for p in paths[i:i + batch]:
-            with Image.open(p) as im:
-                rgb = im.convert("RGB")
+            rgb = decode_rgb(Path(p).read_bytes())  # same decoding as the live path (EXIF applied)
             if blur:
                 rgb = rgb.filter(ImageFilter.GaussianBlur(blur))
             sharp.append(sharpness(rgb))

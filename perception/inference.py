@@ -22,10 +22,10 @@ from pathlib import Path
 import numpy as np
 import torch
 from PIL import Image
-
-from perception.imageio import decode_rgb
 from torch import nn
 from torchvision import models, transforms
+
+from perception.imageio import decode_rgb
 
 from perception.labels import CLASSES, MALIGNANT
 
