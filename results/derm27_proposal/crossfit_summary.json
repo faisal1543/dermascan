@@ -1,0 +1,266 @@
+{
+ "design": {
+  "repeats": 50,
+  "folds_per_repeat": 2,
+  "held_out_evaluations_per_method": 100,
+  "splitter": "StratifiedGroupKFold(n_splits=2, shuffle=True, random_state=repeat), grouped by lesion_id, stratified by dx",
+  "shift_grid": [
+   0.05,
+   0.025,
+   0.0,
+   -0.025,
+   -0.05,
+   -0.075,
+   -0.1,
+   -0.125,
+   -0.15
+  ],
+  "o2_malignant_target": 0.95,
+  "validation_only": true
+ },
+ "methods": {
+  "nested A (target 85%)": {
+   "shift_chosen_counts": {
+    "+0.050": 25,
+    "none feasible on the training half": 23,
+    "-0.075": 17,
+    "+0.000": 13,
+    "-0.025": 9,
+    "-0.050": 8,
+    "-0.100": 3,
+    "+0.025": 2
+   },
+   "mel_urgent": {
+    "folds": 77,
+    "mean": 0.8365,
+    "sd": 0.0548,
+    "min": 0.72,
+    "p2.5": 0.7507,
+    "median": 0.8316,
+    "p97.5": 0.9295,
+    "max": 0.9451
+   },
+   "mal_referred": {
+    "folds": 77,
+    "mean": 0.9535,
+    "sd": 0.0094,
+    "min": 0.931,
+    "p2.5": 0.9344,
+    "median": 0.9565,
+    "p97.5": 0.9671,
+    "max": 0.9692
+   },
+   "ben_urgent": {
+    "folds": 77,
+    "mean": 0.1676,
+    "sd": 0.0247,
+    "min": 0.125,
+    "p2.5": 0.126,
+    "median": 0.1644,
+    "p97.5": 0.2119,
+    "max": 0.2253
+   },
+   "ben_referred": {
+    "folds": 77,
+    "mean": 0.3022,
+    "sd": 0.0175,
+    "min": 0.269,
+    "p2.5": 0.2733,
+    "median": 0.3015,
+    "p97.5": 0.3334,
+    "max": 0.347
+   },
+   "held_out_folds_mel_urgent_below_85": 49,
+   "held_out_folds_mal_referred_below_95": 25,
+   "melanomas_per_held_out_half": {
+    "folds": 77,
+    "mean": 83.5325,
+    "sd": 9.1315,
+    "min": 65.0,
+    "p2.5": 67.0,
+    "median": 83.0,
+    "p97.5": 99.0,
+    "max": 101.0
+   }
+  },
+  "nested B (development target 89%)": {
+   "shift_chosen_counts": {
+    "none feasible on the training half": 29,
+    "-0.075": 29,
+    "-0.100": 17,
+    "-0.050": 6,
+    "-0.025": 5,
+    "+0.050": 5,
+    "+0.000": 4,
+    "-0.125": 3,
+    "+0.025": 2
+   },
+   "mel_urgent": {
+    "folds": 71,
+    "mean": 0.8597,
+    "sd": 0.0564,
+    "min": 0.7164,
+    "p2.5": 0.7374,
+    "median": 0.875,
+    "p97.5": 0.9244,
+    "max": 0.9333
+   },
+   "mal_referred": {
+    "folds": 71,
+    "mean": 0.9532,
+    "sd": 0.0087,
+    "min": 0.931,
+    "p2.5": 0.9342,
+    "median": 0.956,
+    "p97.5": 0.9648,
+    "max": 0.9692
+   },
+   "ben_urgent": {
+    "folds": 71,
+    "mean": 0.1898,
+    "sd": 0.022,
+    "min": 0.1361,
+    "p2.5": 0.1453,
+    "median": 0.1898,
+    "p97.5": 0.227,
+    "max": 0.2368
+   },
+   "ben_referred": {
+    "folds": 71,
+    "mean": 0.3117,
+    "sd": 0.0169,
+    "min": 0.269,
+    "p2.5": 0.2753,
+    "median": 0.313,
+    "p97.5": 0.3485,
+    "max": 0.3543
+   },
+   "held_out_folds_mel_urgent_below_85": 24,
+   "held_out_folds_mal_referred_below_95": 24,
+   "melanomas_per_held_out_half": {
+    "folds": 71,
+    "mean": 83.0423,
+    "sd": 9.1502,
+    "min": 65.0,
+    "p2.5": 67.0,
+    "median": 83.0,
+    "p97.5": 98.25,
+    "max": 99.0
+   }
+  },
+  "fixed -0.050 (chosen on full validation)": {
+   "shift_chosen_counts": {
+    "-0.050": 100
+   },
+   "mel_urgent": {
+    "folds": 100,
+    "mean": 0.8611,
+    "sd": 0.0381,
+    "min": 0.7733,
+    "p2.5": 0.7859,
+    "median": 0.8615,
+    "p97.5": 0.9306,
+    "max": 0.9383
+   },
+   "mal_referred": {
+    "folds": 100,
+    "mean": 0.9591,
+    "sd": 0.0117,
+    "min": 0.931,
+    "p2.5": 0.935,
+    "median": 0.959,
+    "p97.5": 0.9842,
+    "max": 0.9865
+   },
+   "ben_urgent": {
+    "folds": 100,
+    "mean": 0.1826,
+    "sd": 0.0117,
+    "min": 0.1572,
+    "p2.5": 0.1601,
+    "median": 0.1826,
+    "p97.5": 0.2047,
+    "max": 0.2091
+   },
+   "ben_referred": {
+    "folds": 100,
+    "mean": 0.3131,
+    "sd": 0.0141,
+    "min": 0.2713,
+    "p2.5": 0.2862,
+    "median": 0.3132,
+    "p97.5": 0.3406,
+    "max": 0.3512
+   },
+   "held_out_folds_mel_urgent_below_85": 40,
+   "held_out_folds_mal_referred_below_95": 23,
+   "melanomas_per_held_out_half": {
+    "folds": 100,
+    "mean": 83.0,
+    "sd": 8.8077,
+    "min": 65.0,
+    "p2.5": 67.475,
+    "median": 83.0,
+    "p97.5": 98.525,
+    "max": 101.0
+   }
+  },
+  "fixed -0.075 (chosen on full validation)": {
+   "shift_chosen_counts": {
+    "-0.075": 100
+   },
+   "mel_urgent": {
+    "folds": 100,
+    "mean": 0.8912,
+    "sd": 0.0307,
+    "min": 0.8169,
+    "p2.5": 0.8366,
+    "median": 0.8916,
+    "p97.5": 0.9409,
+    "max": 0.9506
+   },
+   "mal_referred": {
+    "folds": 100,
+    "mean": 0.9591,
+    "sd": 0.0117,
+    "min": 0.931,
+    "p2.5": 0.935,
+    "median": 0.959,
+    "p97.5": 0.9842,
+    "max": 0.9865
+   },
+   "ben_urgent": {
+    "folds": 100,
+    "mean": 0.1958,
+    "sd": 0.012,
+    "min": 0.1661,
+    "p2.5": 0.1713,
+    "median": 0.1959,
+    "p97.5": 0.22,
+    "max": 0.2253
+   },
+   "ben_referred": {
+    "folds": 100,
+    "mean": 0.3147,
+    "sd": 0.0141,
+    "min": 0.2713,
+    "p2.5": 0.2861,
+    "median": 0.3149,
+    "p97.5": 0.344,
+    "max": 0.3543
+   },
+   "held_out_folds_mel_urgent_below_85": 9,
+   "held_out_folds_mal_referred_below_95": 23,
+   "melanomas_per_held_out_half": {
+    "folds": 100,
+    "mean": 83.0,
+    "sd": 8.8077,
+    "min": 65.0,
+    "p2.5": 67.475,
+    "median": 83.0,
+    "p97.5": 98.525,
+    "max": 101.0
+   }
+  }
+ }
+}

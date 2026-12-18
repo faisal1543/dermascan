@@ -1,6 +1,6 @@
 # DERM-27 proposal: fuzzy breakpoints for the provisional served model (ResNet-18)
 
-**Status: PROPOSAL, not applied.** The active rule file `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) is
+**Status: PROPOSAL, not applied. Project lead's provisional preference: option B (18 Dec); not approved.** The active rule file `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) is
 unchanged. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 benign); the test split was not read.
 Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_predictions_resnet18-baseline-none.csv`
 (T = 1.4213). Reproduce: `python -m reasoning.sweep_melanoma_shift --predictions <that file> --out results/derm27_proposal`.
@@ -41,3 +41,56 @@ one melanoma on the full set and will very likely fall below 85% on test; option
 - Tuned and scored on the same validation set: optimistic. DERM-33 on the test set gives the real O2 result.
 
 Candidate rule files for review: `rules_candidate_mel-0.050.json`, `rules_candidate_mel-0.075.json`.
+
+## Nested split-half evaluation (added 18 Dec, at the project lead's request)
+
+`python -m reasoning.crossfit_shift --predictions <ResNet-18 CSV> --out results/derm27_proposal --repeats 50`.
+50 repeats of a 2-fold split of the validation lesions, stratified by diagnosis and grouped by lesion
+(`StratifiedGroupKFold`, `random_state` = repeat), giving 100 held-out halves of about 83 melanomas each (65-101).
+Every method uses the same 100 splits. Per-fold numbers: `crossfit_folds.csv`; summary: `crossfit_summary.json`.
+
+- **Nested** procedures choose the shift on the training half only and are scored on the held-out half:
+  A = smallest move with training-half melanoma-urgent >= 85% and malignant referred >= 95%;
+  B = the same with the 89% development target.
+- **Fixed** shifts were chosen on the full validation set, so their held-out numbers are not independent of the
+  choice; they show the spread a fixed rule has across subsets, and they are optimistic.
+
+| Method (100 held-out halves) | Folds scored | Melanomas urgent: mean (SD), range [2.5-97.5%] | Folds < 85% | Malignant referred: mean, range | Folds < 95% | Benign urgent: mean, range |
+|---|---|---|---|---|---|---|
+| Nested A (85%) | 77 (23 had no feasible shift) | 83.7% (5.5), 72.0-94.5 [75.1-93.0] | **49 of 77** | 95.4%, 93.1-96.9 | 25 | 16.8%, 12.5-22.5 |
+| Nested B (89%) | 71 (29 had no feasible shift) | 86.0% (5.6), 71.6-93.3 [73.7-92.4] | **24 of 71** | 95.3%, 93.1-96.9 | 24 | 19.0%, 13.6-23.7 |
+| Fixed -0.05 (A) | 100 | 86.1% (3.8), 77.3-93.8 [78.6-93.1] | 40 | 95.9%, 93.1-98.7 | 23 | 18.3%, 15.7-20.9 |
+| Fixed -0.075 (B) | 100 | 89.1% (3.1), 81.7-95.1 [83.7-94.1] | 9 | 95.9%, 93.1-98.7 | 23 | 19.6%, 16.6-22.5 |
+
+### Reading
+
+- **The malignant criterion is the fragile one, and no melanoma shift changes it.** On the full validation set it is
+  281/293 = 95.9% (95% Wilson CI 93.0-97.6), two lesions above the 95% line; it falls below 95% in about a quarter
+  of held-out halves under every method. The 23-29 "no feasible shift" folds are mostly halves where the malignant
+  target fails on the training half. Raising it would need the malignancy terms or rules, which is outside this
+  proposal.
+- **Shift choice is unstable.** Nested B picked shifts from +0.05 to -0.125 across folds; -0.075 was the most common
+  choice (29 of 100), followed by -0.10 (17).
+- **Does B's 89.2% generalise?** The full-validation figure (148/166, Wilson CI 83.5-93.0) is where the shift was
+  chosen, so it is optimistic. The honest out-of-sample estimate for the procedure is lower: nested B averages 86.0%
+  with a 1-in-3 chance of a held-out half below 85%. The fixed -0.075 rule averages 89.1% across halves, but it was
+  chosen on these same images. A fair expectation for a test set of similar size is somewhere in the mid-to-high 80s,
+  with a real chance of falling below 85%. Held-out halves have half as many melanomas as a full set, so their
+  spread overstates sampling noise; the nested estimate also includes the extra noise of choosing on half the data.
+- **B is still the better candidate than A:** under every method it keeps a higher melanoma-urgent rate (nested
+  86.0% vs 83.7%; fixed 89.1% vs 86.1%) at a cost of about 1.3-2.2 points more benign lesions urgent.
+
+## For the decision record
+
+- **O2 requirement stays at 85%** of melanomas urgent (and 95% of malignant lesions urgent or routine). Nothing here
+  changes the requirement.
+- **About 89-90% is a provisional validation development target**, used only to choose a shift with margin. It is
+  not a guaranteed test result and not a revised requirement.
+- **Argmax is reported separately as a fixed operating-point baseline** (83.1% melanomas urgent, 16.1% benign urgent
+  on validation). No equal-recall comparison with argmax is claimed.
+- **Three kinds of number, never mixed:** validation (tuned and scored on the same 1,503 images: optimistic),
+  cross-fitted (nested split-half above: closer to out-of-sample, noisier), and sealed-test (DERM-33, after the
+  freeze: the only O2 result).
+- **Test-set integrity:** this investigation read only the validation C1 CSV and, from `splits/splits.csv`, the
+  columns `image_id`, `lesion_id` and `split` (no diagnosis column) to confirm every row is validation. No test
+  images, predictions, labels or metrics were read.
