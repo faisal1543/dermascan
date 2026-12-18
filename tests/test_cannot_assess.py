@@ -111,3 +111,15 @@ def test_screen_explains_each_reason_and_hides_the_heatmap_for_cannot_assess():
         assert f"  {reason}:" in js
     assert "Boolean(c1.heatmap_png_b64) && !cannot" in js
     assert "table.hidden = cannot" in js and "if (!cannot) Object.entries(c1.probs)" in js
+
+
+def test_the_image_itself_is_never_stored():
+    import hashlib
+    from app.caselog import COLUMNS
+    data = jpeg(lesion(503))
+    r = post(data).json()
+    row = client.get(f"/api/cases/{r['case_id']}").json()
+    assert row["image_sha256"] == hashlib.sha256(data).hexdigest()
+    assert not any("image" in c and c != "image_sha256" for c in COLUMNS)  # no image column
+    assert all(len(str(v)) < 20_000 for v in row.values())                 # nothing image-sized in the row
+    assert sorted(p.name for p in DB.parent.iterdir()) == ["caselog.db"]   # no other file written
