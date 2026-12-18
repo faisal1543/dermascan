@@ -1,0 +1,52 @@
+{
+  "machine": "faisal",
+  "os": "Windows 10",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 16,
+  "python": "3.10.11",
+  "torch": "2.7.1+cpu",
+  "images": "synthetic 600x450 JPEG",
+  "date": "2026-12-17 19:27",
+  "results": [
+    {
+      "spec": "weights\\ensemble-top3.json",
+      "model_version": "cnn-ensemble-top3-v1",
+      "members": [
+        "resnet18-384",
+        "convnext-tiny-384",
+        "resnet18-baseline"
+      ],
+      "tta": "dihedral8",
+      "load_seconds": 13.29,
+      "runs": 20,
+      "warmup": 2,
+      "median_s": 9.332,
+      "p90_s": 9.874,
+      "max_s": 10.416,
+      "under_3s": false,
+      "torch_threads": 10
+    },
+    {
+      "spec": "weights\\ensemble-all.json",
+      "model_version": "cnn-ensemble-all-v1",
+      "members": [
+        "convnext-small-288",
+        "convnext-tiny-384",
+        "convnext-tiny",
+        "effnet-b0",
+        "effnet-b3-300",
+        "resnet18-384",
+        "resnet18-baseline"
+      ],
+      "tta": "dihedral8",
+      "load_seconds": 6.14,
+      "runs": 20,
+      "warmup": 2,
+      "median_s": 19.915,
+      "p90_s": 22.279,
+      "max_s": 24.19,
+      "under_3s": false,
+      "torch_threads": 10
+    }
+  ]
+}
