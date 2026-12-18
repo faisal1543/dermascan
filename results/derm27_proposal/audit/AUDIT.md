@@ -6,6 +6,13 @@ from `splits/splits.csv` only `image_id`, `lesion_id` and `split` were read; no 
 metrics were accessed. Reproduce: `python -m reasoning.derm27_audit --predictions
 results/derm53_calibration/val_predictions_resnet18-baseline-none.csv --out results/derm27_proposal/audit` (about 1 minute).
 
+> **Metric level and later corrections (18 Dec, final).**
+> - Unless a figure is marked "lesion level", every rate in this file is **image level**: the denominator is images.
+> - The project lead chose **lesion level, all images referred** as the primary O2 definition for both criteria
+>   (pending formal approval). The lesion-level results and the counting rule are in `UNCERTAINTY_AND_O2.md`
+>   (sections 6–7) and `docs/decisions/derm27-option-b.md`.
+> - Superseded figures are kept here with correction notes, for traceability.
+
 ## 0. Correction to the earlier nested results (commit 41b51e4)
 
 The earlier README described the nested procedures as choosing "the smallest move from the current rules", but
@@ -108,8 +115,10 @@ infeasible halves as failures, B still meets 85% in more halves (47 vs 28 strict
   - Nadeau–Bengio assumes halves correlate at +0.5. Complementary halves actually correlate at −0.76, so it is not a
     valid interval here.
   - The procedure bootstrap re-tunes the rule in every replicate, so it understates the uncertainty of a fixed rule.
-  - The primary estimate is now the fixed rule B with a lesion-cluster bootstrap, 89.2% [83.0, 94.5]. After about 1.8
-    points of selection optimism, that gives roughly 87% (approximate 95% range 82–93%).
+  - The primary estimate is now the fixed rule B with a lesion-cluster bootstrap, 89.2% [83.0, 94.5], image level.
+    That is an optimistic fixed-rule validation estimate, because B was selected on the same data.
+  - Allowing about 1.8 points of selection optimism, the nested validation expectation is about 87%. It is not a
+    test-set result. The 82–93% range around it is informal, not a confidence or prediction interval.
 
 ## 5. What the evidence supports
 
@@ -117,7 +126,8 @@ infeasible halves as failures, B still meets 85% in more halves (47 vs 28 strict
   1.7-2 points more benign urgent. **Supported.**
 - B's procedure reaches about 86-88% on held-out validation data on average; the uncertainty around that mean spans
   roughly 83-91% (lesion bootstrap, decoupled) or wider. *[Superseded: that range was too narrow for a fixed rule.
-  The figure to use is about 87%, approximate 95% range 82–93%; see `UNCERTAINTY_AND_O2.md`.]* **The full-validation 89.2% is not supported as an expected
+  The figure to use is the nested validation expectation of about 87% (image level), with an informal 82–93% range
+  that is not a test-set prediction interval; see `UNCERTAINTY_AND_O2.md`.]* **The full-validation 89.2% is not supported as an expected
   out-of-sample result.**
 - Whether B will meet 85% on the sealed test set: **not established.** Plausible, but a result below 85% is well
   within the uncertainty.
@@ -162,9 +172,10 @@ lesion definition (a definitional decision, not a way to pass).
 B is **sufficiently supported to remain the candidate for approval**, ahead of A and of no change, on two grounds:
 it consistently catches more melanomas on held-out data, and its extra benign cost is small and measured. It is
 **not** supported as a guarantee of ≥ 85% on test, and it does nothing for the malignant criterion. If approved, the
-decision record should state the cross-validated expectation, not 89.2%. That expectation is about 87%, with an
-approximate 95% range of 82–93%. This corrects the earlier "83-91% or wider"; see `UNCERTAINTY_AND_O2.md` and
-`docs/decisions/derm27-option-b.md`.
+decision record should state the cross-validated expectation, not 89.2%. 89.2% is an optimistic fixed-rule
+validation estimate. The nested validation expectation is about 87% (image level). It is not a guaranteed test-set
+result, and its informal 82–93% range is not a test-set prediction interval. This corrects the earlier "83-91% or
+wider"; see `UNCERTAINTY_AND_O2.md` and `docs/decisions/derm27-option-b.md`.
 
 ## 8. Unresolved risks and limitations
 

@@ -1,92 +1,132 @@
 # Decision record: DERM-27 melanoma rule adjustment (Option B)
 
-**Status: PROPOSED, NOT APPROVED.** Decision-maker: project lead (Alfaisal Khalid Abdulaziz Ahmed).
-Evidence: `results/derm27_proposal/` (README.md, audit/AUDIT.md, audit/UNCERTAINTY_AND_O2.md). All figures are from
-validation data with ResNet-18 at T = 1.4213. The sealed test set has not been accessed.
+**Status: PROPOSED.** This record stays PROPOSED until the project's formal approval process is complete. Nothing in
+it is active.
+
+- **Decision-maker:** project lead (Alfaisal Khalid Abdulaziz Ahmed). Project-lead decisions dated 18 Dec 2026 are
+  recorded below, pending formal approval.
+- **Evidence:** `results/derm27_proposal/` (README.md, audit/AUDIT.md, audit/UNCERTAINTY_AND_O2.md).
+- **Scope of the figures:** every figure is from **validation** data, ResNet-18 at T = 1.4213. The sealed test set has
+  not been accessed.
+- **Metric level:** every metric below is labelled **image level** (denominator: images) or **lesion level**
+  (denominator: lesions).
+
+## Project-lead decisions (18 Dec 2026), pending formal approval
+
+1. **Option B is the preferred proposal.** It stays proposed: it is not activated, and the current rules are not
+   changed.
+2. **O2 primary definition, for both criteria: lesion level, all images referred.** Image level and lesion level
+   "any image referred" are kept as supplementary metrics. The counting rule is written out below.
+3. **The missed malignant cases are recorded as a perception-model limitation.** See the section below.
 
 ## Proposal
 
-- **Preferred option: B, subject to approval.** Move all three melanoma membership terms down by 0.075:
+- **Option B.** Move all three melanoma membership terms down by 0.075:
   - low (0, 0, .025, .175)
   - medium (.075, .275, .475)
   - high (.325, .525, 1, 1)
 - **Alternatives considered.**
-  - A (−0.05). Its in-sample margin is one melanoma, and on held-out halves it falls below 85% more often than not.
-  - No change. It is at 84.3% on validation, below the target.
-- **Why B over A.** On the same held-out halves, B catches 2.1–2.5 points more melanomas than A (B ≥ A in 97 of 100
-  halves). The extra benign cost is about 1.7 points.
+  - **A (−0.05).** On full validation its image-level margin is one melanoma image. On held-out halves it is below 85%
+    more often than not.
+  - **No change.** 84.3% image level, below the target.
+- **Why B over A.** On the same held-out halves (image level), B catches 2.1–2.5 points more melanomas than A. B is at
+  least as good as A in 97 of 100 halves. It costs about 1.7 points more benign images sent urgent.
 
-## Expected validation performance and uncertainty
+## Validation performance and uncertainty (melanoma urgent)
 
-- **The 89.2% (148/166) is optimistic.** It was measured on the same data used to choose B, so it is not the
-  expectation.
-- **Realistic expectation: about 87% of melanoma images urgent.**
-  - Nested cross-validation puts the selection optimism at about 1.8 points; the plausible range of point estimates is
-    85–88%.
-  - The approximate 95% range for the true rate is 82–93%: a lesion-cluster bootstrap of the fixed rule, shifted for
-    optimism. This is informal and probably understates the uncertainty.
-- **Uncertainty estimates not used.**
-  - Nadeau–Bengio intervals (75.7–96.7 and 76.9–99.2) are not valid here. They assume halves correlate at +0.5, but
-    complementary halves actually correlate at −0.76.
-  - The procedure bootstrap (83.0–90.8) re-tunes the rule in every resample, which understates the uncertainty of a
-    fixed rule.
-- **Chance of failing on test.** Even with B, an observed sealed-test result below 85% has roughly a 1-in-5 chance
-  (between about 1 in 10 and 2 in 5, depending on the true rate). Approving B does not mean O2 is expected to be met.
-- **Targets are unchanged.** The O2 target stays at 85%. The 89–90% figure is a provisional validation development
-  target only. Argmax (83.1% melanomas urgent, 16.1% benign urgent) is reported as a separate fixed operating point;
-  no equal-recall comparison with it is claimed.
+| Estimate | Image level | Lesion level, all images | How to read it |
+|---|---|---|---|
+| Fixed rule B on full validation | 148/166 = 89.2%, lesion-cluster bootstrap 83.0–94.5 | 79/92 = 85.9%, Wilson 77.3–91.6 | **Optimistic fixed-rule validation estimate**: B was selected using the same validation data |
+| Nested cross-validation | **about 87%** (point estimates 85–88%) | not computed | **Nested validation expectation.** Not a guaranteed or predicted test-set result |
+| Informal range around the nested expectation | about 82–93% | — | Descriptive only. **Not a formal confidence interval or test-set prediction interval**; it probably understates the uncertainty |
 
-## Cost: more benign lesions sent urgent
+- **Whether the sealed test will fall below 85% cannot be reliably estimated** from the validation evidence. A test
+  result below 85% is plausible. Approving B does not mean O2 is expected to be met.
+- **Uncertainty methods not used.**
+  - Nadeau–Bengio intervals (75.7–96.7 and 76.9–99.2) are invalid for this design. They assume the two halves of a
+    split correlate at +0.5; the two complementary halves actually correlate at −0.76.
+  - The procedure bootstrap (83.0–90.8) re-tunes the rule in every resample, which understates a fixed rule's
+    uncertainty.
+  - Both stay in the audit as sensitivity analyses.
+- **Targets are unchanged.**
+  - The O2 target stays at 85%.
+  - 89–90% (image level) is a provisional validation development target only.
+  - Argmax (83.1% melanoma images urgent, 16.1% benign images urgent) is reported as a separate fixed operating point.
+    No equal-recall comparison with it is claimed.
 
-- **On validation.** Benign images marked urgent rise from 16.0% (194/1,210) to 19.6% (237/1,210). That is +43 images,
-  or about 36 more urgent referrals per 1,000 benign images.
-- **Against a plain P(mel) threshold.** At the same melanoma recall, B still sends 5.4 points fewer benign images
-  urgent [95% CI 3.5–7.2].
-- **On held-out halves.** Benign urgent is 19.1–19.6% for the B procedure, against 17.9% for the A procedure.
+## Cost: more benign images sent urgent (image level)
 
-## Unresolved: the malignant referral criterion
+- **Validation, full set.** 16.0% (194/1,210) rises to 19.6% (237/1,210). That is +43 images, or about 36 more urgent
+  referrals per 1,000 benign images.
+- **Against a plain P(mel) threshold** at the same melanoma recall: B is still 5.4 points lower [95% CI 3.5–7.2].
+- **Held-out halves.** 19.1–19.6% for the B procedure, against 17.9% for the A procedure.
 
-- **B does not change it.** Malignant referral is identical under A, B and no change.
-- **What O2 says versus what is measured.** O2 says "≥ 95% of malignant lesions"; DERM-15 counts images.
-  - Image level: 95.9% (281/293).
-  - Lesion level, any image referred: 98.9% (174/176).
-  - Lesion level, all images referred: 93.8% (165/176).
-- **Recommended primary metric:** lesion level, all images referred. It **does not meet 95%** on validation.
-- **Approval needed whatever is chosen.** Either the O2 wording is amended, or the lesion-level definition is
-  recorded as an approved clarification and evaluation-method change.
-- **Melanoma must use the same definition.** If lesion level is chosen, the 85% melanoma criterion should be read the
-  same way. Under "all images", B gives 85.9% (79/92): above 85% by one lesion.
-- **Whether O2 is met is not claimed** under any definition.
+## O2 definition and the malignant referral shortfall
 
-## Perception limitation
+**Primary definition: lesion level, all images referred, for both criteria.**
 
-- **The 12 unreferred malignant images (11 lesions) are not a rule problem.** Each has a benign CNN top class (nevus 5,
-  BKL 4, DF 2, VASC 1), and 10 of the 12 have P(malignant) ≤ 0.162. 840 of the 1,210 benign images score at or below
-  the highest of the 12 (0.236).
-- **A separate test of the malignancy rules confirmed this.** Shifting those rules gained +0.08 points held out, at
-  +1.0 point more benign referrals, and left as many halves below 95% as before.
-- **B also leaves 11 melanomas at "monitor".** They are confident benign predictions, so the shift does not move them.
-- **Proposed treatment.** Record this as a ResNet-18 perception limitation in the model card and the report. Neither
-  B nor any rule change addresses it.
+- **Unit.** A lesion is a HAM10000 `lesion_id`. Each image is scored on its own by the served pipeline; the app does not
+  combine images.
+- **Melanoma criterion.** A melanoma lesion counts as urgent only if **every** image of that lesion is `urgent`.
+- **Malignant criterion.** A malignant lesion (mel, bcc or akiec) counts as referred only if **every** image of that
+  lesion is `urgent` or `routine`.
+- **Denominators.** All lesions of that diagnosis: 92 melanoma and 176 malignant in validation.
+- **Interval.** Wilson 95%, computed over lesions.
+- **Full counting rule and code references:** `UNCERTAINTY_AND_O2.md`, section 7.
+- **Open before unsealing.** How images the system declines to assess count on test has to be settled in the DERM-32
+  protocol, under the same rule.
+
+**Malignant referral: the shortfall.** B does not change it; it is identical under A, B and no change.
+
+| Malignant referred | Result | Wilson 95% | Role |
+|---|---|---|---|
+| Lesion level, all images | **165/176 = 93.8%** | 89.2–96.5 | **Primary: fails the 95% target on validation** |
+| Image level | 281/293 = 95.9% | 93.0–97.6 | Supplementary |
+| Lesion level, any image | 174/176 = 98.9% | 96.0–99.7 | Supplementary |
+
+**O2 is not claimed to pass.** For melanoma under the primary definition:
+
+- the current rules reach 75/92 = 81.5% (fails);
+- B would reach 79/92 = 85.9%, above 85% by one lesion on the point estimate only.
+
+The definition change is an evaluation-method change. It must go through formal approval and be recorded in the
+requirement or the DERM-32 test protocol before the test freeze.
+
+## Perception-model limitation (the missed malignant cases)
+
+- **What was missed.** Under the current rules, 12 malignant images are not referred: 11 melanoma and 1 akiec. All
+  were sent to "monitor". They belong to 11 lesions, which are exactly the 11 lesions that fail the all-images
+  criterion. In 2 of those lesions no image is referred at all.
+- **The CNN calls every one of them benign.** Their top classes are nevus 5, BKL 4, DF 2 and VASC 1. Ten of the 12 have
+  P(malignant) ≤ 0.162. 840 of the 1,210 benign images score at or below the highest of the 12 (0.236).
+- **Downstream fuzzy-rule changes cannot reliably correct this.**
+  - The fuzzy layer only sees the CNN's probabilities, and these images look like benign lesions to it.
+  - Shifting the malignancy rules (tested in nested evaluation) gained +0.08 points held out, at +1.0 point more benign
+    referrals. It left as many halves below 95% as before.
+  - No melanoma shift from 0 to −0.15 moves the 11 melanoma images either.
+- **Limitation to record:** the ResNet-18 perception model assigns confident benign predictions to some malignant
+  lesions. Fixing that needs perception changes, not rule changes. The limitation goes into the model card and the
+  final report; the model card change will be made on its own branch.
 
 ## What has not changed
 
 - **Active rules.** `reasoning/rules/rules_v1.json` is unchanged. B exists only as an experimental file in
   `results/derm27_proposal/`.
 - **Model and application.** Model weights, temperature, model selection, thresholds, fuzzy rules and application
-  behaviour are all unchanged.
-- **Repository state.** Nothing has been merged, no pull request is open, and nothing has been deployed.
+  behaviour are unchanged.
+- **Repository state.** Nothing has been merged, no pull request is open, and nothing has been deployed. The sealed
+  test set has not been accessed.
 
-## Approvals needed before anything changes
+## Still needed for formal approval
 
-1. B, A or no change.
-2. The O2 counting definition: image level, or lesion level and which version. The same definition should apply to
-   the melanoma and malignant criteria, and it must be recorded before the test freeze.
-3. Whether to record the malignant shortfall as a perception limitation.
+1. Formal approval of Option B.
+2. Formal approval of the lesion-level, all-images definition. Record it in O2 or the DERM-32 protocol, together with
+   the rule for images the system declines to assess.
+3. Formal acknowledgement of the perception limitation in the model card and the report.
 
-**If B is approved,** the steps are:
+**After approval:**
 
 - add B as a new versioned rule file (not an edit of `rules_v1.json`) and switch to it;
 - re-run the tests;
-- update the model card and design report with the expectations above;
-- then freeze the protocol before the sealed test.
+- update the model card and design report, using the wording of this record;
+- freeze the protocol before the sealed test.

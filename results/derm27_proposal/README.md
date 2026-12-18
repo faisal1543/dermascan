@@ -5,6 +5,13 @@ unchanged. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 be
 Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_predictions_resnet18-baseline-none.csv`
 (T = 1.4213). Reproduce: `python -m reasoning.sweep_melanoma_shift --predictions <that file> --out results/derm27_proposal`.
 
+> **Metric level and later corrections (18 Dec, final).**
+> - Unless a figure is marked "lesion level", every rate in this file (including "melanomas urgent" and "malignant referred") is **image level**: the denominator is images.
+> - The project lead chose **lesion level, all images referred** as the primary O2 definition for both criteria
+>   (pending formal approval). The lesion-level results and the counting rule are in `audit/UNCERTAINTY_AND_O2.md`
+>   (sections 6–7) and `docs/decisions/derm27-option-b.md`.
+> - Superseded figures are kept here with correction notes, for traceability.
+
 ## Current rules on ResNet-18 (O2 targets: >= 85% melanomas urgent, >= 95% malignant urgent or routine, fewer benign urgent than the baselines at equal melanoma recall)
 
 - Melanomas urgent: 84.3% (140/166), 2 short of the target (142). Malignant referred: 95.9% (281/293), met.
@@ -28,7 +35,8 @@ smallest move that meets both O2 count targets; the team decides whether a safet
 
 Cross-fit (choose on half the lesions, score the other half; `sweep.json`): held-out melanoma-urgent rates range
 from 78% to 89% depending on the half, because each half has only about 83 melanomas. Option A meets the target by
-one melanoma on the full set and will very likely fall below 85% on test; option B leaves about 4 points of margin.
+one melanoma on the full set and will very likely fall below 85% on test; option B leaves about 4 points of margin. *[Superseded: the 4 points are measured from the optimistic in-sample 89.2%. The nested validation expectation
+for B is about 87% (image level), so the real margin is smaller and uncertain; see `audit/UNCERTAINTY_AND_O2.md`.]*
 
 ## Trade-offs
 

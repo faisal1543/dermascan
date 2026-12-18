@@ -5,13 +5,23 @@ malignant images in 176 lesions). The sealed test split was not read. No rule, t
 application behaviour was changed. Every number below is reproduced by `python -m reasoning.derm27_audit` and is in
 `audit_summary.json` (keys named in brackets).
 
+**Metric level.** In sections 1–5, every melanoma-urgent rate is **image level**: the denominator is the 166 melanoma
+images. Lesion-level metrics appear only in sections 6–7, where they are labelled. Section 7 defines the counting rule
+the project lead chose on 18 Dec, which makes lesion level primary.
+
+**Revision note (18 Dec, after review).** An earlier version of this file (commit c0e6110) gave a probability that the
+sealed-test result would fall below 85%, "about 1 in 5". That statement is **withdrawn**: the validation evidence
+cannot support a reliable estimate of it (section 5). Everything else from that version is kept. The superseded
+figures in AUDIT.md are kept alongside their correction notes, for traceability.
+
 **Bottom line.** The Nadeau–Bengio intervals cannot be justified for this design: their central assumption is
 measurably false here. The lesion bootstrap of the whole procedure is computed correctly, but it measures how stable a
 procedure that re-tunes itself is, not how uncertain the fixed rule B is. Neither should be the primary estimate. The
-primary estimate should be the fixed rule B on the full validation set with a lesion-cluster bootstrap interval,
-**89.2% [83.0, 94.5]**, read together with a nested-CV optimism correction that lowers the point estimate to
-**about 87%**. That interval is wider than the procedure bootstrap. It was chosen because it answers the question
-being asked, not because of its width.
+primary estimate should be the fixed rule B on the full validation set, image level, with a lesion-cluster bootstrap
+interval: **89.2% [83.0, 94.5]**. That figure is an **optimistic fixed-rule validation estimate**, because B was chosen
+on the same validation data. The nested cross-validation estimate puts the **validation expectation for B at about
+87%**. That is not a guaranteed or predicted test-set result. The 83.0–94.5 interval is wider than the procedure
+bootstrap's. It was chosen because it answers the question being asked, not because of its width.
 
 ## 1. How each interval was calculated
 
@@ -58,7 +68,7 @@ being asked, not because of its width.
   - Strict B: 84.4% [73.8, 90.6], SD 4.7.
   - Decoupled B: 87.5% [83.0, 90.8], SD 2.1.
 
-### 1c. Added for this check: fixed-rule lesion-cluster bootstrap [`fixed_rule_sampling_uncertainty_full_validation`]
+### 1c. Added for this check: fixed-rule lesion-cluster bootstrap (image-level rate, lesions resampled) [`fixed_rule_sampling_uncertainty_full_validation`]
 
 - **What is resampled.** The rule is held fixed and the 92 melanoma lesions are resampled 4,000 times, each lesion
   keeping all its images. The interval is the percentile interval.
@@ -127,35 +137,40 @@ the audit without checking assumption 1. That check should have come first.
 
 ## 5. Which estimate should be primary
 
-**The fixed rule B with a lesion-cluster bootstrap: 89.2% [83.0, 94.5], with the point estimate reduced to about 87%
-for selection optimism.**
+**The fixed rule B with a lesion-cluster bootstrap: 89.2% [83.0, 94.5] (image level), read with a nested optimism
+correction to about 87%.**
 
 - **Right rule.** It describes the rule that would actually run.
 - **Right unit.** It resamples lesions, the independent unit, and its effective sample size is about 113 melanoma
   images.
 - **No unsupported correlation model.** It relies on none.
-- **Its weakness.** The 89.2% is optimistic, because B was chosen after looking at this same data. Nested
-  cross-validation measures that optimism [`selection_optimism`]: the held-out rate falls short of the training-half
-  rate at the chosen shift by
-  - **1.8 points** under decoupled + fallback (89.8 → 88.1), and
-  - 4.3 points under strict (90.5 → 86.2), which is conditional on the 71 feasible halves and probably overstated.
-- **Realistic validation expectation for B.** About **87%**. The plausible range of point estimates is 85–88%. An
-  approximate 95% range for the true rate is **about 82–93%**.
-  - This range is informal: it is the cluster-bootstrap width placed around the corrected point estimate.
-  - It leaves out uncertainty in the correction itself, and the earlier choice of model, temperature and threshold on
-    the same validation set. It should be read as a lower bound on the true uncertainty.
-- **What it means for the sealed test.** The observed test rate will carry its own sampling error, which is assumed
-  to be of similar size. A 15% lesion-grouped split should hold a similar number of melanomas. I have not checked
-  this, and the test split was not read.
-  - If the true rate is 87%, a normal approximation with the validation design effect puts the chance of an observed
-    test rate below 85% at **about 1 in 5**.
-  - It is about 1 in 10 if the true rate is 89%, and about 2 in 5 if it is 86%.
+- **89.2% is optimistic.** It is a fixed-rule validation estimate, and B was selected using this same validation data.
+- **How large the optimism is** [`selection_optimism`]. In nested cross-validation, the held-out rate falls short of
+  the training-half rate at the chosen shift by:
+  - **1.8 points** under decoupled + fallback (89.8 → 88.1);
+  - 4.3 points under strict (90.5 → 86.2). This is conditional on the 71 feasible halves and probably overstated.
+- **About 87% is the nested validation expectation for B**, image level. The point estimates range from 85% to 88%
+  depending on the policy.
+  - It is not a guaranteed test-set result, and it is not a test-set prediction.
+- **The approximate 82–93% range is informal and descriptive.** It is the cluster-bootstrap width placed around the
+  corrected point estimate.
+  - It is **not a formal confidence interval, and not a test-set prediction interval**.
+  - It leaves out uncertainty in the optimism correction. It also leaves out the earlier choice of model, temperature
+    and threshold on the same validation set.
+  - It should be read as a lower bound on the true uncertainty.
+- **Whether the sealed test will fall below 85%: not estimable.** The validation evidence cannot support a reliable
+  probability.
+  - Such a number would need the true rate, which is known here only roughly.
+  - It would also need the test set's size and lesion structure, which were not inspected, and a valid model of the
+    optimism.
+  - The only safe statement is qualitative: an observed test result below 85% is plausible.
 - **The other two estimates as sensitivity analyses.**
   - Nadeau–Bengio is a conservative spread for a half-sized sample.
   - The procedure bootstrap shows how stable a self-re-tuning version of the rule would be.
 
 **Correction to AUDIT.md.** Its summary that the uncertainty "spans roughly 83–91% (lesion bootstrap, decoupled)" was
-too narrow for the deployed fixed rule. It should read: about 87% expected, with an approximate 95% range of 82–93%.
+too narrow for the deployed fixed rule. The superseded text is kept there, with a correction note. It should read:
+about 87% nested validation expectation, with an informal 82–93% range.
 
 ## 6. O2 malignant-referral definition
 
@@ -169,7 +184,8 @@ it.
 | Lesion level, all images referred | 165/176 lesions | **93.8%** | Wilson 89.2–96.5 | **Below 95%** |
 | *(for information)* Lesion-weighted share, i.e. a referral chance for one random photo per lesion | mean over 176 lesions | 96.5% | not computed | — |
 
-93 of the 176 malignant lesions have more than one image. HAM10000 holds 1 to 6 photos of some lesions.
+93 of the 176 malignant lesions have more than one image. In this validation set, malignant lesions have 1 to 3 images:
+83 lesions have 1, 69 have 2 and 24 have 3.
 
 **Recommended primary definition: lesion level, all images referred.**
 
@@ -218,3 +234,47 @@ Nothing here claims an O2 pass:
 - The recommended definition fails.
 
 Nothing has been changed in the requirement, the protocol or the code.
+
+## 7. Decision recorded by the project lead (18 Dec 2026), pending formal approval
+
+**Primary O2 definition for both criteria: lesion level, all images referred.** Image level and "any image referred"
+are kept as supplementary metrics.
+
+**Counting rule, so the evaluation can be reproduced.**
+
+1. **The unit is the lesion.** A lesion is the HAM10000 `lesion_id`. All images sharing a `lesion_id` belong to one
+   lesion. Every lesion in validation has one diagnosis (checked: 0 lesions with mixed `dx`).
+2. **Per-image outcome.** Each image is scored on its own by the served pipeline: CNN → temperature scaling → fuzzy
+   rules. There is no aggregation across images inside the app.
+3. **Melanoma criterion.**
+   - **Denominator:** lesions with `dx = mel` (92 in validation).
+   - **Numerator:** melanoma lesions where **every** image's urgency is `urgent`.
+   - **Target:** ≥ 85%.
+4. **Malignant criterion.**
+   - **Denominator:** lesions with `dx` in {mel, bcc, akiec} (176 in validation).
+   - **Numerator:** malignant lesions where **every** image's urgency is `urgent` or `routine`.
+   - **Target:** ≥ 95%.
+5. **Interval.** A Wilson 95% interval over lesions, which are the independent units.
+6. **Supplementary metrics.**
+   - **Image level:** numerator and denominator are images.
+   - **Lesion level, any image:** a lesion counts if at least one of its images meets the condition.
+7. **Images the system declines to assess (cannot-assess).** Validation used no out-of-distribution gate, so there
+   were none. How such images count on the test set is an open item in the DERM-32 protocol. It must be decided under
+   the same lesion rule before unsealing.
+8. **Code.**
+   - Melanoma: `reasoning/derm27_audit.py`, `melanoma_lesion_definitions()`.
+   - Malignant: the `malignant_referral` block of `main()`.
+   - Outputs: `audit_summary.json` under the keys `melanoma_urgent_lesion_level_definitions` and
+     `malignant_referral`.
+   - The sealed-test scoring script (DERM-32) must apply the same rule.
+
+**Status on validation under this definition.**
+
+| Criterion | Rule | Result | Wilson 95% | Target |
+|---|---|---|---|---|
+| Melanoma urgent | current | 75/92 = 81.5% | 72.4–88.1 | 85%: not met |
+| Melanoma urgent | B (proposed, not active) | 79/92 = 85.9% | 77.3–91.6 | 85%: met on the point estimate only (by one lesion) |
+| Malignant referred | any rule | 165/176 = 93.8% | 89.2–96.5 | 95%: **not met** |
+
+**O2 is not claimed to pass.** The definition change still has to go through the project's formal approval process.
+It also has to be recorded in the requirement or test protocol (DERM-32) before the test freeze.
