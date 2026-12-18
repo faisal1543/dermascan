@@ -1,0 +1,137 @@
+{
+  "selection_winner": "ensemble-all|dihedral8",
+  "candidates": {
+    "convnext-small-288|none": {
+      "balanced_accuracy": 0.7966858075209002,
+      "mel_recall": 0.8012048192771084,
+      "mel_precision": 0.4767025089605735,
+      "ece": 0.016282934051191623,
+      "threshold": 0.2023,
+      "temperature": 2.2786,
+      "members": [
+        "convnext-small-288"
+      ],
+      "tta": "none",
+      "laptop_seconds": 1.06,
+      "per_class_recall": {
+        "akiec": 0.68,
+        "bcc": 0.8181818181818182,
+        "bkl": 0.8303030303030303,
+        "df": 0.8888888888888888,
+        "mel": 0.8012048192771084,
+        "nv": 0.8439363817097415,
+        "vasc": 0.7142857142857143
+      },
+      "per_class_n": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      }
+    },
+    "resnet18-baseline|none": {
+      "balanced_accuracy": 0.7938571804378001,
+      "mel_recall": 0.8012048192771084,
+      "mel_precision": 0.4222222222222222,
+      "ece": 0.03058426169257024,
+      "threshold": 0.4184,
+      "temperature": 1.4213,
+      "members": [
+        "resnet18-baseline"
+      ],
+      "tta": "none",
+      "laptop_seconds": 0.21,
+      "per_class_recall": {
+        "akiec": 0.58,
+        "bcc": 0.8831168831168831,
+        "bkl": 0.5212121212121212,
+        "df": 1.0,
+        "mel": 0.8012048192771084,
+        "nv": 0.8190854870775348,
+        "vasc": 0.9523809523809523
+      },
+      "per_class_n": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      }
+    },
+    "ensemble-top3|dihedral8": {
+      "balanced_accuracy": 0.8064354809911077,
+      "mel_recall": 0.8012048192771084,
+      "mel_precision": 0.4767025089605735,
+      "ece": 0.020862963360965568,
+      "threshold": 0.3602,
+      "temperature": 0.7454,
+      "members": [
+        "resnet18-384",
+        "convnext-tiny-384",
+        "resnet18-baseline"
+      ],
+      "tta": "dihedral8",
+      "laptop_seconds": 6.9,
+      "per_class_recall": {
+        "akiec": 0.66,
+        "bcc": 0.935064935064935,
+        "bkl": 0.7272727272727273,
+        "df": 0.7777777777777778,
+        "mel": 0.8012048192771084,
+        "nv": 0.8389662027833003,
+        "vasc": 0.9047619047619048
+      },
+      "per_class_n": {
+        "akiec": 50,
+        "bcc": 77,
+        "bkl": 165,
+        "df": 18,
+        "mel": 166,
+        "nv": 1006,
+        "vasc": 21
+      }
+    }
+  },
+  "paired_bootstrap": {
+    "convnext-small-288|none minus resnet18-baseline|none": {
+      "diff": 0.002828627083100166,
+      "ci_low": -0.050920766636316825,
+      "ci_high": 0.0505286980823946,
+      "n_boot": 2000,
+      "groups": 1122
+    },
+    "convnext-small-288|none minus ensemble-top3|dihedral8": {
+      "diff": -0.009749673470207498,
+      "ci_low": -0.058327631761438695,
+      "ci_high": 0.03853492609043212,
+      "n_boot": 2000,
+      "groups": 1122
+    },
+    "resnet18-baseline|none minus ensemble-top3|dihedral8": {
+      "diff": -0.012578300553307664,
+      "ci_low": -0.05046878578123475,
+      "ci_high": 0.03256558960173835,
+      "n_boot": 2000,
+      "groups": 1122
+    }
+  },
+  "rule5_on_laptop_budget": {
+    "eligible": [
+      "convnext-small-288|none",
+      "resnet18-baseline|none"
+    ],
+    "near_tie": [
+      "convnext-small-288|none",
+      "resnet18-baseline|none"
+    ],
+    "pick": "resnet18-baseline|none",
+    "best_ba_eligible": 0.7966858075209002
+  },
+  "n_boot": 2000,
+  "note": "Validation only. Rule 5 restricted to candidates measured under 3 s on the demo laptop."
+}
