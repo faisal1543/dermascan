@@ -1,6 +1,6 @@
 # Decision record: the served perception model (DERM-26 / DERM-28)
 
-**Status: PROPOSED, awaiting the team's decision (meeting 19 Dec 2026).** Validation data only; the test
+**Status: PROVISIONAL DECISION, 18 Dec 2026: ResNet-18 baseline, no TTA, under rule 5 (project lead). Final confirmation before the 3 Jan freeze.** Validation data only; the test
 split has not been read. Once decided, record the outcome in `docs/CHANGELOG.md` and update the status here.
 
 ## 1. Why a decision is needed
@@ -119,4 +119,4 @@ melanoma precision was preferred over the rule, and accepts the larger DERM-27 e
 
 ## 8. Decision (to fill in at the meeting)
 
-- Chosen: ______ · Reason: ______ · Agreed by: ______ · Date: ______
+- Chosen (provisional): ResNet-18 baseline, no TTA (`cnn-resnet18-baseline-none-v1`), temperature scaling T = 1.4213 · Reason: pre-registered rule 5 applied to the candidates that meet 3 s on the demo laptop; selection rule and temperature scaling kept unchanged · Decided by: Alfaisal (project lead) · Date: 18 Dec 2026 · Known limitation recorded: P(mel) over-estimated (melanoma ECE 0.098), see `docs/model_card.md` section 7 · To confirm: before the 3 Jan freeze
