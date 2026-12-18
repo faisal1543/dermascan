@@ -157,6 +157,11 @@ temperature cannot remove a per-class bias.
 - **The reasoning layer cannot reliably compensate.** The fuzzy rules see only these probabilities. Shifting the
   malignancy rules gained nothing on held-out data and referred more benign lesions, and no melanoma-rule shift
   moves the 11 melanoma images. Only a better perception model can catch them.
+- **Rule-layer defect in the active rules (`fuzzy-v0.1-draft`).** Floor F3 ("melanoma medium AND age older → at
+  least urgent") stops applying at P(mel) 0.45, before F2 starts at 0.50. In that narrow band, an older patient's
+  case can drop from urgent to routine as melanoma evidence rises. A fine-grid test found it; the coarser original
+  test did not. The fix is in the proposed `fuzzy-v0.2` (PR #31, pending approval), which conditions F3 on
+  "medium or higher".
 - Benign keratoses are often confused with other classes (recall 0.521).
 - Inflated P(mel) (section 7) raises false melanoma calls: melanoma precision 0.422 at the operating point.
 - Small classes (df 18, vasc 21 validation images) have very wide uncertainty.
