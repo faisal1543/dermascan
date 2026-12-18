@@ -30,7 +30,7 @@ commit ba25b41 of `perception/derm_foundation.py`). **Validation only; the test 
   of all (0.334): at the same melanoma recall it raises the most false alarms.
 - **This is the expected kind of result.** A frozen general-purpose embedding with a linear head is cheap to
   train but cannot adapt to HAM10000's dermoscopy images. Derm Foundation was built mainly from clinical
-  (non-dermoscopic) photos, while our CNNs were fine-tuned end-to-end on this data.
+  (non-dermoscopic) photos according to its model card, while our CNNs were fine-tuned end-to-end on this data.
 - **Calibration is fine** (ECE 0.031 after temperature scaling), so the gap is in discrimination, not confidence.
 - **Caveat:** CV picked C = 0.0003, the smallest value in the grid, so a stronger penalty might gain a little.
   The gap to the CNNs (7–10 points) is far larger than such tuning usually buys.
