@@ -36,7 +36,9 @@ Live form (one image, inside the API):
 | `p_malignant` | float 0–1 | `mel + bcc + akiec` |
 | `entropy` | float 0–1 | Shannon entropy ÷ ln 7 (0 = certain, 1 = uniform) |
 | `in_distribution` | bool | `false` when the Mahalanobis test on CNN features fails (proposal §3). The reasoning layer then returns `cannot_assess` |
-| `ood_score` | float or `null` | Mahalanobis distance; threshold set on validation images plus non-dermoscopic photos. `null` until the check lands (DERM-28) |
+| `ood_score` | float or `null` | Squared Mahalanobis distance to the nearest class mean on the CNN's pooled features (`perception/ood.py`); thresholds set on validation by `perception/fit_ood.py`. `null` when no OOD file is loaded (mock, or no `ood` in the spec) |
+| `ood_reason` | `null`, `"blurry"` or `"out_of_scope"` | Added in DERM-28 (optional, so older C1 producers stay valid). Why `in_distribution` is false, so the screen can say what to do. `null` when the image passed |
+| `heatmap_source` | string, optional | Added in DERM-28. The ensemble member the Grad-CAM was computed on (the heatmap explains that member's top class, not the whole ensemble) |
 | `heatmap_png_b64` | string or `null` | Grad-CAM for the top class, PNG, same aspect as the input. `null` while perception is mocked; the screen handles it |
 | `model_version` | string | Matches the GitHub Release holding the weights |
 

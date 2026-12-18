@@ -82,6 +82,16 @@ with the training evaluation transform, the stored temperature and a Grad-CAM he
 checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`.
 The spec pins each member's temperature and the ensemble temperature from the validation selection, so the
 live probabilities match the scored ones. Check the CPU time per case on the demo laptop (O6, under 3 s).
+A single model without TTA runs one forward pass per case (the Grad-CAM pass gives the probabilities too).
+
+**Out-of-scope check (DERM-28):** add `"ood": "ood-<model>.npz"` to the spec (written on Kaggle by
+`python -m perception.fit_ood`; rule and thresholds in its docstring). Blurred photos and images that are
+not dermoscopic skin images then get `cannot_assess` with a reason the screen explains. Without the file,
+every decodable image is assessed.
+
+**Bad checkpoint:** the server loads the model once, at start-up, and stops with an error if a checkpoint
+is missing, has another class order or does not fit the architecture. Fix the path or file and restart;
+a broken model never reaches a case.
 
 The end-to-end proof of concept is `scripts/poc_end_to_end.py` (Kaggle notebook
 `notebooks/derm17_poc_end_to_end.ipynb`, results in `results/derm17_poc/`).

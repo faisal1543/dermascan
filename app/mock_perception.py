@@ -36,7 +36,8 @@ def mock_c1(image_sha256: str) -> dict:
         "p_malignant": round(sum(probs[c] for c in MALIGNANT), 4),
         "entropy": round(entropy, 4),
         "in_distribution": bool(case["c1"].get("in_distribution", True)),
-        "ood_score": None,  # set by the Mahalanobis check in DERM-28
+        "ood_score": None,  # the real check (perception/ood.py) needs the CNN's features
+        "ood_reason": None if case["c1"].get("in_distribution", True) else "out_of_scope",
         "heatmap_png_b64": None,  # Grad-CAM arrives with the real model in DERM-28
         "model_version": MOCK_MODEL_VERSION,
         "mock_case": case["case"],  # development only: which fake case was used

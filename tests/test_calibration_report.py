@@ -70,12 +70,15 @@ def test_c1_frame_columns_and_sums():
 
 def test_analyse_reports_both_stages():
     runs, _, _ = fake_runs()
-    res = analyse(runs, {"ens": ["a", "b", "c"]})
+    res = analyse(runs, {"ens": (["a", "b", "c"], "dihedral8"), "one": (["a"], "dihedral8")})
     c = res["candidates"]["ens"]
     assert c["ece_after"] < c["ece_before"]
     assert c["ece_after_ci"][0] <= c["ece_after"] <= c["ece_after_ci"][1] + 1e-9
     assert c["argmax_unchanged"]
     assert len(c["members"]) == 3 and all(m["temperature"] > 0 for m in c["members"])
     assert all(m["ece_after"] < 0.06 for m in c["members"])
+    single = res["candidates"]["one"]
+    assert single["ensemble_temperature"] == 1.0
+    assert np.isclose(single["ece_after"], single["members"][0]["ece_after"])
     with pytest.raises(KeyError):
-        analyse(runs, {"ens": ["a", "missing"]})
+        analyse(runs, {"ens": (["a", "missing"], "dihedral8")})
