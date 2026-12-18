@@ -25,8 +25,8 @@ O6: under 3 s per case.
 | **convnext-small-288, no TTA** (`single-convnext-small-288-none.json`) | **0.797** | 0.477 | 0.016 | **1.95** → **1.06** after #22 (6 threads) | 2.16 → 1.23 | **meets** |
 | resnet18-baseline, no TTA (`single-resnet18-baseline-none.json`) | 0.794 | 0.422 | 0.031 | 0.39 (6 threads) | 0.45 | meets |
 
-**Update 18 Dec, after PR #22** (single-model specs without TTA now run one forward pass, and the out-of-scope
-gate's code is in the path): ConvNeXt-Small 288 without TTA **1.06 s** (p90 1.23 s), ResNet-18 baseline 0.21 s,
+**Update 18 Dec, after PR #22** (single-model specs without TTA now run one forward pass; the out-of-scope gate is not
+fitted yet, and its sharpness and Mahalanobis steps add only a few milliseconds): ConvNeXt-Small 288 without TTA **1.06 s** (p90 1.23 s), ResNet-18 baseline 0.21 s,
 ConvNeXt-Small flip4 3.65 s (`demo-laptop-singles-t6-onepass.json`). Same laptop, 6 threads, 20 runs.
 
 Top-3 at 10 threads (PyTorch's default here) took 9.3 s, and at 4 threads 7.4 s. Six threads, one per
