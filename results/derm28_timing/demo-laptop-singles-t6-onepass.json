@@ -1,0 +1,64 @@
+{
+  "machine": "faisal",
+  "gpu": null,
+  "os": "Windows 10",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 16,
+  "python": "3.10.11",
+  "torch": "2.7.1+cpu",
+  "images": "synthetic 600x450 JPEG",
+  "date": "2026-12-18 15:56",
+  "results": [
+    {
+      "spec": "weights\\single-convnext-small-288-flip4.json",
+      "model_version": "cnn-convnext-small-288-flip4-v1",
+      "members": [
+        "convnext-small-288"
+      ],
+      "tta": "flip4",
+      "load_seconds": 19.85,
+      "runs": 20,
+      "warmup": 2,
+      "median_s": 3.648,
+      "p90_s": 3.875,
+      "max_s": 4.012,
+      "under_3s": false,
+      "torch_threads": 6,
+      "device": "cpu"
+    },
+    {
+      "spec": "weights\\single-convnext-small-288-none.json",
+      "model_version": "cnn-convnext-small-288-none-v1",
+      "members": [
+        "convnext-small-288"
+      ],
+      "tta": "none",
+      "load_seconds": 2.12,
+      "runs": 20,
+      "warmup": 2,
+      "median_s": 1.057,
+      "p90_s": 1.227,
+      "max_s": 1.424,
+      "under_3s": true,
+      "torch_threads": 6,
+      "device": "cpu"
+    },
+    {
+      "spec": "weights\\single-resnet18-baseline-none.json",
+      "model_version": "cnn-resnet18-baseline-none-v1",
+      "members": [
+        "resnet18-baseline"
+      ],
+      "tta": "none",
+      "load_seconds": 0.55,
+      "runs": 20,
+      "warmup": 2,
+      "median_s": 0.211,
+      "p90_s": 0.23,
+      "max_s": 0.233,
+      "under_3s": true,
+      "torch_threads": 6,
+      "device": "cpu"
+    }
+  ]
+}
