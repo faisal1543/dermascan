@@ -14,7 +14,7 @@ The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/spli
 | Perception model | `cnn-resnet18-baseline-none-v1` (provisional; confirm before the freeze) | spec file `weights/single-resnet18-baseline-none.json` + checkpoint SHA-256 |
 | Calibration | temperature scaling, T = 1.4213 (fitted on validation, DERM-26/53) | value in the spec |
 | O1 operating point | melanoma if P(mel) ≥ **0.418356** (DERM-26 rule on validation, unrounded), else the most likely other class | `--mel-threshold` of the scoring run, in the manifest |
-| Fuzzy rules | the rule file chosen in DERM-27 **[DECIDE: current / option A / option B]** | `version` field + SHA-256 |
+| Fuzzy rules | the rule file chosen in DERM-27 **[DECIDE]**. Proposed: `fuzzy-v0.2` (Option B + the monotone F3 fix, PR #31). The current `fuzzy-v0.1-draft` has a QR2 monotonicity gap near P(mel) 0.45 | `version` field + SHA-256 |
 | Out-of-scope gate | `fit_ood.py` output for the frozen model (thresholds from validation only) | `.npz` SHA-256 |
 | Preprocessing | EXIF transpose, resize 255, centre crop 224, ImageNet normalisation (`perception/inference.py`) | in the code tag |
 | Environment | `requirements.txt` (Python 3.10, torch 2.7.1 CPU) | `pip freeze` saved with the outputs |
