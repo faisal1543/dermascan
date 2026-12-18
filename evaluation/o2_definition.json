@@ -1,0 +1,19 @@
+{
+  "status": "PROPOSED",
+  "status_note": "Chosen by the project lead on 18 Dec 2026 as the primary O2 definition for both criteria; pending formal approval (docs/decisions/derm27-option-b.md and results/derm27_proposal/audit/UNCERTAINTY_AND_O2.md section 7, branch feature/DERM-27-resnet18-tuning). It is not an approved requirement change. The test split refuses to run until status is APPROVED.",
+  "unit": "lesion_id",
+  "primary": "lesion_all_images",
+  "supplementary": ["image", "lesion_any_image"],
+  "criteria": {
+    "melanoma_urgent": {"classes": ["mel"], "positive_urgency": ["urgent"], "target": 0.85},
+    "malignant_referred": {"classes": ["mel", "bcc", "akiec"], "positive_urgency": ["urgent", "routine"], "target": 0.95}
+  },
+  "outcomes": {
+    "cannot_assess": {"status": "PROPOSED", "urgent": false, "referred": true,
+                      "note": "Gate G1 tells the GP to refer, so a refused image counts as referred but never as urgent (proposal on DERM-32, 18 Dec; Maged agreed; awaiting the team)."},
+    "technical_failure": {"urgent": false, "referred": false},
+    "invalid_input": {"urgent": false, "referred": false},
+    "missing": {"urgent": false, "referred": false, "note": "An image of the split with no prediction row counts as a technical failure."}
+  },
+  "interval": "Wilson 95% over the counting unit (images or lesions)"
+}
