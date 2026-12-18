@@ -24,8 +24,9 @@ models without TTA meet it there; the ensembles take 6.9 s (top-3) and 19.9 s (a
 
 ## Getting the checkpoints
 
-The bundles are not public yet; whether to publish them as a GitHub Release (`weights-v1`) is a team decision
-(the repo is public). Until then, Alfaisal shares them. Unzip them into this folder and check them:
+On Kaggle, attach the private dataset **`alfaisalkhalid/dermascan-weights-v1`** (all seven `.pt` files plus
+`SHA256SUMS.txt`; ask Alfaisal to add you as a collaborator); it mounts at `/kaggle/input/dermascan-weights-v1/`.
+Locally, copy the `.pt` files (or unzip the two bundles Alfaisal shares) into this folder and check them:
 
 ```
 sha256sum -c SHA256SUMS.txt        # Windows PowerShell: Get-FileHash <file> -Algorithm SHA256
