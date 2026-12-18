@@ -76,7 +76,7 @@ so the number shown on screen never contradicts the label.
 | R5 | score | IF malignancy is low THEN monitor | Proposal §2 (monitor = GP follow-up); benign classes |
 | F1 | floor | IF uncertainty is high THEN at least routine | Proposal §3; Tschandl et al. (2020): unreliable AI output misleads clinicians, so uncertain cases go to a specialist |
 | F2 | floor | IF melanoma is high THEN at least urgent | NG12 1.7.2; objective O2 (≥ 85% of melanomas urgent). Nothing may average a melanoma down |
-| F3 | floor | IF melanoma is medium AND age is older THEN at least urgent | NG12 1.7.2 plus age as a risk factor (HAM10000 EDA: median melanoma age 60 vs nevus 45). To confirm on the train split |
+| F3 | floor | IF melanoma is medium **or higher** AND age is older THEN at least urgent (v0.1.1: a monotone term, so the floor cannot switch off as melanoma evidence rises; see CHANGELOG 18 Dec) | NG12 1.7.2 plus age as a risk factor (HAM10000 EDA: median melanoma age 60 vs nevus 45). To confirm on the train split |
 | F4 | floor | IF malignancy is high AND site is head_neck THEN at least urgent | NG12 1.7.6: suspected-cancer referral for BCC only when delay may have a significant impact, for example because of lesion site |
 
 Each rule also carries a one-line, plain-language explanation for the review screen (in the rule

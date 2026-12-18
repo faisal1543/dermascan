@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 
 RULES_V1 = Path(__file__).resolve().parent / "rules" / "rules_v1.json"
+RULES_V1_1 = Path(__file__).resolve().parent / "rules" / "rules_v1_1.json"  # v0.1 + F3 safety fix (DERM-30)
+ACTIVE_RULES = RULES_V1_1
 CATEGORY_ORDER = ["monitor", "routine", "urgent"]
 CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]  # Ground rule 4
 MALIGNANT = ("mel", "bcc", "akiec")
@@ -54,7 +56,7 @@ def membership_curve(shape: str, params, xs) -> np.ndarray:
 # --- engine ------------------------------------------------------------------------------
 
 class TriageEngine:
-    def __init__(self, rules_path: Path | str = RULES_V1, resolution: int = 1001):
+    def __init__(self, rules_path: Path | str = ACTIVE_RULES, resolution: int = 1001):
         self.spec = json.loads(Path(rules_path).read_text())
         validate_spec(self.spec)
         self.version = self.spec["version"]
