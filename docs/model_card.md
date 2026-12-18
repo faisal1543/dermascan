@@ -110,9 +110,10 @@ temperature cannot remove a per-class bias.
   urgent (140/166; target ≥ 85%), 95.9% of malignant images urgent or routine (281/293; target ≥ 95%), 16.0% of
   benign images urgent (194/1,210), 11 melanoma images left at monitor.
 - The same, **lesion level**, counting a lesion only if all its images qualify: 75/92 melanoma lesions urgent
-  (81.5%) and 165/176 malignant lesions referred (93.8%). This is the primary O2 definition the project lead
-  proposed on 18 Dec. It is **pending formal approval**, and on it O2 is **not met** on validation.
-- A rule change for this model (DERM-27 Option B, melanoma terms −0.075) is **proposed, not active**. On
+  (81.5%) and 165/176 malignant lesions referred (93.8%). This is the primary O2 definition, **approved by the
+  project lead on 18 Dec**, and on it O2 is **not met** on validation.
+- A rule change for this model (DERM-27 Option B, melanoma terms −0.075, combined with the F3 fix as `fuzzy-v0.2`,
+  PR #31) is **proposed, not active**, and is pending formal approval and a teammate review. On
   validation it sends 89.2% of melanoma images urgent, an optimistic figure because B was chosen on the same data.
   The nested validation expectation is about 87%, with benign images urgent rising to 19.6%. Neither is a test
   result (`docs/decisions/derm27-option-b.md`).
@@ -189,8 +190,9 @@ temperature cannot remove a per-class bias.
 ## 12. Validation limitations and pending results
 
 - Validation figures are optimistic and are not the O1, O2 or O5 results.
-- **Awaiting formal approval:** DERM-27 Option B (proposed rule change), the lesion-level O2 definition, the
-  DERM-32 test protocol, and final confirmation of this model before the 3 Jan freeze.
+- **Awaiting formal approval:** rule file `fuzzy-v0.2` (DERM-27 Option B plus the F3 fix; teammate review of PR #31
+  pending), the DERM-32 test-run approval at the freeze, and the team's formal sign-off of this model, which the
+  project lead supports as final. The lesion-level O2 definition and refusal handling were approved on 18 Dec.
 - **Pending work:** sealed test run (DERM-32, after the freeze and approval), out-of-scope gate thresholds for this
   model (DERM-28), and O6 latency to the stated criterion.
 - **Cannot currently be evaluated:** fairness by skin tone (not recorded), seven-class balanced accuracy for the
