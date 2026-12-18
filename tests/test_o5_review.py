@@ -96,3 +96,19 @@ def test_load_refuses_rows_outside_validation(tmp_path):
 
 def test_nan_safe_rounding():
     assert prop(3, 3)["ci95"][1] == 1.0 and not math.isnan(prop(1, 2)["value"])
+
+
+def test_difference_and_tolerance_are_separate_questions():
+    y = np.repeat(np.arange(len(CLASSES)), 40)
+    lesions = np.arange(len(y)).astype(str)
+    rng = np.random.default_rng(3)
+    pred = np.where(rng.random(len(y)) < 0.7, y, NV)
+    groups = {g: (np.arange(i, len(y), 2), None) for i, g in enumerate("ab")}
+    groups = {g: (idx, Boot(lesions[idx], n_boot=50)) for g, (idx, _) in groups.items()}
+    out = group_gaps(y, _probs(pred), pred, groups, lesions)
+    ba = out["balanced_accuracy_7class"]["pairwise_signed"][0]
+    assert set(ba) >= {"ci_excludes_zero", "ci_within_tolerance"}
+    if ba["ci_within_tolerance"]:  # inside +/-5 implies it cannot exclude 0 by more than 5 points
+        assert -5 <= ba["ci95_points"][0] and ba["ci95_points"][1] <= 5
+    # the tolerance applies to balanced accuracy only
+    assert out["melanoma_sensitivity"].get("pairwise_signed", [{}])[0].get("ci_within_tolerance") is None

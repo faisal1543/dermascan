@@ -72,7 +72,9 @@ def compact_gap(e: dict) -> dict:
                 "abs_range_pts": e["abs_range_points"], "abs_range_ci_pts_descriptive_only": e["abs_range_ci95_points"]}
     if e.get("pairwise_signed"):
         out["signed_diffs"] = [{"def": x["definition"], "pts": x["points"], "ci_pts": x["ci95_points"],
-                                "ci_excludes_0": x["ci_excludes_zero"]} for x in e["pairwise_signed"]]
+                                "ci_excludes_0": x["ci_excludes_zero"],
+                                **({"ci_within_pm5": x["ci_within_tolerance"]} if x.get("ci_within_tolerance") is not None else {})}
+                               for x in e["pairwise_signed"]]
     if "reason" in e:
         out["reason"] = e["reason"]
     return out
@@ -100,7 +102,7 @@ def observations(gaps, subgroups) -> list[str]:
                        f"({_fmt(img)}); lesion level {sg[g1]['mel_sens_lesion'][2]:.3f} ({sg[g1]['mel_sens_lesion'][0]}/{sg[g1]['mel_sens_lesion'][1]}) vs "
                        f"{sg[g2]['mel_sens_lesion'][2]:.3f} ({sg[g2]['mel_sens_lesion'][0]}/{sg[g2]['mel_sens_lesion'][1]}) ({_fmt(les)}). "
                        + ("Signed CIs exclude 0 at both levels: a pattern to monitor, not proof of bias." if robust else
-                          "Not supported at both levels: not evidence of a disparity."))
+                          "No difference supported at both levels. This does not show that no disparity exists: the CIs are wide."))
     out.append("ConvNeXt-Small: within-band AUROC of P(mel) is similar for 30-59 and 60+ (0.930 vs 0.938); melanomas in 30-59 get lower P(mel) "
                "(median 0.44 vs 0.79), so the pooled threshold catches fewer. Age, sex and site are confounded (30-59 melanomas 54% female, mostly limbs; "
                "60+ 80% male, mostly back). Source: docs/decisions/o5-and-model-investigation.md.")
@@ -200,7 +202,7 @@ def build(raw: dict, folder: Path) -> dict:
                 "auc_mel": "AUROC of P(mel) for melanoma vs all other classes (threshold-free)",
                 "abs_range_pts": "largest minus smallest value across eligible groups, in percentage points ('unknown' groups excluded). DESCRIPTIVE: how far apart the groups are, not evidence of a disparity",
                 "abs_range_ci_pts_descriptive_only": "bootstrap 95% CI of that range; biased upward, never used to judge a disparity",
-                "signed_diffs": "every pair of eligible groups: first minus second (alphabetical), points, bootstrap 95% CI, and whether the CI excludes 0. Use these for direction and evidence. No multiple-comparison correction",
+                "signed_diffs": "every pair of eligible groups: first minus second (alphabetical), points, bootstrap 95% CI. ci_excludes_0 = evidence that a difference exists. ci_within_pm5 (balanced accuracy only) = evidence that the gap is within the O5 tolerance of 5 points. The two are different questions: a CI can include 0 and still be too wide to show the gap is within 5 points. No multiple-comparison correction",
                 "mel_sens_lesion": "melanoma sensitivity per lesion: a melanoma lesion counts as caught if any of its images is predicted melanoma; [caught, lesions, value, Wilson CI]",
                 "mel_flag": "set when a group has fewer than 5 melanomas (too small for comparative interpretation) or none",
                 "ece_mel": "melanoma one-vs-rest ECE: 15 equal-width bins on P(mel) against is-melanoma. The fuzzy reasoning layer reads P(mel), so this is the calibration that matters for urgency. Different from 'ece' (top-label)"}},
@@ -252,7 +254,14 @@ def build(raw: dict, folder: Path) -> dict:
             "calibration_ece_le_0_10": {"status": "demonstrated on validation for all four calibrated sets",
                                         "evidence": {m: [overall[m]["ece_top_label_15bins"], overall[m]["ece_top_label_ci95"]] for m in overall if FILES[m][1]},
                                         "caveat": "temperatures were fitted on the same images; calibration.json's cross-fitted ECE (0.018-0.032) is similar. The test run gives the real number. Top-label ECE does not show that P(mel), which the fuzzy layer reads, is calibrated; see ece_melanoma_one_vs_rest (ResNet-18 0.098 vs ConvNeXt-Small 0.020)."},
-            "ba_gap_le_5_points_sex": {"status": "computable; point estimate within 5 points for every calibrated set, but CIs are too wide to demonstrate it",
+            "statistical_interpretation_PROPOSED": {
+                "evidence_of_a_difference": "the signed 95% CI excludes 0",
+                "evidence_within_tolerance": "the signed 95% CI lies entirely within -5 to +5 points (a conservative equivalence check; the usual two one-sided tests at 5% would use the 90% CI)",
+                "neither": "a CI that includes 0 but extends beyond +/-5 points is inconclusive: it shows neither a difference nor that the gap is within tolerance",
+                "o5_judgement": "the O5 gap requirement is met only if the CI lies within +/-5 points; a point estimate within 5 points with a wider CI is reported as 'point estimate within tolerance, not demonstrated'",
+                "absence_of_evidence": "no CI excluding 0, at image or lesion level, does not establish that no disparity exists",
+                "status": "proposed; needs approval before the test protocol is frozen"},
+            "ba_gap_le_5_points_sex": {"status": "computable; point estimate within 5 points for every calibrated set, but no CI lies within +/-5 points, so being within tolerance is NOT demonstrated (inconclusive, not a pass)",
                                        "evidence": {m: gaps[m]["sex"]["balanced_accuracy_7class"] for m in gaps if FILES[m][1]}},
             "ba_gap_le_5_points_age_bands": {"status": "cannot be computed as written",
                                              "reason": "only the 30-59 band has every class with >= 5 images; <30 lacks akiec, bcc and df entirely; 60+ has 1 vasc."},
@@ -268,7 +277,7 @@ def build(raw: dict, folder: Path) -> dict:
                 "Calibration: temperature scaling (pre-registered) vs an alternative for P(mel); any change trades balanced accuracy.",
                 "Comparison minimums still proposed: >= 10 melanomas (or melanoma lesions) for a melanoma-sensitivity comparison, >= 10 malignant and benign for malignant BA, >= 100 images for an ECE comparison.",
                 "Lesion-level melanoma sensitivity as a required robustness check alongside image level.",
-                "How 'gap <= 5 points' is judged: point estimate with its signed CI; 'supported' only if the signed CI excludes 0 at image and lesion level.",
+                "How 'gap <= 5 points' is judged: met only if the signed 95% CI lies within +/-5 points (or the 90% CI, two one-sided tests); a CI excluding 0 is evidence of a difference, a different question.",
                 "Top-label ECE as the O5 measure, melanoma one-vs-rest ECE reported as supporting evidence.",
                 "Body site: reported as exploratory only.",
                 "How cannot-assess (out-of-scope gate) images are counted in subgroup metrics on test."],

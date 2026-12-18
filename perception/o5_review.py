@@ -37,6 +37,7 @@ MEL = CLASSES.index("mel")
 MAL_IDX = [CLASSES.index(c) for c in MALIGNANT]
 MIN_CLASS_N, MIN_MEL_N, MIN_ECE_N = 5, 10, 100
 MIN_MEL_FLAG = 5  # set by the project lead, 18 Dec 2026
+TOLERANCE_POINTS = 5.0  # O5: balanced-accuracy gap <= 5 points (proposal)
 N_BOOT, SEED = 2000, 42
 AGE_BANDS = ["<30", "30-59", "60+", "unknown"]
 
@@ -341,7 +342,9 @@ def group_gaps(y, probs, pred, gs, lesions=None) -> dict:
             for g2 in names[i + 1:]:
                 c = ci(boot[g1] - boot[g2])
                 pairs.append({"definition": f"{g1} minus {g2}", "points": r4(100 * (elig[g1] - elig[g2])),
-                              "ci95_points": [r4(100 * v) for v in c], "ci_excludes_zero": bool(c[0] > 0 or c[1] < 0)})
+                              "ci95_points": [r4(100 * v) for v in c], "ci_excludes_zero": bool(c[0] > 0 or c[1] < 0),
+                              "ci_within_tolerance": bool(-TOLERANCE_POINTS <= 100 * c[0] and 100 * c[1] <= TOLERANCE_POINTS)
+                              if label == "balanced_accuracy_7class" else None})
         entry["pairwise_signed"] = pairs
         out[label] = entry
     if lesions is not None:  # lesion-level melanoma sensitivity: a melanoma lesion is caught if any image is
