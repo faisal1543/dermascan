@@ -1,7 +1,8 @@
 # O5 review follow-up and served-model investigation (18 Dec 2026)
 
-**Status: PROPOSAL. Nothing in the evaluation method, the selection rule, the served configuration or the rules has
-changed.** Validation data only (1,503 images, 1,122 lesions); the sealed test split was not read. Every number
+**Status: investigation complete. Decision 18 Dec (project lead): keep the selection rule and temperature scaling;
+ResNet-18 is the provisional served model. Reporting changes in Part 2 implemented (branches feature/DERM-29-o5-review
+and feature/DERM-29-model-card); Part 3 items remain open.** Validation data only (1,503 images, 1,122 lesions); the sealed test split was not read. Every number
 below was computed from the committed validation logits (`results/derm26_selection/eval/*.npz`, PR #19) or the
 calibrated validation CSVs (`results/derm53_calibration/`, PR #19).
 
@@ -24,16 +25,16 @@ calibrated validation CSVs (`results/derm53_calibration/`, PR #19).
 | Pre-registered rule 5 on laptop-feasible candidates | **selected** | not selected |
 
 Subgroup melanoma sensitivity (O1 operating point; Wilson CIs on images; lesion level = a lesion counts as caught
-if any of its images is):
+if any of its images is; lesion-level CIs from perception/o5_review.py, lesion bootstrap, seed 42):
 
 | Group | ResNet-18 images | ResNet-18 lesions | ConvNeXt-Small images | ConvNeXt-Small lesions |
 |---|---|---|---|---|
 | Age 30–59 (81 images, 41 lesions) | 0.790 (64/81) | 0.902 (37/41) | 0.704 (57/81) | 0.805 (33/41) |
 | Age 60+ (82 images, 50 lesions) | 0.805 (66/82) | 0.840 (42/50) | 0.890 (73/82) | 0.900 (45/50) |
-| Difference 30–59 − 60+ [95% CI] | −1.5 [−17.2, +14.1] | +6.2 [−7.5, +20.0] | −18.7 [−32.7, −4.6] | −9.5 [−25.3, +4.9] |
+| Difference 30–59 − 60+ [95% CI] | −1.5 [−17.2, +14.1] | +6.2 [−7.5, +19.6] | −18.7 [−32.7, −4.6] | −9.5 [−23.7, +4.2] |
 | Female (60 images, 37 lesions) | 0.767 | 0.892 (33/37) | 0.700 | 0.784 (29/37) |
 | Male (106 images, 55 lesions) | 0.821 | 0.855 (47/55) | 0.858 | 0.909 (50/55) |
-| Difference female − male [95% CI] | −5.4 [−20.8, +10.6] | +3.7 [−9.9, +16.5] | −15.8 [−33.0, +0.2] | −12.5 [−27.9, +2.8] |
+| Difference female − male [95% CI] | −5.4 [−20.8, +10.6] | +3.7 [−10.7, +17.4] | −15.8 [−33.0, +0.2] | −12.5 [−28.8, +2.0] |
 | Under 30 | 3 melanomas: too few to compare | | | |
 
 ### 1.2 Why ConvNeXt-Small's P(mel) is better calibrated
@@ -62,7 +63,7 @@ What the data show (no causal claim):
 3. **Age, sex and site move together.** 30–59 melanomas are 54% female and mostly on the limbs; 60+ melanomas are
    80% male and mostly on the back. The age and sex differences cannot be separated with 91 melanoma lesions.
 4. **Not robust to the unit of analysis.** The image-level CI excludes 0, but the lesion-level difference is −9.5
-   points with a CI of −25.3 to +4.9. 30–59 melanomas have about 2 images per lesion, so image-level figures
+   points with a CI of −23.7 to +4.2. 30–59 melanomas have about 2 images per lesion, so image-level figures
    count some lesions twice.
 5. Ensembles show the same direction (top-3 −13.7, all-7 −15.0 points, image level, CIs include 0); calibrated
    ResNet-18 does not.
