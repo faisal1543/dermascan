@@ -120,10 +120,18 @@ temperature cannot remove a per-class bias.
 | Age 60+ | 503 | 360 | not computable | 0.805 (66/82) | 0.840 (42/50) | 0.063 |
 
 - **O5 requirement (unchanged):** balanced-accuracy gap ≤ 5 points across sex and age bands, larger gaps
-  explained. **Sex:** female − male = −2.2 points (95% CI −9.0 to +4.1); within 5 points as a point estimate, but
-  the interval is too wide to show it. **Age bands:** not computable as written, because seven-class balanced
-  accuracy needs every class to have at least 5 images; under 30 has no akiec, bcc or df, and 60+ has 1 vasc.
-- Melanoma sensitivity shows no age or sex difference whose 95% CI excludes 0, at image or lesion level.
+  explained. **Sex:** female − male = −2.2 points (95% CI −9.0 to +4.1). The point estimate is within 5 points,
+  but the interval reaches −9.0, so being within tolerance is **not demonstrated**: the result is inconclusive,
+  not a pass. **Age bands:** not computable as written, because seven-class balanced accuracy needs every class
+  to have at least 5 images; under 30 has no akiec, bcc or df, and 60+ has 1 vasc.
+- **How the intervals are read:** a 95% CI that excludes 0 is evidence that a difference exists; a 95% CI that
+  lies entirely within −5 to +5 points is evidence that the gap is within the O5 tolerance. These are different
+  questions, and a CI can do neither.
+- Melanoma sensitivity shows no age or sex difference whose 95% CI excludes 0, at image level or at lesion level
+  (reported separately in the table). This does **not** show that no disparity exists: the intervals are wide
+  (about ±15 points).
+- Body site (exploratory): balanced accuracy is higher for lower-extremity than upper-extremity images
+  (+11.7 points, 95% CI +3.0 to +19.4), the only site comparison whose interval excludes 0 among many made.
 - Groups with unknown age (6 images) or sex (12 images) are reported but not compared.
 - **Multiple comparisons:** many subgroup comparisons are made without correction; no single subgroup result is
   evidence of demographic bias or of its absence.
