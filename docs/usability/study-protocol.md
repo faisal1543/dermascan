@@ -87,7 +87,7 @@ video.
 |---|---|---|
 | Whether this course study needs formal ethics review (project brief, Section 8) | Project lead | **Decided 18 Dec 2026: not required** (project lead, from the course requirements as he recalls them; the brief was not re-checked). Informed consent and anonymous responses stay, as the proposal commits |
 | Approval of this protocol and the participant pack | Project lead and the team | Draft |
-| The six session images chosen from validation | Team | Not chosen |
+| The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. Re-check their urgencies after the rules freeze (DERM-30) |
 
 Recruitment starts only when every row says approved. The date and the approver go in this table.
 

@@ -39,8 +39,8 @@ You are a GP. A patient's lesion has been photographed with a dermatoscope. Use 
 for each case. Use your participant code as your **Reviewer ID**.
 
 1. Start a session with your code as the Reviewer ID.
-2. Case 1: upload the image the facilitator gives you (age 62, body site: back). Read the recommendation, then
-   record your decision.
+2. Case 1: upload the image the facilitator gives you, and enter the age and body site written on its card. Read
+   the recommendation, then record your decision.
 3. Case 2: upload the next image without an age or body site. Find out **why** the system made its
    recommendation, then record your decision.
 4. Case 3: you disagree with the recommendation for this case. Record a different decision with a reason.
