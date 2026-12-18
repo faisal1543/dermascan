@@ -1,40 +1,72 @@
 # Licences: dataset, model weights, source code (QR5 follow-up)
 
-**Status: RECOMMENDATION, 18 Dec 2026.** Nothing has been changed on Kaggle or GitHub. Items marked **CONFIRM** need
-the lecturer, or the dataset's own terms page, before any licence is assigned or sharing widened.
+**Status: RECORD OF FINDINGS, 18 Dec 2026 (revised 23:00).** Nothing has been changed on Kaggle or GitHub, and no
+licence has been assigned to our weights. Open questions are listed in section 5.
 
-## 1. What each artefact is, and its terms
+## 1. Where our HAM10000 copy came from (verified 18 Dec)
 
-| Artefact | Terms that apply | Evidence | Confidence |
-|---|---|---|---|
-| **Source code** (this repo) | MIT (`LICENSE`, © the three team members) | Repository | Certain |
-| **HAM10000 images and metadata** | Non-commercial use only, with attribution. The project docs record CC BY-NC 4.0. The Harvard Dataverse page (doi:10.7910/DVN/DBW86T) has its own Terms of Use, which must be accepted before downloading | Project docs; dataset mirrors that cite the Dataverse terms ("non-commercial use only"). The Dataverse page could not be fetched from here | **CONFIRM** the exact Dataverse terms, in particular whether they add anything to CC BY-NC (e.g. no redistribution) |
-| **Kaggle copy of HAM10000** (used for training) | Should carry the original terms. The Kaggle mirror is a third-party upload | Kaggle dataset page | Use the Dataverse terms as the authority |
-| **ImageNet-pretrained ResNet-18 backbone** (torchvision `IMAGENET1K_V1`) | Not stated as a weights licence. Torchvision's code is BSD-3-Clause, and its docs say pre-trained weights may have their own terms derived from the training data, which users must check. ImageNet's terms are non-commercial research | torchvision documentation | Uncertain; treat as non-commercial research |
-| **Our trained checkpoints** (`resnet18-baseline.pt` and the others) | No licence assigned yet (Kaggle shows "Unknown") | Kaggle settings page, checked 18 Dec | Whether trained weights are legally a derivative of their training data is unsettled. The conservative position: inherit the most restrictive input terms, i.e. non-commercial, research or educational use, with attribution to HAM10000 (and ImageNet via the backbone) |
-| **OOD gate file** (`fit_ood` .npz) | Means and covariances of HAM10000 features. Caltech 101 (CC BY 4.0) is used only to evaluate it | `data/README.md` | Same as the checkpoints |
-| **Derm Foundation** (DERM-22 baseline) | Google HAI-DEF terms. Used for comparison only; no Derm Foundation weights or embeddings are in our checkpoints | `data/README.md` | Not part of the release |
+| Item | Value |
+|---|---|
+| Source we used | Kaggle dataset **"Skin Cancer MNIST: HAM10000"**, uploader **K Scott Mader** (`kmader`), https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000 |
+| Version | **Version 2** (2.9 GB). Folders `HAM10000_images_part_1` and `HAM10000_images_part_2`, `HAM10000_metadata.csv`, `hmnist_*` CSVs and two more items. Last updated about 8 years ago, as shown on 18 Dec 2026 |
+| How it was used | Attached as an input to every training notebook. For example, `notebooks/derm14_resnet18_baseline.ipynb` says "dataset HAM10000 (kmader) attached", and `notebooks/derm22_derm_foundation.ipynb` says "Skin Cancer MNIST: HAM10000 (kmader)". Only the images and `HAM10000_metadata.csv` were used; the `hmnist_*` files were not |
+| Licence label on the Kaggle page | **CC BY-NC-SA 4.0** (the page's "License" field) |
+| Upstream source named on the Kaggle page | Harvard Dataverse, doi:10.7910/DVN/DBW86T, and the ISIC 2018 challenge |
+| Upstream licence declaration | Harvard Dataverse DBW86T, version 4 (released 2023-02-07; first published 2018-06-04). Its Terms of Use field holds the **Creative Commons Attribution-NonCommercial 4.0 International Public License (CC BY-NC 4.0)**, read through the Dataverse API (`/api/datasets/:persistentId/versions/:latest?persistentId=doi:10.7910/DVN/DBW86T`). Only the beginning of that field was read; whether anything follows the licence text is **not yet checked** |
 
-## 2. Is sharing the trained weights permitted?
+## 2. The two declarations, recorded separately
 
-- **Within the team and with the assessors, for this course.** Very likely yes. It is non-commercial and educational,
-  attribution is kept, and no images are redistributed (the checkpoints contain parameters, not images). This holds
-  unless the Dataverse terms forbid sharing derived models, which is why the terms are a **CONFIRM** item.
-- **Publicly** (a public GitHub release or a public Kaggle dataset). Not recommended now. Under CC BY-NC alone it would
-  probably be allowed with attribution and an NC notice. But the Dataverse terms and ImageNet's terms are
-  unconfirmed, and nothing requires it: the approved proposal asks for a "tagged, reproducible release", not public
-  weights.
+- **Upstream (rights holders: Tschandl, Rosendahl, Kittler; ViDIR Group, Medical University of Vienna): CC BY-NC
+  4.0.** It permits sharing and adapting for non-commercial purposes, with attribution.
+- **Kaggle mirror (uploader: K Scott Mader): CC BY-NC-SA 4.0.** It adds ShareAlike: adapted material that is
+  shared must carry the same or a compatible licence.
+- **Not established:** what authority the uploader had to choose a licence, whether the label was meant to cover
+  the original images or only the uploader's own additions (for example the `hmnist_*` CSVs), and which declaration
+  binds a user who obtained the files through Kaggle. **This record does not treat either declaration as overriding
+  the other.** Until that is resolved, the project complies with both: non-commercial use, attribution, and no
+  sharing of adapted material under terms incompatible with ShareAlike.
 
-## 3. Recommendation
+## 3. Other inputs
 
-1. **Keep the weights private.** Share them only with the team and the assessor once the terms are confirmed
-   (item 4). Do not assign a licence on Kaggle yet.
-2. **Once confirmed,** label the checkpoints in the dataset README rather than with a broad licence: "Trained on
-   HAM10000 (Tschandl et al., 2018; terms: <confirmed terms>) from an ImageNet-pretrained torchvision backbone.
-   Provided for SCSE3103 assessment and non-commercial research only. Not a medical device." If Kaggle requires a
-   licence choice, pick the one matching the confirmed dataset terms (CC BY-NC 4.0 if the Dataverse terms match it).
-3. **Source code stays MIT.** The README states that the data and the weights are not MIT.
-4. **To confirm before any access change:**
-   - (a) The project lead reads the HAM10000 Terms of Use on Harvard Dataverse and records them in `data/README.md`.
-   - (b) The lecturer confirms that sharing the trained weights privately with her for assessment is acceptable, and
-     whether the course has rules on distributing models trained on licensed data.
+| Artefact | Terms | Status |
+|---|---|---|
+| Our source code | MIT (`LICENSE`, © the three team members) | Established |
+| torchvision ResNet-18 ImageNet weights (`IMAGENET1K_V1`), our starting point | torchvision's code is BSD-3-Clause. Its docs say pre-trained weights may carry their own terms from their training data, and users must check them. ImageNet allows non-commercial research and education | No explicit weights licence found. Our use is non-commercial education |
+| Caltech 101 (OOD evaluation only) | CC BY 4.0 (`data/README.md`) | Established |
+| Derm Foundation (DERM-22 baseline only) | Google Health AI Developer Foundations terms | Not part of any release |
+
+## 4. Our trained checkpoint and ShareAlike
+
+- **Established.**
+  - The checkpoint holds learned parameters, not images.
+  - It was produced only for a non-commercial university course.
+  - Both declarations require attribution and non-commercial use.
+  - No licence has been assigned to the checkpoint.
+- **Depends on whether the checkpoint is "Adapted Material".** CC 4.0 defines that as material "derived from or
+  based upon the Licensed Material … in a manner requiring permission under the Copyright and Similar Rights held
+  by the Licensor".
+  - If it **is** adapted material, ShareAlike (under the Kaggle label) would govern any sharing of it.
+    Non-commercial and attribution would apply under both declarations.
+  - If it is **not** (for example, if the parameters are not a copyright-relevant adaptation of the images), the
+    dataset licences would not attach to it as such. Their terms would still govern the use of the images to
+    train it.
+  - Whether trained model weights are adapted material is **legally unsettled**, and the licence text does not
+    answer it.
+- **Therefore:** CC BY-NC-SA is **not** applied to the checkpoint, and **no claim is made** that sharing it,
+  privately or publicly, is permitted. It stays in the private Kaggle dataset `alfaisalkhalid/dermascan-weights-v1`
+  (owner plus one team viewer).
+
+## 5. Open questions and who can answer them
+
+| Question | Who |
+|---|---|
+| Does the course allow, or require, the trained weights to be shared privately with the lecturer for assessment? Does it have rules on models trained on licensed data? | Lecturer |
+| Does anything follow the CC BY-NC 4.0 text in the Dataverse Terms of Use? | Read the full Terms tab on Harvard Dataverse (project lead, or the next session) |
+| What did the Kaggle uploader's CC BY-NC-SA label cover, and on what authority? | Kaggle dataset owner (K Scott Mader), via the dataset's discussion page |
+| May trained weights be shared, and under which licence? | HAM10000 rights holders: Philipp Tschandl (corresponding author, ViDIR, Medical University of Vienna) |
+
+Until these are answered:
+- the checkpoint stays private;
+- no access change is made;
+- no licence is assigned;
+- the release relies on the SHA-256 identification and private storage described in `qr5-weights.md`.
