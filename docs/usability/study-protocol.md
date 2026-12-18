@@ -1,7 +1,7 @@
 # O4 usability study protocol (DERM-31, DERM-34)
 
-**Status: DRAFT. No participant may be contacted or recruited, and no data collected, until the approvals in
-section 8 are recorded.** Prepared 18 Dec 2026 for Maged Al-Shami (owner of DERM-31 and DERM-34).
+**Status: DRAFT. Ethics review: not required (project lead, 18 Dec 2026). Recruitment may start once the team
+approves this protocol and picks the six session images (section 8).** Prepared 18 Dec 2026 for Maged Al-Shami (owner of DERM-31 and DERM-34).
 
 ## 1. Aim and what the study can show
 
@@ -85,7 +85,7 @@ video.
 
 | Approval | Who | Status |
 |---|---|---|
-| Whether this course study needs formal ethics review, or only the lecturer's or supervisor's approval (project brief, Section 8) | Lecturer or supervisor | **Not yet asked: open** |
+| Whether this course study needs formal ethics review (project brief, Section 8) | Project lead | **Decided 18 Dec 2026: not required** (project lead, from the course requirements as he recalls them; the brief was not re-checked). Informed consent and anonymous responses stay, as the proposal commits |
 | Approval of this protocol and the participant pack | Project lead and the team | Draft |
 | The six session images chosen from validation | Team | Not chosen |
 
