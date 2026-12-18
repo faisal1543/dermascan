@@ -60,8 +60,31 @@ def test_gaps_skip_ineligible_groups_and_unknown():
     ba = out["balanced_accuracy_7class"]
     assert ba["eligible_groups"] == ["a", "b"] and "tiny" in ba["excluded_groups"]
     assert "unknown" not in ba["eligible_groups"] + ba["excluded_groups"]
-    assert ba["signed_difference"]["definition"] == "a minus b"
+    assert [p["definition"] for p in ba["pairwise_signed"]] == ["a minus b"]
+    assert "descriptive only" in ba["abs_range_note"] and "abs_range_ci95_points" in ba
     assert half > 0
+
+
+def test_three_groups_get_every_pairwise_difference():
+    y = np.repeat(np.arange(len(CLASSES)), 30)
+    pred = y.copy()
+    lesions = np.arange(len(y)).astype(str)
+    groups = {g: (np.arange(i, len(y), 3), None) for i, g in enumerate("abc")}
+    groups = {g: (idx, Boot(lesions[idx], n_boot=20)) for g, (idx, _) in groups.items()}
+    ba = group_gaps(y, _probs(pred), pred, groups, lesions)["balanced_accuracy_7class"]
+    assert [p["definition"] for p in ba["pairwise_signed"]] == ["a minus b", "a minus c", "b minus c"]
+
+
+def test_small_melanoma_groups_are_flagged_and_lesion_level_counts_lesions():
+    y = np.array([MEL, MEL, MEL, NV, NV])
+    pred = np.array([MEL, NV, NV, NV, NV])
+    lesions = np.array(["L1", "L1", "L2", "L3", "L4"])  # L1 has two images, one caught
+    res = evaluate(y, _probs(pred), pred, None, full=False, lesions=lesions)
+    assert "too small" in res["melanoma_count_flag"]
+    assert res["melanoma_sensitivity"]["num"] == 1 and res["melanoma_sensitivity"]["den"] == 3
+    lv = res["melanoma_sensitivity_lesion_level"]
+    assert (lv["num"], lv["den"]) == (1, 2)
+    assert "ece_melanoma_one_vs_rest_15bins" in res
 
 
 def test_load_refuses_rows_outside_validation(tmp_path):

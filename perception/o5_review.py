@@ -36,6 +36,7 @@ K = len(CLASSES)
 MEL = CLASSES.index("mel")
 MAL_IDX = [CLASSES.index(c) for c in MALIGNANT]
 MIN_CLASS_N, MIN_MEL_N, MIN_ECE_N = 5, 10, 100
+MIN_MEL_FLAG = 5  # set by the project lead, 18 Dec 2026
 N_BOOT, SEED = 2000, 42
 AGE_BANDS = ["<30", "30-59", "60+", "unknown"]
 
@@ -121,7 +122,7 @@ def ci(values) -> list | None:
 
 
 # ------------------------------------------------------------------ evaluation of one set of rows
-def evaluate(y, probs, pred, idx_boot: Boot | None, full: bool) -> dict:
+def evaluate(y, probs, pred, idx_boot: Boot | None, full: bool, lesions=None) -> dict:
     cm = confusion(y, pred)
     n = cm.sum(axis=1)
     counts = {c: int(n[i]) for i, c in enumerate(CLASSES)}
@@ -153,6 +154,14 @@ def evaluate(y, probs, pred, idx_boot: Boot | None, full: bool) -> dict:
     out["brier_multiclass"] = r4(brier_multiclass(probs, y))
     out["brier_melanoma_binary"] = r4(float(((probs[:, MEL] - is_mel) ** 2).mean()))
     out["auroc_melanoma_p_mel"] = r4(auroc(probs[:, MEL], is_mel))
+    out["ece_melanoma_one_vs_rest_15bins"] = r4(classwise_ece(probs[:, MEL], is_mel))
+    n_mel = int(is_mel.sum())
+    out["melanoma_count_flag"] = ("no melanomas" if n_mel == 0 else
+                                  f"fewer than {MIN_MEL_FLAG} melanomas: too small for comparative interpretation"
+                                  if n_mel < MIN_MEL_FLAG else None)
+    if lesions is not None and n_mel:
+        hit = pd.Series(pred_mel[is_mel]).groupby(np.asarray(lesions)[is_mel]).any()
+        out["melanoma_sensitivity_lesion_level"] = prop(int(hit.sum()), int(len(hit)))
     if full:
         out["confusion_matrix_rows_true_cols_pred"] = cm.tolist()
         pc = {}
@@ -236,7 +245,7 @@ def build(folder: Path, selection_json: Path | None = None) -> dict:
         thresholds[name] = {"recomputed_from_csv": r4(t),
                             "selection_json": sel.get(sel_key.get(name, ""), {}).get("threshold"),
                             "selection_json_balanced_accuracy": r4(sel.get(sel_key.get(name, ""), {}).get("balanced_accuracy"))}
-        ov = evaluate(y, probs, pred, boot_all, full=True)
+        ov = evaluate(y, probs, pred, boot_all, full=True, lesions=lesions)
         ov["n_lesions"] = int(len(np.unique(lesions)))
         am = probs.argmax(1)
         ov["argmax_operating_point"] = {"balanced_accuracy_7class": r4(ba_from_cm(confusion(y, am))),
@@ -248,7 +257,7 @@ def build(folder: Path, selection_json: Path | None = None) -> dict:
             subgroup[name][a] = {}
             for g, (idx, bt) in gs.items():
                 yy, pp, pr = y[idx], probs[idx], pred[idx]
-                res = evaluate(yy, pp, pr, bt if a != "diagnosis" else None, full=False)
+                res = evaluate(yy, pp, pr, bt if a != "diagnosis" else None, full=False, lesions=lesions[idx])
                 res["n_lesions"] = int(len(np.unique(lesions[idx])))
                 if a == "diagnosis":  # single true class: report call rates, not BA
                     for k in ("balanced_accuracy_7class", "balanced_accuracy_7class_reason", "malignant_vs_benign_balanced_accuracy",
@@ -258,22 +267,28 @@ def build(folder: Path, selection_json: Path | None = None) -> dict:
                     res["predicted_class_distribution"] = {c: int((pr == i).sum()) for i, c in enumerate(CLASSES)}
                 subgroup[name][a][g] = res
             if a in ("age_band", "sex", "body_site"):
-                gaps[name][a] = group_gaps(y, probs, pred, gs)
+                gaps[name][a] = group_gaps(y, probs, pred, gs, lesions)
     return {"thresholds": thresholds, "checks": checks, "overall": overall, "subgroup": subgroup, "gaps": gaps,
             "group_sizes": {a: {g: {"n_images": int(len(idx)), "n_lesions": int(len(np.unique(lesions[idx]))),
                                     "class_counts": {c: int((y[idx] == i).sum()) for i, c in enumerate(CLASSES)}}
                                 for g, (idx, _) in gs.items()} for a, gs in groups.items()}}
 
 
-def group_gaps(y, probs, pred, gs) -> dict:
-    """Largest minus smallest across eligible groups ('unknown' excluded), with a bootstrap CI of that range.
-    Groups are resampled independently (each by its own lesions)."""
+def group_gaps(y, probs, pred, gs, lesions=None) -> dict:
+    """Between-group comparisons across eligible groups ('unknown' excluded).
+
+    Two different things are reported and must not be confused:
+      - abs_range: largest minus smallest value, with a bootstrap CI of that range. DESCRIPTIVE only (the range
+        of a bootstrap sample is biased upward), never used as evidence of a disparity.
+      - pairwise_signed: for every pair of eligible groups, first minus second (alphabetical), with a bootstrap
+        CI. Use these for direction and for whether the data support a difference. No multiple-comparison
+        correction is applied.
+    Groups are resampled independently, each by its own lesions, with the same resamples for every metric."""
     known = {g: v for g, v in gs.items() if g != "unknown"}
 
     def metric_ba(idx):
         cm = confusion(y[idx], pred[idx])
-        n = cm.sum(1)
-        return ba_from_cm(cm) if (n >= MIN_CLASS_N).all() else None
+        return ba_from_cm(cm) if (cm.sum(1) >= MIN_CLASS_N).all() else None
 
     def metric_mel(idx):
         m = y[idx] == MEL
@@ -281,6 +296,9 @@ def group_gaps(y, probs, pred, gs) -> dict:
 
     def metric_ece(idx):
         return expected_calibration_error(probs[idx], y[idx]) if len(idx) >= MIN_ECE_N else None
+
+    def metric_mel_ece(idx):
+        return classwise_ece(probs[idx, MEL], y[idx] == MEL) if len(idx) >= MIN_ECE_N else None
 
     def metric_malba(idx):
         mal = np.isin(y[idx], MAL_IDX)
@@ -294,37 +312,63 @@ def group_gaps(y, probs, pred, gs) -> dict:
             ("balanced_accuracy_7class", metric_ba, f"groups with every class >= {MIN_CLASS_N} images"),
             ("melanoma_sensitivity", metric_mel, f"groups with >= {MIN_MEL_N} melanomas"),
             ("malignant_vs_benign_balanced_accuracy", metric_malba, f"groups with >= {MIN_MEL_N} malignant and benign images"),
-            ("ece_top_label", metric_ece, f"groups with >= {MIN_ECE_N} images")):
+            ("ece_top_label", metric_ece, f"groups with >= {MIN_ECE_N} images"),
+            ("ece_melanoma_one_vs_rest", metric_mel_ece, f"groups with >= {MIN_ECE_N} images")):
         vals = {g: fn(idx) for g, (idx, _) in known.items()}
         elig = {g: v for g, v in vals.items() if v is not None}
         entry = {"eligibility_rule": rule, "eligible_groups": sorted(elig), "excluded_groups": sorted(set(vals) - set(elig))}
         if len(elig) < 2:
             entry |= {"gap_points": None, "reason": "fewer than two eligible groups"}
-        else:
-            hi_g, lo_g = max(elig, key=elig.get), min(elig, key=elig.get)
-            gap = elig[hi_g] - elig[lo_g]
-            n_b = min(len(known[g][1].samples) for g in elig)
-            boots = []
-            for b in range(n_b):
-                bv = [fn(known[g][0][known[g][1].samples[b]]) for g in elig]
-                bv = [v for v in bv if v is not None]
-                boots.append(max(bv) - min(bv) if len(bv) >= 2 else np.nan)
-            entry |= {"highest": {"group": hi_g, "value": r4(elig[hi_g])}, "lowest": {"group": lo_g, "value": r4(elig[lo_g])},
-                      "gap_points": r4(100 * gap), "gap_ci95_points": [r4(100 * v) for v in ci(boots)],
-                      "ci_method": "lesion-grouped bootstrap (2000), groups resampled independently, statistic = max - min",
-                      "note": "the bootstrap of a max-minus-min range is biased upward; a CI lower bound above 0 is weak evidence of a real gap"}
-            if len(elig) == 2:
-                (g1, v1), (g2, v2) = sorted(elig.items())
-                d = []
-                for b in range(n_b):
-                    a1 = fn(known[g1][0][known[g1][1].samples[b]])
-                    a2 = fn(known[g2][0][known[g2][1].samples[b]])
-                    d.append(a1 - a2 if a1 is not None and a2 is not None else np.nan)
-                entry["signed_difference"] = {"definition": f"{g1} minus {g2}", "points": r4(100 * (v1 - v2)),
-                                              "ci95_points": [r4(100 * x) for x in ci(d)],
-                                              "excludes_zero": bool(ci(d)[0] > 0 or ci(d)[1] < 0)}
-            entry["all_group_values"] = {g: r4(v) for g, v in elig.items()}
+            out[label] = entry
+            continue
+        n_b = min(len(known[g][1].samples) for g in elig)
+        boot = {g: np.array([(lambda v: np.nan if v is None else v)(fn(known[g][0][known[g][1].samples[b]]))
+                             for b in range(n_b)]) for g in elig}
+        hi_g, lo_g = max(elig, key=elig.get), min(elig, key=elig.get)
+        stacked = np.vstack([boot[g] for g in elig])
+        enough = np.isnan(stacked).sum(0) <= len(elig) - 2
+        ranges = np.full(stacked.shape[1], np.nan)
+        if enough.any():
+            ranges[enough] = np.nanmax(stacked[:, enough], 0) - np.nanmin(stacked[:, enough], 0)
+        entry |= {"highest": {"group": hi_g, "value": r4(elig[hi_g])}, "lowest": {"group": lo_g, "value": r4(elig[lo_g])},
+                  "abs_range_points": r4(100 * (elig[hi_g] - elig[lo_g])),
+                  "abs_range_ci95_points": [r4(100 * v) for v in ci(ranges)],
+                  "abs_range_note": "descriptive only: the bootstrap range is biased upward; not evidence of a disparity",
+                  "all_group_values": {g: r4(v) for g, v in elig.items()}}
+        pairs = []
+        names = sorted(elig)
+        for i, g1 in enumerate(names):
+            for g2 in names[i + 1:]:
+                c = ci(boot[g1] - boot[g2])
+                pairs.append({"definition": f"{g1} minus {g2}", "points": r4(100 * (elig[g1] - elig[g2])),
+                              "ci95_points": [r4(100 * v) for v in c], "ci_excludes_zero": bool(c[0] > 0 or c[1] < 0)})
+        entry["pairwise_signed"] = pairs
         out[label] = entry
+    if lesions is not None:  # lesion-level melanoma sensitivity: a melanoma lesion is caught if any image is
+        hits = {}
+        for g, (idx, _) in known.items():
+            m = y[idx] == MEL
+            if m.any():
+                h = pd.Series(pred[idx][m] == MEL).groupby(lesions[idx][m]).any().to_numpy()
+                if len(h) >= MIN_MEL_N:
+                    hits[g] = h
+        entry = {"eligibility_rule": f"groups with >= {MIN_MEL_N} melanoma lesions", "eligible_groups": sorted(hits)}
+        if len(hits) >= 2:
+            rng = np.random.default_rng(SEED)
+            boot = {g: np.array([rng.choice(h, len(h)).mean() for _ in range(N_BOOT)]) for g, h in hits.items()}
+            names = sorted(hits)
+            entry["values"] = {g: [int(h.sum()), int(len(h)), r4(h.mean())] for g, h in hits.items()}
+            entry["pairwise_signed"] = []
+            for i, g1 in enumerate(names):
+                for g2 in names[i + 1:]:
+                    c = ci(boot[g1] - boot[g2])
+                    entry["pairwise_signed"].append({"definition": f"{g1} minus {g2}",
+                                                     "points": r4(100 * (hits[g1].mean() - hits[g2].mean())),
+                                                     "ci95_points": [r4(100 * v) for v in c],
+                                                     "ci_excludes_zero": bool(c[0] > 0 or c[1] < 0)})
+        else:
+            entry["reason"] = "fewer than two eligible groups"
+        out["melanoma_sensitivity_lesion_level"] = entry
     return out
 
 
