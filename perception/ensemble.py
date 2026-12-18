@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from perception.calibration import softmax
+from perception.imageio import decode_rgb
 from perception.labels import CLASSES
 
 TTA_MODES = ("none", "flip4", "dihedral8")
@@ -60,6 +61,9 @@ def load_spec(path: str | Path) -> dict:
             raise ValueError(f"member needs name, checkpoint and temperature: {m}")
         ckpt = Path(m["checkpoint"])
         m["checkpoint"] = str(ckpt if ckpt.is_absolute() else base / ckpt)
+    if spec.get("ood"):  # optional OodGate .npz from perception/fit_ood.py (DERM-28)
+        ood = Path(spec["ood"])
+        spec["ood"] = str(ood if ood.is_absolute() else base / ood)
     names = [m["name"] for m in spec["members"]]
     spec.setdefault("gradcam_member", names[0])
     if spec["gradcam_member"] not in names:
@@ -98,6 +102,21 @@ class EnsemblePredictor:
         self.tta = spec["tta"]
         self.members = [(m, load_for_inference(m["checkpoint"], device=device)) for m in spec["members"]]
         self.gradcam = dict((m["name"], p) for m, p in self.members)[spec["gradcam_member"]]
+        if spec.get("ood"):  # the OOD check scores the Grad-CAM member's features (fit_ood fits the same)
+            from perception.ood import OodGate
+            self.gradcam.ood = OodGate.load(spec["ood"])
+        self._single = self._single_pass_ok(spec, self.members)
+        if self._single:  # one model, no TTA: the Grad-CAM pass alone gives the scored probabilities
+            self.members[0][1].temperature = float(spec["members"][0]["temperature"])
+
+    @staticmethod
+    def _single_pass_ok(spec: dict, members) -> bool:
+        """True when one forward pass is enough: one member, no TTA and ensemble temperature 1.
+
+        Then member_probs + combine reduce to softmax(logits / T_member), which is exactly what the
+        member's own Predictor.c1 computes when its temperature is set to T_member. Saves a second
+        forward pass per case (O6; PR #20 review)."""
+        return len(members) == 1 and spec["tta"] == "none" and float(spec["ensemble_temperature"]) == 1.0
 
     def _views(self, x):
         torch = self.torch
@@ -110,14 +129,14 @@ class EnsemblePredictor:
 
     def c1(self, image: bytes, image_sha256: str | None = None) -> dict:
         import hashlib
-        import io
 
-        from PIL import Image
-
-        torch = self.torch
         image_sha256 = image_sha256 or hashlib.sha256(image).hexdigest()
-        with Image.open(io.BytesIO(image)) as img:
-            rgb = img.convert("RGB")
+        source = {"heatmap_source": self.spec["gradcam_member"]}
+        if self._single:
+            return self.gradcam.c1(image, image_sha256, heatmap=True) | source | {
+                "model_version": self.model_version}
+        torch = self.torch
+        rgb = decode_rgb(image)
         member_p = []
         with torch.no_grad():
             for m, pred in self.members:
@@ -129,7 +148,7 @@ class EnsemblePredictor:
         base = self.gradcam.c1(image, image_sha256, heatmap=True)  # heatmap from the chosen member
         p = {c: round(float(v), 6) for c, v in zip(CLASSES, probs)}
         q = np.clip(probs, 1e-12, 1)
-        return base | {
+        return base | source | {
             "probs": p,
             "p_malignant": round(p["mel"] + p["bcc"] + p["akiec"], 4),
             "entropy": round(float(-(q * np.log(q)).sum() / np.log(len(CLASSES))), 4),
