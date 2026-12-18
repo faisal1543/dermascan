@@ -41,5 +41,7 @@ commit ba25b41 of `perception/derm_foundation.py`). **Validation only; the test 
 ## Files
 
 - `comparison.md`: the run's full output (table, bootstraps, per class).
-- `result.json` and `val_predictions.csv` (calibrated validation C1 CSV) are in the Kaggle version output
-  `derm22_results.zip` and are added when downloaded.
+- `result.json` (incl. the CV balanced accuracy for each C) and `val_predictions.csv` (calibrated validation C1
+  CSV) stay in the Kaggle output of Version 2, `derm22_results.zip`
+  (https://www.kaggle.com/code/alfaisalkhalid/derm-22-derm-foundation-linear-probe/output). They are not committed
+  because Derm Foundation is not used downstream; every number above comes from that run's log.
