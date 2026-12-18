@@ -35,6 +35,14 @@ def test_card_names_the_model_and_its_limits():
         assert needed in md, needed
 
 
+def test_card_states_unapproved_items_and_perception_limit_without_claiming_a_pass():
+    md = CARD_PATH.read_text()
+    for needed in ("perception limitation", "cannot reliably compensate", "pending formal approval",
+                   "proposed, not active", "not met", "image level", "lesion level", "0.418356"):
+        assert needed in md, needed
+    assert "O2 is met" not in md and "meets O2" not in md
+
+
 def test_model_card_page_is_served_and_matches_the_markdown(tmp_path):
     r = client(described_version(), tmp_path).get("/model-card")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")

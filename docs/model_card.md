@@ -27,6 +27,8 @@ Card describes model_version: `cnn-resnet18-baseline-none-v1`
 - **Users:** clinicians (primary-care doctors). Every recommendation is confirmed or overridden by a named
   reviewer and logged.
 - **Not a diagnosis.** The output is a recommendation for a clinician to review.
+- **Intended input:** one dermoscopic image of a single skin lesion (JPEG or PNG, up to 10 MB), with optional age
+  and body site. A missing age or site never lowers the urgency.
 
 ## 3. Out of scope
 
@@ -53,8 +55,10 @@ Card describes model_version: `cnn-resnet18-baseline-none-v1`
 
 - Validation split, 1,503 images and 1,122 lesions. Image-level metrics; 95% CIs by Wilson score
   (proportions) or a lesion-grouped bootstrap with 2,000 resamples (balanced accuracy, ECE, AUROC).
-- **Operating point:** melanoma is predicted when P(mel) ≥ 0.4184, the largest threshold giving validation
-  melanoma recall ≥ 0.80 (pre-registered); otherwise the most likely other class. In the application, urgency
+- **Operating point:** melanoma is predicted when P(mel) ≥ 0.418356, the largest threshold giving validation
+  melanoma recall ≥ 0.80 (pre-registered); otherwise the most likely other class. `selection.json` shows it
+  rounded to 0.4184. That rounded value would lose one melanoma (recall 0.795), so the unrounded value is the
+  frozen one (DERM-32 protocol). In the application, urgency
   comes from the fuzzy layer, not from this threshold.
 - The same validation images chose the training epoch, the temperature, the threshold and the model, so every
   figure below is optimistic.
@@ -102,9 +106,16 @@ temperature cannot remove a per-class bias.
   values. They are valid only for this model and temperature, and must be re-tuned if either changes.
 - The melanoma percentage on the review screen overstates the chance of melanoma. It should be read as a model
   score, not as a probability.
-- With the current, untuned rules (`fuzzy-v0.1-draft`): 84.3% of validation melanomas urgent (target ≥ 85%),
-  95.9% of malignant lesions urgent or routine (target ≥ 95%), 16.0% of benign lesions urgent, 11 melanomas left
-  at monitor.
+- With the current, untuned rules (`fuzzy-v0.1-draft`), validation, **image level**: 84.3% of melanoma images
+  urgent (140/166; target ≥ 85%), 95.9% of malignant images urgent or routine (281/293; target ≥ 95%), 16.0% of
+  benign images urgent (194/1,210), 11 melanoma images left at monitor.
+- The same, **lesion level**, counting a lesion only if all its images qualify: 75/92 melanoma lesions urgent
+  (81.5%) and 165/176 malignant lesions referred (93.8%). This is the primary O2 definition the project lead
+  proposed on 18 Dec. It is **pending formal approval**, and on it O2 is **not met** on validation.
+- A rule change for this model (DERM-27 Option B, melanoma terms −0.075) is **proposed, not active**. On
+  validation it sends 89.2% of melanoma images urgent, an optimistic figure because B was chosen on the same data.
+  The nested validation expectation is about 87%, with benign images urgent rising to 19.6%. Neither is a test
+  result (`docs/decisions/derm27-option-b.md`).
 - Recalibration methods that correct P(mel) (bias correction or vector scaling) bring melanoma ECE to
   0.017–0.040 but lower balanced accuracy to 0.68–0.73; they are not used, because temperature scaling is the
   pre-registered method (`docs/decisions/o5-and-model-investigation.md`).
@@ -139,8 +150,13 @@ temperature cannot remove a per-class bias.
 
 ## 9. Known failure modes
 
-- Melanomas called benign with high confidence: in DERM-15, 10 of the 26 melanomas not sent urgent had a
-  confident benign prediction, which no rule can correct.
+- **Malignant lesions the CNN calls benign (a perception limitation).** With the current rules, 12 malignant
+  validation images (11 melanoma, 1 akiec, from 11 lesions) are left at monitor. The CNN gives every one of them a
+  benign top class (nevus 5, benign keratosis 4, dermatofibroma 2, vascular 1). Ten have P(malignant) ≤ 0.16, and
+  840 of the 1,210 benign images score at or below the highest of them (0.236).
+- **The reasoning layer cannot reliably compensate.** The fuzzy rules see only these probabilities. Shifting the
+  malignancy rules gained nothing on held-out data and referred more benign lesions, and no melanoma-rule shift
+  moves the 11 melanoma images. Only a better perception model can catch them.
 - Benign keratoses are often confused with other classes (recall 0.521).
 - Inflated P(mel) (section 7) raises false melanoma calls: melanoma precision 0.422 at the operating point.
 - Small classes (df 18, vasc 21 validation images) have very wide uncertainty.
@@ -168,8 +184,13 @@ temperature cannot remove a per-class bias.
 ## 12. Validation limitations and pending results
 
 - Validation figures are optimistic and are not the O1, O2 or O5 results.
-- Pending: sealed test run (DERM-32, after the freeze), fuzzy-rule tuning for this model (DERM-27), out-of-scope
-  gate thresholds (DERM-28), O6 latency to the stated criterion, final decision on the served model.
+- **Awaiting formal approval:** DERM-27 Option B (proposed rule change), the lesion-level O2 definition, the
+  DERM-32 test protocol, and final confirmation of this model before the 3 Jan freeze.
+- **Pending work:** sealed test run (DERM-32, after the freeze and approval), out-of-scope gate thresholds for this
+  model (DERM-28), and O6 latency to the stated criterion.
+- **Cannot currently be evaluated:** fairness by skin tone (not recorded), seven-class balanced accuracy for the
+  under-30 and 60+ age bands (too few images of some classes), and performance on other dermatoscopes or
+  populations.
 
 ## 13. Provenance and versioning
 
@@ -182,4 +203,4 @@ temperature cannot remove a per-class bias.
 | Rules | `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) |
 | Split | `splits/splits.csv` (SHA-256 checked in CI) |
 
-Card version 0.1, 18 Dec 2026.
+Card version 0.2, 18 Dec 2026 (0.1 → 0.2: intended input, unrounded operating point, image and lesion O2 figures, proposed DERM-27 change, perception limitation, approvals pending).
