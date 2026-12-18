@@ -2,7 +2,7 @@
 
 1,503 images, 1,122 lesions. Predictions: `results/derm53_calibration/val_predictions_resnet18-baseline-none.csv` (SHA-256 99547c6bc370). Rules: fuzzy-v0.1-draft. Melanoma operating point P(mel) >= 0.418356.
 
-**O2 primary definition: lesion_all_images (PROPOSED).** It is a proposal, not an approved requirement change; the other two counts are supplementary.
+**O2 primary definition: lesion_all_images (APPROVED).** Approved.
 
 | O2 criterion | Image level | Lesion level, any image | Lesion level, all images | Target |
 |---|---|---|---|---|
@@ -18,16 +18,3 @@
 **O5.** Top-label ECE (15 bins, assessed images): 0.0306.
 
 No target is declared met from this file alone: read each figure with its CI and the protocol.
-
-## Reproduce
-
-```
-python -m evaluation.score --split val \
-    --predictions results/derm53_calibration/val_predictions_resnet18-baseline-none.csv \
-    --out results/derm32_dry_run --mel-threshold 0.418356 --rules reasoning/rules/rules_v1.json
-```
-
-The input CSV comes with PR #19 (DERM-53). This dry run covers the scoring stage only. The offline CSV has no
-out-of-scope gate, so every image is "assessed". The live-path dry run (`evaluation.predict`) still has to run on
-the demo laptop or Kaggle once the gate is fitted (protocol section 2, step 2). Validation only; the test split was
-not read.

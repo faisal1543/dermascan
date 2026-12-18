@@ -146,6 +146,13 @@ def o2(df: pd.DataFrame, definition: dict) -> dict:
         mask = df["dx"].isin(crit["classes"])
         hit = f["urgent"] if crit["positive_urgency"] == ["urgent"] else f["referred"]
         counts = count_three_ways(hit, df["lesion_id"], mask)
+        refused = (df["status"] == "cannot_assess") & mask
+        counts["refused_images_counted_as_" + ("urgent" if crit["positive_urgency"] == ["urgent"] else "referred")] = \
+            int((refused & hit).sum())
+        counts["refused_images"] = int(refused.sum())
+        counts["lesions_with_a_refused_image"] = int(df.loc[refused, "lesion_id"].nunique())
+        assessed = mask & (df["status"] == "assessed")
+        counts["assessed_images_only"] = wilson(hit[assessed].sum(), assessed.sum())  # secondary, never the headline
         primary = counts[definition["primary"]]
         res[name] = counts | {
             "target": crit["target"],

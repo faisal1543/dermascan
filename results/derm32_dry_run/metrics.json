@@ -6,8 +6,8 @@
     "mel_threshold": 0.418356,
     "rules_version": "fuzzy-v0.1-draft",
     "o2_primary": "lesion_all_images",
-    "o2_status": "PROPOSED",
-    "o2_definition_sha256": "e1bc0732ee58cfc6e218f7bc22dd4f08763378facadf716d186e9a84c962f2ea"
+    "o2_status": "APPROVED",
+    "o2_definition_sha256": "ba4266b0dab1c28443582842c7a91c6a6d3c3553a91ad82c2f5fb900d8533fd4"
   },
   "images": 1503,
   "lesions": 1122,
@@ -505,9 +505,21 @@
           0.8813
         ]
       },
+      "refused_images_counted_as_urgent": 0,
+      "refused_images": 0,
+      "lesions_with_a_refused_image": 0,
+      "assessed_images_only": {
+        "k": 140,
+        "n": 166,
+        "rate": 0.8434,
+        "ci95": [
+          0.7804,
+          0.8908
+        ]
+      },
       "target": 0.85,
       "primary": "lesion_all_images",
-      "primary_definition_status": "PROPOSED",
+      "primary_definition_status": "APPROVED",
       "primary_point_meets_target": false,
       "primary_ci_lower_meets_target": false
     },
@@ -539,9 +551,21 @@
           0.9647
         ]
       },
+      "refused_images_counted_as_referred": 0,
+      "refused_images": 0,
+      "lesions_with_a_refused_image": 0,
+      "assessed_images_only": {
+        "k": 281,
+        "n": 293,
+        "rate": 0.959,
+        "ci95": [
+          0.9298,
+          0.9764
+        ]
+      },
       "target": 0.95,
       "primary": "lesion_all_images",
-      "primary_definition_status": "PROPOSED",
+      "primary_definition_status": "APPROVED",
       "primary_point_meets_target": false,
       "primary_ci_lower_meets_target": false
     },

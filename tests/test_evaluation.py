@@ -120,7 +120,10 @@ def test_lesion_any_versus_all_and_refusal_rules(toy):
     mal = res["malignant_referred"]
     assert (mal["image"]["k"], mal["image"]["n"]) == (4, 5)           # m1a, m1b, m2 (refused = referred), b1
     assert (mal["lesion_all_images"]["k"], mal["lesion_all_images"]["n"]) == (3, 4)  # L3 is missing
-    assert mel["primary_definition_status"] == "PROPOSED"
+    assert mel["primary_definition_status"] == "APPROVED"
+    assert mel["refused_images"] == 1 and mel["refused_images_counted_as_urgent"] == 0   # m2 refused: never urgent
+    assert mal["refused_images"] == 1 and mal["refused_images_counted_as_referred"] == 1  # but referred
+    assert mal["assessed_images_only"]["n"] == 3                                          # m1a, m1b, b1
     assert res["benign_urgent"]["lesion_any_image"]["k"] == 1 and res["benign_urgent"]["lesion_all_images"]["k"] == 0
 
 
