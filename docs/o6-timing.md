@@ -19,6 +19,7 @@ as O6.
 
    ```
    set DERMASCAN_ENSEMBLE=weights\single-resnet18-baseline-none.json
+   set DERMASCAN_THREADS=6
    python scripts\time_o6.py --images <HAM10000 images folder> --out results\o6\demo-laptop.json --note "plugged in, best performance, apps closed"
    ```
 
@@ -28,7 +29,7 @@ as O6.
 
 - **Results.** Median, p90, p95, maximum and mean over the 50 images, plus each raw time, the cold start (app
   creation and model load) and three warm-up requests. Warm-up requests are not counted in the 50.
-- **Machine.** OS, processor, logical CPUs, Python, torch version and threads, and whether CUDA is available. It
+- **Machine.** OS, processor, logical CPUs, Python, torch version and threads (set by `DERMASCAN_THREADS`; 6 was fastest on this laptop), and whether CUDA is available. It
   should be false: O6 is a CPU criterion.
 - **Provenance.** Git commit, spec SHA-256, the image list's SHA-256, and your note on power settings.
 
