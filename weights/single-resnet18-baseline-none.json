@@ -1,0 +1,15 @@
+{
+  "model_version": "cnn-resnet18-baseline-none-v1",
+  "tta": "none",
+  "ensemble_temperature": 1.0,
+  "mel_threshold_validation": 0.4184,
+  "gradcam_member": "resnet18-baseline",
+  "members": [
+    {
+      "name": "resnet18-baseline",
+      "checkpoint": "resnet18-baseline.pt",
+      "temperature": 1.4213
+    }
+  ],
+  "source": "perception.select_model candidate resnet18-baseline|none; single model, so the ensemble temperature is 1"
+}
