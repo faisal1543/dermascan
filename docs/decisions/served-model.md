@@ -1,6 +1,6 @@
 # Decision record: the served perception model (DERM-26 / DERM-28)
 
-**Status: PROVISIONAL DECISION, 18 Dec 2026: ResNet-18 baseline, no TTA, under rule 5 (project lead). Final confirmation before the 3 Jan freeze.** Validation data only; the test
+**Status: 18 Dec 2026, 22:20 SGT — the project lead supports ResNet-18 baseline (no TTA) as the FINAL selection under the existing rule (rule 5), subject to the project's formal approval process (team sign-off before the 3 Jan freeze). Maged agreed on DERM-28 (18 Dec).** Validation data only; the test
 split has not been read. Once decided, record the outcome in `docs/CHANGELOG.md` and update the status here.
 
 ## 1. Why a decision is needed
