@@ -143,7 +143,13 @@ balanced-accuracy gap ≤ 5 points across sex and age bands, larger gaps explain
    no partial or re-banded BA substituted.
 5. **Supplementary subgroup measures:** melanoma sensitivity (image and lesion level), malignant-vs-benign balanced
    accuracy, top-label and melanoma ECE, all with CIs, reported as descriptive evidence.
-6. **How "gap ≤ 5 points" is judged:** point estimate with its signed CI shown; a disparity is described as
-   "supported" only when the signed CI excludes 0 at both image and lesion level, and never as proof of bias.
+6. **How "gap ≤ 5 points" is judged** (two separate questions):
+   - *Is there evidence of a difference?* The signed 95% CI excludes 0.
+   - *Is there evidence the gap is within tolerance?* The signed 95% CI lies entirely within −5 to +5 points
+     (conservative; the usual two one-sided tests at 5% would use the 90% CI).
+   - A CI that includes 0 but extends beyond ±5 is inconclusive. O5's gap requirement is met only when the CI is
+     within ±5; a point estimate within 5 points with a wider CI is reported as "not demonstrated".
+   - Image-level and lesion-level results are reported separately. No supported difference at either level does
+     not establish that no disparity exists, and no single result is called proof of bias.
 7. **Which ECE is the O5 measure:** top-label (15 bins), with melanoma one-vs-rest ECE as supporting evidence.
 8. **Cannot-assess images on test:** how out-of-scope refusals count in O1, O2 and subgroup metrics.
