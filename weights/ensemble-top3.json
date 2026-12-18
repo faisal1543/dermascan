@@ -1,0 +1,25 @@
+{
+  "model_version": "cnn-ensemble-top3-v1",
+  "tta": "dihedral8",
+  "ensemble_temperature": 0.7454,
+  "mel_threshold_validation": 0.3602,
+  "gradcam_member": "resnet18-384",
+  "members": [
+    {
+      "name": "resnet18-384",
+      "checkpoint": "resnet18-384.pt",
+      "temperature": 1.2926
+    },
+    {
+      "name": "convnext-tiny-384",
+      "checkpoint": "convnext-tiny-384.pt",
+      "temperature": 1.5267
+    },
+    {
+      "name": "resnet18-baseline",
+      "checkpoint": "resnet18-baseline.pt",
+      "temperature": 1.2938
+    }
+  ],
+  "source": "perception.select_model candidate ensemble-top3|dihedral8; weights in weights"
+}
