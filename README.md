@@ -120,6 +120,6 @@ python -m perception.check_images --images /kaggle/input --splits splits/splits.
 
 ## Licence
 
-Code: MIT (see `LICENSE`). The HAM10000 data (CC BY-NC 4.0), Google's Derm Foundation model
+Code: MIT (see `LICENSE`). The HAM10000 data (Kaggle copy labelled CC BY-NC-SA 4.0; upstream Harvard Dataverse CC BY-NC 4.0; see `docs/decisions/licensing.md`), Google's Derm Foundation model
 (Health AI Developer Foundations terms) and any weights trained on HAM10000 keep their own terms
 and are not redistributed here.
