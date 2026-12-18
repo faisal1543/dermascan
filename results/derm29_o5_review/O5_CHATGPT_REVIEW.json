@@ -3,7 +3,7 @@
     "title": "DermaScan O5 subgroup and calibration review: validation data only",
     "project": "DermaScan, SCSE3103 Group Bravo (UTM)",
     "generated": "2026-12-18",
-    "generator": "perception/o5_review.py + scripts/o5_review_export.py (repo faisal1543/dermascan, branch feature/DERM-29-o5-review, commit c050663)",
+    "generator": "perception/o5_review.py + scripts/o5_review_export.py (repo faisal1543/dermascan, branch feature/DERM-29-o5-review, commit ce40828)",
     "data_scope": "HAM10000 validation split only (frozen lesion-grouped 70/15/15 split). The sealed test split was not read, requested or used.",
     "population": {
       "n_images": 1503,
@@ -58,7 +58,7 @@
       "auc_mel": "AUROC of P(mel) for melanoma vs all other classes (threshold-free)",
       "abs_range_pts": "largest minus smallest value across eligible groups, in percentage points ('unknown' groups excluded). DESCRIPTIVE: how far apart the groups are, not evidence of a disparity",
       "abs_range_ci_pts_descriptive_only": "bootstrap 95% CI of that range; biased upward, never used to judge a disparity",
-      "signed_diffs": "every pair of eligible groups: first minus second (alphabetical), points, bootstrap 95% CI, and whether the CI excludes 0. Use these for direction and evidence. No multiple-comparison correction",
+      "signed_diffs": "every pair of eligible groups: first minus second (alphabetical), points, bootstrap 95% CI. ci_excludes_0 = evidence that a difference exists. ci_within_pm5 (balanced accuracy only) = evidence that the gap is within the O5 tolerance of 5 points. The two are different questions: a CI can include 0 and still be too wide to show the gap is within 5 points. No multiple-comparison correction",
       "mel_sens_lesion": "melanoma sensitivity per lesion: a melanoma lesion counts as caught if any of its images is predicted melanoma; [caught, lesions, value, Wilson CI]",
       "mel_flag": "set when a group has fewer than 5 melanomas (too small for comparative interpretation) or none",
       "ece_mel": "melanoma one-vs-rest ECE: 15 equal-width bins on P(mel) against is-melanoma. The fuzzy reasoning layer reads P(mel), so this is the calibration that matters for urgency. Different from 'ece' (top-label)"
@@ -3914,7 +3914,8 @@
               "def": "female minus male",
               "pts": -2.1972,
               "ci_pts": [-9.02, 4.08],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -4011,7 +4012,8 @@
               "def": "lower extremity minus upper extremity",
               "pts": 11.6967,
               "ci_pts": [3.03, 19.38],
-              "ci_excludes_0": true
+              "ci_excludes_0": true,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -4528,7 +4530,8 @@
               "def": "female minus male",
               "pts": 3.31,
               "ci_pts": [-7.99, 14.1],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -4625,7 +4628,8 @@
               "def": "lower extremity minus upper extremity",
               "pts": 1.177,
               "ci_pts": [-12.09, 14.07],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -5142,7 +5146,8 @@
               "def": "female minus male",
               "pts": 3.1808,
               "ci_pts": [-6.29, 14.16],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -5239,7 +5244,8 @@
               "def": "lower extremity minus upper extremity",
               "pts": 8.0271,
               "ci_pts": [-0.63, 18.47],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -5756,7 +5762,8 @@
               "def": "female minus male",
               "pts": 2.9514,
               "ci_pts": [-6.03, 11.23],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -5853,7 +5860,8 @@
               "def": "lower extremity minus upper extremity",
               "pts": 6.5348,
               "ci_pts": [-3.23, 17.36],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6370,7 +6378,8 @@
               "def": "female minus male",
               "pts": -1.4823,
               "ci_pts": [-8.18, 4.83],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6467,7 +6476,8 @@
               "def": "lower extremity minus upper extremity",
               "pts": 10.3031,
               "ci_pts": [1.25, 18.76],
-              "ci_excludes_0": true
+              "ci_excludes_0": true,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6888,8 +6898,16 @@
       },
       "caveat": "temperatures were fitted on the same images; calibration.json's cross-fitted ECE (0.018-0.032) is similar. The test run gives the real number. Top-label ECE does not show that P(mel), which the fuzzy layer reads, is calibrated; see ece_melanoma_one_vs_rest (ResNet-18 0.098 vs ConvNeXt-Small 0.020)."
     },
+    "statistical_interpretation_PROPOSED": {
+      "evidence_of_a_difference": "the signed 95% CI excludes 0",
+      "evidence_within_tolerance": "the signed 95% CI lies entirely within -5 to +5 points (a conservative equivalence check; the usual two one-sided tests at 5% would use the 90% CI)",
+      "neither": "a CI that includes 0 but extends beyond +/-5 points is inconclusive: it shows neither a difference nor that the gap is within tolerance",
+      "o5_judgement": "the O5 gap requirement is met only if the CI lies within +/-5 points; a point estimate within 5 points with a wider CI is reported as 'point estimate within tolerance, not demonstrated'",
+      "absence_of_evidence": "no CI excluding 0, at image or lesion level, does not establish that no disparity exists",
+      "status": "proposed; needs approval before the test protocol is frozen"
+    },
     "ba_gap_le_5_points_sex": {
-      "status": "computable; point estimate within 5 points for every calibrated set, but CIs are too wide to demonstrate it",
+      "status": "computable; point estimate within 5 points for every calibrated set, but no CI lies within +/-5 points, so being within tolerance is NOT demonstrated (inconclusive, not a pass)",
       "evidence": {
         "resnet18-baseline-none": {
           "eligible": ["female", "male"],
@@ -6903,7 +6921,8 @@
               "def": "female minus male",
               "pts": -2.1972,
               "ci_pts": [-9.02, 4.08],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6919,7 +6938,8 @@
               "def": "female minus male",
               "pts": 3.31,
               "ci_pts": [-7.99, 14.1],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6935,7 +6955,8 @@
               "def": "female minus male",
               "pts": 3.1808,
               "ci_pts": [-6.29, 14.16],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         },
@@ -6951,7 +6972,8 @@
               "def": "female minus male",
               "pts": 2.9514,
               "ci_pts": [-6.03, 11.23],
-              "ci_excludes_0": false
+              "ci_excludes_0": false,
+              "ci_within_pm5": false
             }
           ]
         }
@@ -6964,7 +6986,7 @@
     "o5_original_requirement": "Calibration error <= 0.10 after temperature scaling; balanced-accuracy gap <= 5 points across sex and age bands, larger gaps explained; model card in the interface. Kept unchanged; nothing here is the O5 result, which comes from the sealed test run.",
     "larger_gaps_explained": {
       "status": "partly possible; descriptive only",
-      "observations": ["ConvNeXt-Small, melanoma sensitivity 30-59 vs 60+: image level 0.704 vs 0.890 (signed -18.7 points, CI -32.7 to -4.6); lesion level 0.805 (33/41) vs 0.900 (45/50) (signed -9.5 points, CI -23.7 to +4.2). Not supported at both levels: not evidence of a disparity.", "ConvNeXt-Small, melanoma sensitivity female vs male: image level 0.700 vs 0.859 (signed -15.8 points, CI -33.0 to +0.2); lesion level 0.784 (29/37) vs 0.909 (50/55) (signed -12.5 points, CI -28.8 to +2.0). Not supported at both levels: not evidence of a disparity.", "ResNet-18 (provisional served model), melanoma sensitivity 30-59 vs 60+: image level 0.790 vs 0.805 (signed -1.5 points, CI -17.2 to +14.1); lesion level 0.902 (37/41) vs 0.840 (42/50) (signed +6.2 points, CI -7.5 to +19.6). Not supported at both levels: not evidence of a disparity.", "ResNet-18 (provisional served model), melanoma sensitivity female vs male: image level 0.767 vs 0.821 (signed -5.4 points, CI -20.8 to +10.6); lesion level 0.892 (33/37) vs 0.855 (47/55) (signed +3.7 points, CI -10.7 to +17.4). Not supported at both levels: not evidence of a disparity.", "ConvNeXt-Small: within-band AUROC of P(mel) is similar for 30-59 and 60+ (0.930 vs 0.938); melanomas in 30-59 get lower P(mel) (median 0.44 vs 0.79), so the pooled threshold catches fewer. Age, sex and site are confounded (30-59 melanomas 54% female, mostly limbs; 60+ 80% male, mostly back). Source: docs/decisions/o5-and-model-investigation.md.", "Top-label ECE is highest in the <30 band for every set (0.055-0.144, n = 102, almost all nevi; 3 melanomas, flagged too small)."]
+      "observations": ["ConvNeXt-Small, melanoma sensitivity 30-59 vs 60+: image level 0.704 vs 0.890 (signed -18.7 points, CI -32.7 to -4.6); lesion level 0.805 (33/41) vs 0.900 (45/50) (signed -9.5 points, CI -23.7 to +4.2). No difference supported at both levels. This does not show that no disparity exists: the CIs are wide.", "ConvNeXt-Small, melanoma sensitivity female vs male: image level 0.700 vs 0.859 (signed -15.8 points, CI -33.0 to +0.2); lesion level 0.784 (29/37) vs 0.909 (50/55) (signed -12.5 points, CI -28.8 to +2.0). No difference supported at both levels. This does not show that no disparity exists: the CIs are wide.", "ResNet-18 (provisional served model), melanoma sensitivity 30-59 vs 60+: image level 0.790 vs 0.805 (signed -1.5 points, CI -17.2 to +14.1); lesion level 0.902 (37/41) vs 0.840 (42/50) (signed +6.2 points, CI -7.5 to +19.6). No difference supported at both levels. This does not show that no disparity exists: the CIs are wide.", "ResNet-18 (provisional served model), melanoma sensitivity female vs male: image level 0.767 vs 0.821 (signed -5.4 points, CI -20.8 to +10.6); lesion level 0.892 (33/37) vs 0.855 (47/55) (signed +3.7 points, CI -10.7 to +17.4). No difference supported at both levels. This does not show that no disparity exists: the CIs are wide.", "ConvNeXt-Small: within-band AUROC of P(mel) is similar for 30-59 and 60+ (0.930 vs 0.938); melanomas in 30-59 get lower P(mel) (median 0.44 vs 0.79), so the pooled threshold catches fewer. Age, sex and site are confounded (30-59 melanomas 54% female, mostly limbs; 60+ 80% male, mostly back). Source: docs/decisions/o5-and-model-investigation.md.", "Top-label ECE is highest in the <30 band for every set (0.055-0.144, n = 102, almost all nevi; 3 melanomas, flagged too small)."]
     },
     "melanoma_probability_calibration": {
       "status": "a known limitation of the provisional served model",
@@ -6978,7 +7000,7 @@
       "reading": "ResNet-18's top-label ECE (0.031) meets O5, but its melanoma one-vs-rest ECE is 0.098: after temperature scaling it still over-predicts melanoma (mean P(mel) 0.209 vs prevalence 0.110). Temperature scaling cannot remove a per-class bias. The fuzzy layer reads P(mel), so its breakpoints must be tuned to these inflated values and the screen overstates melanoma probability. Alternative calibration methods fix P(mel) but cost 6-12 points of balanced accuracy (docs/decisions/o5-and-model-investigation.md); any change needs approval."
     },
     "is_current_methodology_defensible": "Partly. Image-level metrics with lesion-grouped bootstrap CIs and explicit null handling are defensible. The approved metric (seven-class BA gap by age band) is not computable on this data, so a defensible alternative must be agreed and recorded BEFORE the test run, without dropping the original.",
-    "decisions_requiring_approval_before_test": ["Final served model: ResNet-18 is provisional under rule 5; confirm or record a deviation.", "Calibration: temperature scaling (pre-registered) vs an alternative for P(mel); any change trades balanced accuracy.", "Comparison minimums still proposed: >= 10 melanomas (or melanoma lesions) for a melanoma-sensitivity comparison, >= 10 malignant and benign for malignant BA, >= 100 images for an ECE comparison.", "Lesion-level melanoma sensitivity as a required robustness check alongside image level.", "How 'gap <= 5 points' is judged: point estimate with its signed CI; 'supported' only if the signed CI excludes 0 at image and lesion level.", "Top-label ECE as the O5 measure, melanoma one-vs-rest ECE reported as supporting evidence.", "Body site: reported as exploratory only.", "How cannot-assess (out-of-scope gate) images are counted in subgroup metrics on test."],
+    "decisions_requiring_approval_before_test": ["Final served model: ResNet-18 is provisional under rule 5; confirm or record a deviation.", "Calibration: temperature scaling (pre-registered) vs an alternative for P(mel); any change trades balanced accuracy.", "Comparison minimums still proposed: >= 10 melanomas (or melanoma lesions) for a melanoma-sensitivity comparison, >= 10 malignant and benign for malignant BA, >= 100 images for an ECE comparison.", "Lesion-level melanoma sensitivity as a required robustness check alongside image level.", "How 'gap <= 5 points' is judged: met only if the signed 95% CI lies within +/-5 points (or the 90% CI, two one-sided tests); a CI excluding 0 is evidence of a difference, a different question.", "Top-label ECE as the O5 measure, melanoma one-vs-rest ECE reported as supporting evidence.", "Body site: reported as exploratory only.", "How cannot-assess (out-of-scope gate) images are counted in subgroup metrics on test."],
     "risks_of_unsupported_claims": ["Do not write 'fair across age groups': the approved age-band measure cannot be computed.", "Do not write 'no disparity' from a gap whose CI spans +/- 10 points or more.", "Do not quote validation subgroup numbers as the O5 result; they are selection-biased.", "Do not generalise to skin types not represented in HAM10000."]
   },
   "model_card_inputs": {
