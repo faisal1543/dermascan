@@ -3,6 +3,16 @@
 **Status: DRAFT for the project lead's approval. Nobody runs anything on the test split until this document is
 approved, the system is frozen, and the approval is recorded below.** Items marked **[DECIDE]** need a decision.
 
+**Decisions recorded 18 Dec 2026, 22:20 SGT (project lead).** These are design decisions, not the run approval:
+1. ResNet-18 only; no test evaluation of ConvNeXt-Small or any other model.
+2. O2 counted per lesion, all images, for both criteria (approved).
+3. Refused images count as referred for the malignant criterion, never as urgent, and are reported separately (approved).
+4. The O5 subgroup minimums in section 4 (approved, with the rationale given there).
+5. 95% CIs for the tolerance check.
+6. Body-site results are exploratory only.
+
+The rule file waits for Abdelrahman's review of PR #31. The project lead supports `fuzzy-v0.2`.
+
 The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/splits.csv`
 (SHA-256 `98485423d758cae1ed8b7adf64c3e92d31a6afd4d48de7a26e89355238e34b38`). It is read once.
 
@@ -14,7 +24,7 @@ The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/spli
 | Perception model | `cnn-resnet18-baseline-none-v1` (provisional; confirm before the freeze) | spec file `weights/single-resnet18-baseline-none.json` + checkpoint SHA-256 |
 | Calibration | temperature scaling, T = 1.4213 (fitted on validation, DERM-26/53) | value in the spec |
 | O1 operating point | melanoma if P(mel) ≥ **0.418356** (DERM-26 rule on validation, unrounded), else the most likely other class | `--mel-threshold` of the scoring run, in the manifest |
-| Fuzzy rules | the rule file chosen in DERM-27 **[DECIDE]**. Proposed: `fuzzy-v0.2` (Option B + the monotone F3 fix, PR #31). The current `fuzzy-v0.1-draft` has a QR2 monotonicity gap near P(mel) 0.45 | `version` field + SHA-256 |
+| Fuzzy rules | the rule file chosen in DERM-27 **[DECIDE: waiting for Abdelrahman's review of PR #31]**. Supported by the project lead: `fuzzy-v0.2` (Option B + the monotone F3 fix, PR #31). The current `fuzzy-v0.1-draft` has a QR2 monotonicity gap near P(mel) 0.45 | `version` field + SHA-256 |
 | Out-of-scope gate | `fit_ood.py` output for the frozen model (thresholds from validation only) | `.npz` SHA-256 |
 | Preprocessing | EXIF transpose, resize 255, centre crop 224, ImageNet normalisation (`perception/inference.py`) | in the code tag |
 | Environment | `requirements.txt` (Python 3.10, torch 2.7.1 CPU) | `pip freeze` saved with the outputs |
@@ -58,7 +68,7 @@ error. These are pipeline defects: they are reported and fixed in the scoring co
 | Outcome | What it is | O1 (classification) | O2 (urgency) | Reported separately |
 |---|---|---|---|---|
 | Assessed | gate passed, C1 and C2 produced | as predicted | as recommended | — |
-| Cannot assess | gate refused (blurry or out of scope) | counted as **not correct** for its true class (never as correct) | **[DECIDE]** proposed: a malignant lesion counts as *referred* (the screen says "refer for specialist review") but **not** as *urgent*; a benign lesion counts as *not urgent* and *referred* | count and rate by true class, with Wilson CI (coverage) |
+| Cannot assess | gate refused (blurry or out of scope) | counted as **not correct** for its true class (never as correct) | **Approved 18 Dec:** a refused image counts as *referred* (the app says "Cannot assess this image. Refer for specialist review" and requires a reviewer decision with a reason) but **never** as *urgent*, so never as a melanoma sent urgent. A refused benign image counts as *not urgent* and *referred*. Refused images are reported separately per criterion (`refused_images…` in `metrics.json`), together with an assessed-only rate. For blurry images the screen also suggests retaking the photo, so refusals are reported by reason | count and rate by true class, with Wilson CI (coverage) |
 | Technical failure | exception or invalid output after one retry | not correct | not urgent, not referred | count and the error messages |
 | Invalid input | file does not decode | not expected (all 10,015 images decode, DERM-7); if any, not correct | not urgent, not referred | count |
 
@@ -71,11 +81,11 @@ Secondary analysis: the same metrics on assessed images only, labelled "assessed
    re-tuned.
 3. The refusal rate is reported by sex, age band and body site.
 
-**[DECIDE] O2 counting unit (proposed; project lead's choice of 18 Dec, pending formal approval).** The unit is the
+**O2 counting unit (approved by the project lead, 18 Dec 2026).** The unit is the
 lesion (`lesion_id`). A melanoma lesion counts as urgent, and a malignant lesion as referred, only if **every**
 one of its images does. Image-level counts and lesion "any image" counts are reported beside it as
 supplementary. Refusal and failure outcomes are applied per image first, as in the table above. The rule is in
-`evaluation/o2_definition.json`, which stays `PROPOSED` until approval; the test split refuses to run while it does.
+`evaluation/o2_definition.json` (status APPROVED). On validation the malignant criterion is **not met** under it: 165/176 lesions (93.8%) against 95%. That shortfall is reported, not redefined.
 
 ## 4. Metrics (all on the test split, frozen configuration)
 
@@ -83,11 +93,10 @@ supplementary. Refusal and failure outcomes are applied per image first, as in t
 lesion-grouped bootstrap CI (2,000 resamples, seed 42); per-class recall, precision and F1 with Wilson CIs;
 confusion matrix; melanoma specificity and AUROC of P(mel). Targets: BA ≥ 0.75, melanoma recall ≥ 0.75.
 "Beats the ResNet-18 baseline": the served model is the baseline, so this is reported as "not applicable as
-written; no candidate was shown better on validation" **[DECIDE: also score ConvNeXt-Small on test, pre-declared and
-for reporting only, so the comparison can be stated? Scoring extra models on test must not change the served model.]**
+written; no candidate was shown better on validation" **Decided: no.** Only the frozen ResNet-18 is run on test. Scoring a second model would open a second look at the sealed data and invite choosing afterwards; validation already shows no candidate is better (ConvNeXt-Small +0.003 BA, 95% CI −0.051 to +0.051).
 
 **O2.** With the frozen rule file, counted per lesion as above, with image-level and lesion "any image" counts beside it: share of melanomas urgent (target ≥ 85%), malignant urgent or routine (≥ 95%),
-benign urgent; against (a) argmax and (b) a P(mel) threshold. **[DECIDE]** proposed: the threshold baseline uses the
+benign urgent; against (a) argmax and (b) a P(mel) threshold. **Decided (as proposed):** the threshold baseline uses the
 cut-off matched to the fuzzy layer's melanoma recall on test (operating-point matching for the comparison only) and,
 separately, the validation cut-off; the argmax baseline is reported side by side (equal recall cannot be arranged).
 Paired lesion bootstrap for the benign-urgent differences.
@@ -97,8 +106,28 @@ one-vs-rest ECE as supporting evidence. Subgroups with `perception/o5_review.py`
 every class has ≥ 5 images, otherwise "not computable"; melanoma sensitivity as TP/total with Wilson CI, image and
 lesion level separately; groups under 5 melanomas flagged. Gap judgement: a signed 95% CI excluding 0 = evidence of
 a difference; a signed 95% CI within ±5 points = evidence within tolerance; otherwise inconclusive. No single
-subgroup result is reported as proof or absence of bias. **[DECIDE: the remaining minimum counts (10 melanomas,
-100 images for ECE); 95% vs 90% CI for the tolerance check; body site exploratory.]**
+subgroup result is reported as proof or absence of bias. **Subgroup minimums (approved 18 Dec), and why.**
+
+| Measure | Computed only when | Why this minimum |
+|---|---|---|
+| Seven-class balanced accuracy | every class has ≥ 5 images in the subgroup | Below 5, one image moves a class recall by 20 points or more, and its 95% Wilson interval spans about 60 points (4/5: 38–96%). The subgroup BA would mostly measure noise |
+| Melanoma sensitivity gap | each group has ≥ 10 melanomas; groups under 5 are flagged | At 10, one melanoma is 10 points and 8/10 has a 95% CI of 49–94%. Below that a gap is uninformative. Even at 10 the CI is about ±25 points, so a 5-point tolerance can never be shown |
+| ECE gap | each group has ≥ 100 images | 15-bin ECE is biased upward in small samples. In an illustrative simulation, a perfectly calibrated model has an expected ECE of about 0.20 at 30 images, 0.11 at 100 and 0.05 at 500. Below 100, ECE says more about sample size than calibration, and even at 100 it cannot be read against the 0.10 target |
+
+**When a subgroup is too small:**
+- The measure is reported as "not computable" with its n.
+- No gap is judged for that subgroup.
+- The pre-registered reading is **inconclusive**, never "no disparity".
+
+**Limitations:**
+- These minimums are conventions, not power calculations. Passing them does not give enough power to show a 5-point gap is within tolerance; with test-split sizes most comparisons will be inconclusive.
+- The under-30 band (and possibly 60+) is expected to be "not computable" for seven-class BA.
+- Skin tone is not recorded, so it cannot be evaluated at all.
+- Many comparisons are made without correction, so a single CI that excludes 0 is a signal to investigate, not proof of bias.
+
+**Tolerance and body site:**
+- Tolerance uses 95% CIs (decided).
+- Body-site results are exploratory and are never used for a pass or fail.
 
 **Not on test:** O4 (usability study) and O6 (CPU time: 50 validation images through the API on the demo laptop).
 
