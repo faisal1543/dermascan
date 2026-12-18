@@ -7,6 +7,11 @@ const MEANING = {
   monitor: "GP follow-up",
   cannot_assess: "Cannot assess this image. Refer for specialist review.",
 };
+// Why an image could not be assessed (C1 ood_reason, DERM-28). Plain words for the GP.
+const CANNOT_REASON = {
+  blurry: "The image looks blurred or out of focus. Retake it with the dermatoscope in focus, or refer.",
+  out_of_scope: "This does not look like a dermoscopic image of a skin lesion. DermaScan only assesses dermoscopic images.",
+};
 const CLASS_NAMES = {
   akiec: "Actinic keratosis / intraepidermal carcinoma", bcc: "Basal cell carcinoma", bkl: "Benign keratosis",
   df: "Dermatofibroma", mel: "Melanoma", nv: "Melanocytic nevus", vasc: "Vascular lesion",
@@ -52,7 +57,11 @@ async function callApi(url, options) {
   try { res = await fetch(url, options); } catch (e) { throw new Error("Cannot reach the DermaScan server."); }
   let body = null;
   try { body = await res.json(); } catch (e) { /* not JSON */ }
-  if (!res.ok) throw new Error((body && body.message) || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const err = new Error((body && body.message) || `Request failed (${res.status})`);
+    err.code = body && body.error;
+    throw err;
+  }
   return body;
 }
 
@@ -94,7 +103,10 @@ $("assess-form").addEventListener("submit", async (e) => {
     current = await callApi("/api/assess", { method: "POST", body: form });
     showResult(current);
   } catch (err) {
-    showError($("assess-error"), err.message);
+    // A file that cannot be decoded is never assessed: say so in the same words as cannot_assess.
+    showError($("assess-error"), err.code === "invalid_image"
+      ? `Cannot assess this file: ${err.message}. Check the file and upload it again, or refer for specialist review.`
+      : err.message);
   } finally {
     button.disabled = false; button.textContent = "Assess";
   }
@@ -109,6 +121,13 @@ function showResult(r) {
   badge.textContent = c2.urgency.replace("_", " ");
   $("urgency-meaning").textContent = MEANING[c2.urgency] || "";
   $("score-line").textContent = c2.score === null ? "" : `Urgency score ${c2.score} out of 100`;
+  const cannot = c2.urgency === "cannot_assess";
+  $("cannot-note").hidden = !cannot;
+  $("cannot-note").textContent = cannot
+    ? (CANNOT_REASON[c1.ood_reason] || "The image is outside what the model was trained on.") +
+      " Use your own judgement, or refer for specialist review."
+    : "";
+  $("result-image").src = previewUrl || "";
 
   // Plain-language reasons for the GP; rule codes and strengths go in "Model output" below.
   const shown = c2.fired_rules.filter((rule) => !(rule.kind === "floor" && !rule.applied));
@@ -141,14 +160,14 @@ function showResult(r) {
     barCell.appendChild(bar);
     tr.insertCell().textContent = `${(p * 100).toFixed(1)}%`;
   });
-  const heat = $("heatmap");
-  if (c1.heatmap_png_b64) {
-    heat.src = `data:image/png;base64,${c1.heatmap_png_b64}`;
-    heat.hidden = false;
-    $("heatmap-note").textContent = "Heatmap: areas the model relied on most.";
-  } else {
-    heat.hidden = true;
-    $("heatmap-note").textContent = "Heatmap not available yet (arrives with the real model).";
+  // Grad-CAM next to the image (DERM-28). Not shown for cannot_assess: a heatmap would suggest a reading.
+  const showHeat = Boolean(c1.heatmap_png_b64) && !cannot;
+  $("heatmap-figure").hidden = !showHeat;
+  if (showHeat) {
+    const top = Object.entries(c1.probs).sort((a, b) => b[1] - a[1])[0][0];
+    $("heatmap").src = `data:image/png;base64,${c1.heatmap_png_b64}`;
+    $("heatmap-note").textContent = `Where the model looked for its top class (${CLASS_NAMES[top] || top}). ` +
+      `Red = most weight. ${c1.heatmap_source ? `From ${c1.heatmap_source}.` : ""}`;
   }
   $("versions").textContent = `Model ${c1.model_version} · Rules ${c2.rules_version} · Case ${r.case_id}`;
 
