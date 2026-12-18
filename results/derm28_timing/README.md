@@ -22,8 +22,12 @@ O6: under 3 s per case.
 | ensemble-all, dihedral8 (`ensemble-all.json`) | 0.823 | 0.545 | 0.023 | 19.9 (10 threads) | 22.3 | misses |
 | ensemble-top3, dihedral8 (`ensemble-top3.json`) | 0.806 | 0.477 | 0.021 | **6.9** (6 threads) | 8.1 | misses |
 | convnext-small-288, flip4 (`single-convnext-small-288-flip4.json`) | 0.804 | 0.480 | 0.024 | 4.06 (6 threads) | 4.53 | misses |
-| **convnext-small-288, no TTA** (`single-convnext-small-288-none.json`) | **0.797** | 0.477 | 0.016 | **1.95** (6 threads) | 2.16 | **meets** |
+| **convnext-small-288, no TTA** (`single-convnext-small-288-none.json`) | **0.797** | 0.477 | 0.016 | **1.95** → **1.06** after #22 (6 threads) | 2.16 → 1.23 | **meets** |
 | resnet18-baseline, no TTA (`single-resnet18-baseline-none.json`) | 0.794 | 0.422 | 0.031 | 0.39 (6 threads) | 0.45 | meets |
+
+**Update 18 Dec, after PR #22** (single-model specs without TTA now run one forward pass, and the out-of-scope
+gate's code is in the path): ConvNeXt-Small 288 without TTA **1.06 s** (p90 1.23 s), ResNet-18 baseline 0.21 s,
+ConvNeXt-Small flip4 3.65 s (`demo-laptop-singles-t6-onepass.json`). Same laptop, 6 threads, 20 runs.
 
 Top-3 at 10 threads (PyTorch's default here) took 9.3 s, and at 4 threads 7.4 s. Six threads, one per
 performance core, was the fastest setting. Validation numbers are from `results/derm26_selection/selection.json`
@@ -76,4 +80,4 @@ the GPU time as well. GPU numbers answer "how fast can the demo be", not O6 as w
 ## Files
 
 `demo-laptop.json` (top-3 and all-7, default threads), `demo-laptop-top3-t6.json`, `demo-laptop-top3-t4.json`,
-`demo-laptop-singles-t6.json`.
+`demo-laptop-singles-t6.json`, `demo-laptop-singles-t6-onepass.json` (after #22).
