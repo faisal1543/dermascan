@@ -12,6 +12,16 @@ const CANNOT_REASON = {
   blurry: "The image looks blurred or out of focus. Retake it with the dermatoscope in focus, or refer.",
   out_of_scope: "This does not look like a dermoscopic image of a skin lesion. DermaScan only assesses dermoscopic images.",
 };
+// A referral driven by cancer evidence while the heatmap explains a benign class: say so (R12).
+function heatmapCaveat(heatClass, urgency) {
+  const malignant = ["mel", "bcc", "akiec"];
+  if ((urgency === "urgent" || urgency === "routine") && !malignant.includes(heatClass)) {
+    return " This recommendation comes from the cancer probabilities and rules, not from this heatmap, " +
+      "which shows the evidence for a benign class.";
+  }
+  return "";
+}
+
 const CLASS_NAMES = {
   akiec: "Actinic keratosis / intraepidermal carcinoma", bcc: "Basal cell carcinoma", bkl: "Benign keratosis",
   df: "Dermatofibroma", mel: "Melanoma", nv: "Melanocytic nevus", vasc: "Vascular lesion",
@@ -169,10 +179,12 @@ function showResult(r) {
   const showHeat = Boolean(c1.heatmap_png_b64) && !cannot;
   $("heatmap-figure").hidden = !showHeat;
   if (showHeat) {
-    const top = Object.entries(c1.probs).sort((a, b) => b[1] - a[1])[0][0];
+    // The class the heatmap explains: from C1 when given (R12), else the top displayed class.
+    const top = c1.heatmap_class || Object.entries(c1.probs).sort((a, b) => b[1] - a[1])[0][0];
     $("heatmap").src = `data:image/png;base64,${c1.heatmap_png_b64}`;
-    $("heatmap-note").textContent = `Where the model looked for its top class (${CLASS_NAMES[top] || top}). ` +
-      `Red = most weight. ${c1.heatmap_source ? `From ${c1.heatmap_source}.` : ""}`;
+    $("heatmap-note").textContent = `Where the model looked for ${CLASS_NAMES[top] || top}. ` +
+      `Red = most weight. ${c1.heatmap_source ? `From ${c1.heatmap_source}.` : ""}` +
+      heatmapCaveat(top, c2.urgency);
   }
   $("versions").textContent = `Model ${c1.model_version} · Rules ${c2.rules_version} · Case ${r.case_id}`;
 
