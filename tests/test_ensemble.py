@@ -60,3 +60,47 @@ def test_spec_from_selection_uses_member_temperatures_and_best_member_for_gradca
     assert [m["temperature"] for m in spec["members"]] == [1.29, 1.99]
     assert spec["gradcam_member"] == "m2"
     assert spec["ensemble_temperature"] == 0.62 and spec["model_version"] == "cnn-ensemble-all-v1"
+
+
+# ---------------------------------------------------------------- DERM-28 (Maged): OOD path and single-pass
+from perception.ensemble import EnsemblePredictor  # noqa: E402
+
+
+def test_load_spec_resolves_the_ood_file(tmp_path):
+    spec = load_spec(write_spec(tmp_path, ood="ood-a.npz"))
+    assert spec["ood"] == str(tmp_path / "ood-a.npz")
+    assert "ood" not in load_spec(write_spec(tmp_path))
+
+
+@pytest.mark.parametrize("members,tta,t_ens,ok", [(1, "none", 1.0, True), (1, "flip4", 1.0, False),
+                                                  (2, "none", 1.0, False), (1, "none", 0.8, False)])
+def test_single_pass_only_when_the_maths_reduces_to_one_softmax(members, tta, t_ens, ok):
+    spec = {"tta": tta, "ensemble_temperature": t_ens}
+    assert EnsemblePredictor._single_pass_ok(spec, [None] * members) is ok
+
+
+class _FakeMember:
+    def __init__(self):
+        self.calls, self.temperature = 0, 1.0
+
+    def c1(self, image, image_sha256, heatmap=True):
+        self.calls += 1
+        p = softmax(np.log(np.array([[.1, .1, .1, .1, .3, .2, .1]])), self.temperature)[0]
+        return {"probs": dict(zip("abcdefg", p)), "heatmap_png_b64": "x", "in_distribution": True,
+                "model_version": "member-v1"}
+
+
+def test_single_pass_calls_the_model_once_with_the_spec_temperature():
+    spec = {"model_version": "cnn-single-v1", "tta": "none", "ensemble_temperature": 1.0,
+            "gradcam_member": "a", "members": [{"name": "a", "checkpoint": "a.pt", "temperature": 2.28}]}
+    fake = _FakeMember()
+    ens = object.__new__(EnsemblePredictor)  # skips __init__, which loads PyTorch checkpoints
+    ens.spec, ens.model_version, ens.tta, ens.members, ens.gradcam = spec, spec["model_version"], "none", \
+        [(spec["members"][0], fake)], fake
+    ens._single = ens._single_pass_ok(spec, ens.members)
+    fake.temperature = spec["members"][0]["temperature"]  # what __init__ does on the single path
+    out = ens.c1(b"img", "abc")
+    expected = combine([member_probs(softmax(np.log(np.array([[.1, .1, .1, .1, .3, .2, .1]])))[0:1], 2.28)], 1.0)
+    assert fake.calls == 1
+    assert np.allclose(list(out["probs"].values()), expected)
+    assert out["model_version"] == "cnn-single-v1" and out["heatmap_source"] == "a"
