@@ -8,8 +8,9 @@ Uses the same evaluation transform as training (resize, centre crop, ImageNet no
 live outputs match the validation numbers. The temperature stored in the checkpoint (perception/
 calibration.py) is applied when present; older checkpoints (DERM-14) have none and use T = 1.
 
-Not yet here (DERM-28): the Mahalanobis out-of-distribution check. Until then `in_distribution`
-is true and `ood_score` is null, and the API's image checks are the only gate.
+Out-of-scope check (DERM-28): pass an OodGate (perception/ood.py) and C1 gets `in_distribution`,
+`ood_score` and `ood_reason` from the sharpness test and the Mahalanobis distance on the pooled
+features of the same forward pass. Without a gate, `in_distribution` is true and `ood_score` is null.
 """
 from __future__ import annotations
 
@@ -23,6 +24,8 @@ import torch
 from PIL import Image
 from torch import nn
 from torchvision import models, transforms
+
+from perception.imageio import decode_rgb
 
 from perception.labels import CLASSES, MALIGNANT
 
@@ -74,10 +77,16 @@ def colourise(cam: np.ndarray) -> np.ndarray:
     return (np.stack([r, g, b], axis=-1) * 255).astype(np.uint8)
 
 
+def pooled(fmap: torch.Tensor) -> np.ndarray:
+    """Global average of the last feature map: the vector the OOD check scores (and fit_ood fits on)."""
+    return fmap.detach().float().mean(dim=(2, 3)).cpu().numpy()
+
+
 class Predictor:
     def __init__(self, model: nn.Module, model_version: str, temperature: float = 1.0, size: int = 224,
-                 device: str | torch.device = "cpu"):
+                 device: str | torch.device = "cpu", ood=None):
         self.device = torch.device(device)
+        self.ood = ood  # perception.ood.OodGate or None
         self.model = model.to(self.device).eval()
         self.model_version = model_version
         self.temperature = float(temperature)
@@ -89,8 +98,7 @@ class Predictor:
     def c1(self, image: bytes, image_sha256: str | None = None, heatmap: bool = True) -> dict:
         """Contract C1 (live form) for one encoded image."""
         image_sha256 = image_sha256 or hashlib.sha256(image).hexdigest()
-        with Image.open(io.BytesIO(image)) as img:
-            rgb = img.convert("RGB")
+        rgb = decode_rgb(image)  # EXIF orientation applied (DERM-28)
         x = self.transform(rgb).unsqueeze(0).to(self.device)
 
         with torch.enable_grad():
@@ -99,6 +107,8 @@ class Predictor:
             scaled = logits.float() / self.temperature
             probs_t = torch.softmax(scaled, dim=1)[0]
             heat_b64 = self._gradcam(rgb, fmap, logits) if heatmap else None
+        gate = self.ood.check(rgb, pooled(fmap)) if self.ood is not None else \
+            {"in_distribution": True, "ood_score": None, "ood_reason": None}
 
         probs = probs_t.detach().cpu().numpy().astype(float)
         probs = probs / probs.sum()
@@ -109,8 +119,9 @@ class Predictor:
             "probs": p,
             "p_malignant": round(sum(p[c] for c in MALIGNANT), 4),
             "entropy": round(entropy, 4),
-            "in_distribution": True,  # Mahalanobis check arrives in DERM-28
-            "ood_score": None,
+            "in_distribution": gate["in_distribution"],
+            "ood_score": gate["ood_score"],
+            "ood_reason": gate["ood_reason"],
             "heatmap_png_b64": heat_b64,
             "model_version": self.model_version,
         }
@@ -133,8 +144,14 @@ class Predictor:
 
 
 def load_for_inference(checkpoint: str | Path, device: str | None = None,
-                       model_version: str | None = None) -> Predictor:
-    """Load a best.pt written by perception/train.py and return a ready Predictor."""
+                       model_version: str | None = None, ood: str | Path | None = None) -> Predictor:
+    """Load a best.pt written by perception/train.py and return a ready Predictor.
+
+    Fails at once (at server start) on a missing file, a wrong class order or weights that do not fit
+    the architecture, so a bad checkpoint never reaches a case. `ood`: an OodGate .npz from fit_ood.
+    """
+    if not Path(checkpoint).is_file():
+        raise FileNotFoundError(f"checkpoint not found: {checkpoint}")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = torch.load(checkpoint, map_location=device, weights_only=True)
     if list(ckpt.get("classes", CLASSES)) != CLASSES:
@@ -144,5 +161,9 @@ def load_for_inference(checkpoint: str | Path, device: str | None = None,
     model = build_model(backbone, dropout=float(args.get("dropout", 0.0)), pretrained=False)
     model.load_state_dict(ckpt["model"])
     version = model_version or ckpt.get("model_version") or f"cnn-{backbone}-v1"
+    gate = None
+    if ood is not None:
+        from perception.ood import OodGate
+        gate = OodGate.load(ood)
     return Predictor(model, version, temperature=float(ckpt.get("temperature", 1.0)),
-                     size=int(args.get("size", 224)), device=device)
+                     size=int(args.get("size", 224)), device=device, ood=gate)

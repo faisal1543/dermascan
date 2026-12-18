@@ -66,13 +66,15 @@ def create_app(service: AssessmentService | None = None, db_path: Path | str | N
                 "rules_version": service.rules_version}
 
     @api.post("/api/assess")
-    async def assess(
+    def assess(
         image: UploadFile = File(..., description="Dermoscopic image, JPEG or PNG, up to 10 MB"),
         age: str | None = Form(None, description="Whole number 0-120, optional"),
         site: str | None = Form(None, description="HAM10000 body site, optional"),
         clinician: str | None = Form(None, description="Reviewer ID picked at session start"),
     ):
-        data = await image.read(MAX_IMAGE_BYTES + 1)  # never read more than the limit + 1 byte
+        # A plain def (not async): FastAPI runs it in a worker thread, so a CNN pass of 1-2 s on the
+        # CPU never blocks /health or a decision being saved at the same time (DERM-28, PR #13 review).
+        data = image.file.read(MAX_IMAGE_BYTES + 1)  # never read more than the limit + 1 byte
         result = service.assess(data, age=age, site=site, clinician=clinician)
         result.pop("_log", None)
         return result
