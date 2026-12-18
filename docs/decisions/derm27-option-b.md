@@ -11,6 +11,19 @@ it is active.
 - **Metric level:** every metric below is labelled **image level** (denominator: images) or **lesion level**
   (denominator: lesions).
 
+## Update, 18 Dec 2026, 22:20 SGT (project lead)
+
+| Item | Status |
+|---|---|
+| Option B, combined with the F3 monotonicity fix, as rule file `fuzzy-v0.2` | **Supported by the project lead; still PROPOSED.** Waiting for Abdelrahman's independent review of PR #31, which must cover the F2/F3 defect, the 2,430-combination check, the regression tests, image vs lesion results, and B vs the fix separately. Not merged |
+| O2 primary definition: lesion level, all images, both criteria | **APPROVED** (project lead). Implemented in `evaluation/o2_definition.json` and `docs/test-protocol.md` (PR #26). Malignant 165/176 (93.8%) is still below 95% |
+| Refused images: referred for the malignant criterion, never urgent, reported separately | **APPROVED** (project lead). App behaviour checked: the app says "Cannot assess… Refer for specialist review" and requires a reviewer decision with a reason |
+| Missed malignant cases as a perception limitation | Recorded (model card, PR #25) |
+
+**New finding (DERM-30).** The current rules v0.1 have a QR2 monotonicity defect: F3 switches off before F2 switches on, so the
+urgency falls as P(mel) rises in 920 of 2,430 tested combinations. The fix is independent of Option B (`results/derm30_rules_v2/`
+on PR #31).
+
 ## Project-lead decisions (18 Dec 2026), pending formal approval
 
 1. **Option B is the preferred proposal.** It stays proposed: it is not activated, and the current rules are not
