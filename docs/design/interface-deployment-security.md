@@ -1,8 +1,7 @@
 # Design report sections: interface, deployment, security and privacy (DERM-21)
 
 Author: Maged Al-Shami (application and quality lead). Written 18 Dec 2026 for the design report due
-21 Dec. Numbers come from the repository on that date; the served model is the team's choice at the
-next meeting (DERM-28, `results/derm28_timing/`).
+21 Dec. Numbers come from the repository on that date. Served-model paragraph updated 18 Dec (ResNet-18, provisional).
 
 ## 1. Interface design
 
@@ -70,12 +69,18 @@ DermaScan runs as one process on the demo laptop, with no internet connection ne
 | Model | Loaded once at start-up | Chosen by a spec file: `DERMASCAN_ENSEMBLE=weights/<spec>.json`. Weights are not in git; they are checked against SHA-256 sums |
 | Case log | SQLite file `caselog.db` on the laptop | Created on first use; deleted at project end |
 
-**Which model is served.** Measured on the demo laptop (Intel i7-13620H, CPU only, full live path
-including Grad-CAM): ConvNeXt-Small 288 without test-time augmentation takes 1.95 s per case and meets
-O6 (under 3 s); the 3-model ensemble takes 6.9 s and does not. The recommendation is to serve
-ConvNeXt-Small and report the ensemble as the accuracy upper bound. With one model and no TTA the app
-now runs a single forward pass per case (the Grad-CAM pass gives the probabilities too), which removes
-a second pass from the 1.95 s.
+**Which model is served.** ResNet-18 without test-time augmentation, provisionally (18 Dec; final confirmation
+before the 3 Jan freeze, `docs/decisions/served-model.md`). It was measured on the demo laptop (Intel i7-13620H,
+CPU only, full live path including Grad-CAM, one pass per case):
+
+- ResNet-18: 0.21 s per case.
+- ConvNeXt-Small 288 without TTA: 1.06 s.
+- The 3-model ensemble: 6.9 s, which misses O6.
+
+The pre-registered near-tie rule picks ResNet-18, because it is within 0.01 balanced accuracy of ConvNeXt-Small and
+faster (0.794 vs 0.797; difference +0.003, 95% CI −0.051 to +0.051). Maged agreed on DERM-28 (18 Dec). An earlier
+draft of this section recommended ConvNeXt-Small, before the rule was applied to the laptop timings. Set
+`DERMASCAN_THREADS=6` on the demo laptop.
 
 **Start-up and failure behaviour.**
 
