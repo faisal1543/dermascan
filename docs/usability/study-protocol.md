@@ -3,6 +3,14 @@
 **Status: DRAFT. Ethics status: NOT YET CONFIRMED by the institution (section 8). No participant is contacted until
 the lecturer (or the UTM Research Ethics Committee) confirms what this course study needs.** Prepared 18 Dec 2026 for Maged Al-Shami (owner of DERM-31 and DERM-34).
 
+## 0. Scope (project lead's decision, 18 Dec 2026)
+
+- **Minimum scope.** Six consenting participants and the standard 10-item SUS questionnaire, which delivers O4 as
+  written in the submitted proposal.
+- **Dropped.** The optional "with/without-tool" comparison in DERM-34 is dropped. It was never part of O4.
+- **O4 is kept.** It is an objective in the submitted proposal, so it is only removed if the lecturer agrees.
+- **Recruitment.** Nothing happens until the ethics question in section 8 is answered.
+
 ## 1. Aim and what the study can show
 
 - **Aim.** Measure how usable the DermaScan review screen is, using the System Usability Scale (SUS; Brooke, 1996).
@@ -97,11 +105,21 @@ Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan, B.
 I. L. McClelland (Eds.), *Usability Evaluation in Industry* (pp. 189–194). Taylor & Francis. The SUS is free to use
 with acknowledgement of the source.
 
-## Draft question to the lecturer (to send from the project lead's university email)
+## Draft email to the lecturer (to send from the project lead's university email)
 
-> Dear Dr Hiew, for our SCSE3103 project (DermaScan, Group Bravo) we plan a 20-minute usability session with 6–10
-> classmates acting as GPs: they use our prototype on public HAM10000 images and fill in the anonymous System
-> Usability Scale. No personal or health data is collected, and consent forms are kept apart from the answers. Does
-> this need UTM Research Ethics Committee approval, or is your approval as course lecturer enough? Our protocol is
-> attached. Thank you, Alfaisal (Group Bravo)
-
+> Dear Dr Hiew,
+>
+> Two questions about our SCSE3103 project (DermaScan, Group Bravo):
+>
+> 1. **Usability session.** Our proposal's objective O4 is a System Usability Scale score from at least 6
+>    participants. We plan 20-minute sessions with 6 classmates acting as GPs. They use our prototype on public
+>    HAM10000 images and fill in the anonymous 10-item SUS. No personal or health data is collected, and consent
+>    forms are kept apart from the answers. Does this need UTM Research Ethics Committee approval, or is your approval
+>    as course lecturer enough? If formal approval is needed and cannot be obtained in time, may we report O4 as not
+>    done, with the reason?
+> 2. **Model weights.** Our model was trained on HAM10000. The Kaggle copy we used is labelled CC BY-NC-SA 4.0, and
+>    the original Harvard Dataverse record is CC BY-NC 4.0. Would you like access to the trained weights for
+>    assessment, and is a private, non-public share acceptable to the course? We do not plan to publish them.
+>
+> Our protocol is attached. Thank you,
+> Alfaisal (Group Bravo)
