@@ -40,8 +40,10 @@ Card describes model_version: `cnn-resnet18-baseline-none-v1`
 
 ## 4. Training data and preprocessing
 
-- **Data:** HAM10000 (Tschandl, Rosendahl and Kittler, 2018), CC BY-NC 4.0; 10,015 dermoscopic images of
-  7,470 lesions from clinics in Austria and Australia.
+- **Data:** HAM10000 (Tschandl, Rosendahl and Kittler, 2018); 10,015 dermoscopic images of 7,470 lesions
+  from clinics in Austria and Australia. Copy used: Kaggle "Skin Cancer MNIST: HAM10000" (kmader, version 2),
+  labelled CC BY-NC-SA 4.0; upstream Harvard Dataverse declares CC BY-NC 4.0. Non-commercial use only
+  (`docs/decisions/licensing.md`). No licence has been assigned to this model's weights; they are kept private.
 - **Split:** frozen lesion-grouped 70/15/15 split (`splits/splits.csv`): train 7,009, validation 1,503,
   test 1,503 images; no lesion appears in two sets.
 - **Training:** class-weighted cross-entropy (weights from the training split only), AdamW (lr 3e-4, weight decay
