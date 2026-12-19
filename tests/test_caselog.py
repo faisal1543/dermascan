@@ -128,3 +128,29 @@ def test_old_log_file_is_migrated(tmp_path):
     log = CaseLog(db)
     row = log.get("old-1")
     assert row["assessed_by"] is None and row["ood_reason"] is None
+
+
+def test_concurrent_first_use_of_an_old_log_does_not_fail(tmp_path):
+    """Two requests migrating the same pre-v1.2 file at once: the loser must not fail on 'duplicate column'."""
+    import threading
+
+    db = tmp_path / "old.db"
+    old_cols = [c for c in COLUMNS if c not in ("assessed_by", "ood_reason", "ood_score")]
+    with sqlite3.connect(db) as conn:
+        conn.execute(f"CREATE TABLE cases ({', '.join(c + ' TEXT' for c in old_cols)})")
+        conn.execute(f"INSERT INTO cases ({', '.join(old_cols)}) VALUES ({', '.join('?' * len(old_cols))})",
+                     ["old-1"] + ["x"] * (len(old_cols) - 1))
+    errors = []
+
+    def use():
+        try:
+            CaseLog(db).get("old-1")
+        except Exception as e:  # pragma: no cover - reported below
+            errors.append(e)
+
+    threads = [threading.Thread(target=use) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors, errors

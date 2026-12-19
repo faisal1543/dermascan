@@ -77,7 +77,11 @@ class CaseLog:
                 have = {r["name"] for r in conn.execute("PRAGMA table_info(cases)")}
                 for col, kind in ADDED_COLUMNS.items():  # migrate a log file made before C4 v1.2
                     if col not in have:
-                        conn.execute(f"ALTER TABLE cases ADD COLUMN {col} {kind}")
+                        try:
+                            conn.execute(f"ALTER TABLE cases ADD COLUMN {col} {kind}")
+                        except sqlite3.OperationalError as e:  # another request migrated it first
+                            if "duplicate column" not in str(e).lower():
+                                raise
                 yield conn
         finally:
             conn.close()
