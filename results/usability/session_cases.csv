@@ -1,0 +1,7 @@
+case,image_id,scenario,dx,age,site,urgency_rules_v1,p_mel
+1,ISIC_0024315,urgent: clear melanoma,mel,55,trunk,urgent,0.933
+2,ISIC_0024360,routine: basal cell carcinoma,bcc,50,chest,routine,0.004
+3,ISIC_0024321,monitor: confident naevus,nv,35,lower extremity,monitor,0.001
+4,ISIC_0024682,override task: benign lesion sent urgent (the participant may disagree),nv,20,upper extremity,urgent,0.538
+5,ISIC_0024323,urgent: less certain melanoma (reasons task),mel,50,lower extremity,urgent,0.667
+6,"(non-skin photo from the OOD set, e.g. a Caltech 101 image)",cannot assess: out-of-scope photo,,,,cannot_assess (once the OOD gate is fitted),
