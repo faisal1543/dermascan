@@ -45,3 +45,18 @@ DERMASCAN_ENSEMBLE=weights/ensemble-top3.json uvicorn app.main:app
 ```
 
 (PowerShell: `$env:DERMASCAN_ENSEMBLE="weights/ensemble-top3.json"; uvicorn app.main:app`)
+
+## Release integrity (QR5)
+
+- **Served checkpoint.** `resnet18-baseline.pt` has SHA-256
+  `1eb132e5ba4ac684f292f314424b2552b4b3b5add0fff1b4d3261da70fb70ace` (`SHA256SUMS.txt`). The value was taken from the
+  checksum file in the private Kaggle dataset `alfaisalkhalid/dermascan-weights-v1`, version 1, which holds all seven
+  checkpoints.
+- **Checked at start-up.** `single-resnet18-baseline-none.json` records this hash for its member. `load_spec` checks
+  it at start-up, and a different file stops the server. This holds when the app is started from the release spec
+  (`DERMASCAN_ENSEMBLE`), which is the only documented way to run the demo. The development route
+  `DERMASCAN_CHECKPOINT` does not check the hash.
+- **Reproducibility.** It is at the level of the metrics, not the bytes. Retraining with seed 42 reproduced every
+  DERM-26 metric to 3 decimals (7 Dec), but GPU training is not bit-for-bit deterministic, so a retrained file has a
+  different hash. The hash identifies the evaluated weights. The training notebooks and `experiments/log.csv`
+  reproduce how they were made.
