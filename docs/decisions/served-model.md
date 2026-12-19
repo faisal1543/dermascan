@@ -78,7 +78,7 @@ Per-class recall at the operating point (n per class in brackets):
 Same BA, different strengths: ConvNeXt-Small confuses fewer benign keratoses; ResNet-18 catches more
 vascular lesions and BCC. The small classes (df, vasc) carry wide uncertainty.
 
-The current rule file (`fuzzy-v0.1-draft`, untuned) on each model's calibrated outputs (`results/derm53_calibration/`, PR #19):
+The rule file `fuzzy-v0.1-draft` (untuned; active when this was written) on each model's calibrated outputs (`results/derm53_calibration/`, PR #19). *Superseded for ResNet-18 by `fuzzy-v0.2` (PR #31, merged 20 Dec): 148/166 melanoma images urgent, 281/293 malignant referred, 238/1,210 benign urgent (validation; the nested expectation for melanoma is about 87%).*
 
 | | ConvNeXt-Small | ResNet-18 | O2 target |
 |---|---|---|---|
