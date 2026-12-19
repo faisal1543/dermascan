@@ -4,7 +4,7 @@
     "predictions": "results/derm53_calibration/val_predictions_resnet18-baseline-none.csv",
     "predictions_sha256": "99547c6bc370f339a275a9878f34fa897c2684b1ec5f3d2c9d5059a67769701e",
     "mel_threshold": 0.418356,
-    "rules_version": "fuzzy-v0.1-draft",
+    "rules_version": "fuzzy-v0.2",
     "o2_primary": "lesion_all_images",
     "o2_status": "APPROVED",
     "o2_definition_sha256": "ba4266b0dab1c28443582842c7a91c6a6d3c3553a91ad82c2f5fb900d8533fd4"
@@ -479,48 +479,48 @@
   "o2": {
     "melanoma_urgent": {
       "image": {
-        "k": 140,
+        "k": 148,
         "n": 166,
-        "rate": 0.8434,
+        "rate": 0.8916,
         "ci95": [
-          0.7804,
-          0.8908
+          0.8351,
+          0.9303
         ]
       },
       "lesion_any_image": {
-        "k": 85,
+        "k": 87,
         "n": 92,
-        "rate": 0.9239,
+        "rate": 0.9457,
         "ci95": [
-          0.8512,
-          0.9627
+          0.879,
+          0.9766
         ]
       },
       "lesion_all_images": {
-        "k": 75,
+        "k": 79,
         "n": 92,
-        "rate": 0.8152,
+        "rate": 0.8587,
         "ci95": [
-          0.7239,
-          0.8813
+          0.7731,
+          0.9155
         ]
       },
       "refused_images_counted_as_urgent": 0,
       "refused_images": 0,
       "lesions_with_a_refused_image": 0,
       "assessed_images_only": {
-        "k": 140,
+        "k": 148,
         "n": 166,
-        "rate": 0.8434,
+        "rate": 0.8916,
         "ci95": [
-          0.7804,
-          0.8908
+          0.8351,
+          0.9303
         ]
       },
       "target": 0.85,
       "primary": "lesion_all_images",
       "primary_definition_status": "APPROVED",
-      "primary_point_meets_target": false,
+      "primary_point_meets_target": true,
       "primary_ci_lower_meets_target": false
     },
     "malignant_referred": {
@@ -571,59 +571,59 @@
     },
     "benign_urgent": {
       "image": {
-        "k": 194,
+        "k": 238,
         "n": 1210,
-        "rate": 0.1603,
+        "rate": 0.1967,
         "ci95": [
-          0.1407,
-          0.1821
+          0.1753,
+          0.22
         ]
       },
       "lesion_any_image": {
-        "k": 134,
+        "k": 160,
         "n": 946,
-        "rate": 0.1416,
+        "rate": 0.1691,
         "ci95": [
-          0.1209,
-          0.1653
+          0.1466,
+          0.1943
         ]
       },
       "lesion_all_images": {
-        "k": 92,
+        "k": 118,
         "n": 946,
-        "rate": 0.0973,
+        "rate": 0.1247,
         "ci95": [
-          0.08,
-          0.1178
+          0.1052,
+          0.1473
         ]
       }
     },
     "benign_referred": {
       "image": {
-        "k": 366,
+        "k": 381,
         "n": 1210,
-        "rate": 0.3025,
+        "rate": 0.3149,
         "ci95": [
-          0.2773,
-          0.329
+          0.2893,
+          0.3416
         ]
       },
       "lesion_any_image": {
-        "k": 238,
+        "k": 245,
         "n": 946,
-        "rate": 0.2516,
+        "rate": 0.259,
         "ci95": [
-          0.225,
-          0.2802
+          0.2321,
+          0.2878
         ]
       },
       "lesion_all_images": {
-        "k": 184,
+        "k": 197,
         "n": 946,
-        "rate": 0.1945,
+        "rate": 0.2082,
         "ci95": [
-          0.1705,
-          0.2209
+          0.1836,
+          0.2353
         ]
       }
     }

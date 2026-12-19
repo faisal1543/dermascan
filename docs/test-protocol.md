@@ -11,7 +11,7 @@ approved, the system is frozen, and the approval is recorded below.** Items mark
 5. 95% CIs for the tolerance check.
 6. Body-site results are exploratory only.
 
-The rule file waits for Abdelrahman's review of PR #31. The project lead supports `fuzzy-v0.2`.
+Rule file: `fuzzy-v0.2`, reviewed and merged 20 Dec (PR #31).
 
 The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/splits.csv`
 (SHA-256 `98485423d758cae1ed8b7adf64c3e92d31a6afd4d48de7a26e89355238e34b38`). It is read once.
@@ -24,7 +24,7 @@ The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/spli
 | Perception model | `cnn-resnet18-baseline-none-v1` (provisional; confirm before the freeze) | spec file `weights/single-resnet18-baseline-none.json` + checkpoint SHA-256 |
 | Calibration | temperature scaling, T = 1.4213 (fitted on validation, DERM-26/53) | value in the spec |
 | O1 operating point | melanoma if P(mel) ≥ **0.418356** (DERM-26 rule on validation, unrounded), else the most likely other class | `--mel-threshold` of the scoring run, in the manifest |
-| Fuzzy rules | the rule file chosen in DERM-27 **[DECIDE: waiting for Abdelrahman's review of PR #31]**. Supported by the project lead: `fuzzy-v0.2` (Option B + the monotone F3 fix, PR #31). The current `fuzzy-v0.1-draft` has a QR2 monotonicity gap near P(mel) 0.45 | `version` field + SHA-256 |
+| Fuzzy rules | **`fuzzy-v0.2`** (`reasoning/rules/rules_v2.json`): DERM-27 Option B + the monotone F3 fix, merged 20 Dec after Abdelrahman's review (PR #31). The validation dry run with it is in `results/derm32_dry_run/` | `version` field + SHA-256 |
 | Out-of-scope gate | `fit_ood.py` output for the frozen model (thresholds from validation only) | `.npz` SHA-256 |
 | Preprocessing | EXIF transpose, resize 255, centre crop 224, ImageNet normalisation (`perception/inference.py`) | in the code tag |
 | Environment | `requirements.txt` (Python 3.10, torch 2.7.1 CPU) | `pip freeze` saved with the outputs |
@@ -85,7 +85,7 @@ Secondary analysis: the same metrics on assessed images only, labelled "assessed
 lesion (`lesion_id`). A melanoma lesion counts as urgent, and a malignant lesion as referred, only if **every**
 one of its images does. Image-level counts and lesion "any image" counts are reported beside it as
 supplementary. Refusal and failure outcomes are applied per image first, as in the table above. The rule is in
-`evaluation/o2_definition.json` (status APPROVED). On validation the malignant criterion is **not met** under it: 165/176 lesions (93.8%) against 95%. That shortfall is reported, not redefined.
+`evaluation/o2_definition.json` (status APPROVED). On validation the malignant criterion is **not met** under it: 165/176 lesions (93.8%) against 95%. That shortfall is reported, not redefined. Benign urgent is a cost, not a criterion: its headline is image level (or lesion level, any image), because "all images" would understate false alarms.
 
 ## 4. Metrics (all on the test split, frozen configuration)
 

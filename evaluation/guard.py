@@ -4,7 +4,7 @@ Every stage that could touch test images, labels or predictions goes through `sp
 `check_test_authorised`. For the test split these refuse to run unless ALL of the following hold, and they check
 this before any file holding test rows is opened:
 
-1. docs/test-protocol.md says "**Status: APPROVED" (the draft says DRAFT).
+1. docs/test-protocol.md's status line (the first line starting "**Status:") says APPROVED; the draft says DRAFT.
 2. results/test_run/APPROVAL.json exists and names who approved (project lead), the date, and the SHA-256 of the
    protocol, the freeze manifest and the O2 definition file; every hash matches the file on disk.
 3. The O2 definition file's status is APPROVED (a proposed counting rule cannot be used on test).
@@ -48,6 +48,13 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def protocol_status(text: str) -> str | None:
+    """The word after '**Status:' on the FIRST line that starts with it (the document's status line).
+    Text elsewhere, such as instructions that quote '**Status: APPROVED', does not count."""
+    m = re.search(r"^\*\*Status:\s*([A-Z]+)", text, re.M)
+    return m.group(1) if m else None
+
+
 def check_test_authorised(confirm: str | None, *, protocol: Path = PROTOCOL, approval: Path = APPROVAL,
                           manifest: Path = MANIFEST, o2_definition: Path = O2_DEFINITION) -> dict:
     """Return the approval record, or raise SealedTestError listing every unmet condition."""
@@ -56,8 +63,8 @@ def check_test_authorised(confirm: str | None, *, protocol: Path = PROTOCOL, app
         problems.append("the confirmation phrase was not given (see evaluation.guard.CONFIRM_PHRASE)")
     if not protocol.exists():
         problems.append(f"{protocol} is missing")
-    elif not re.search(r"\*\*Status: APPROVED", protocol.read_text(encoding="utf-8")):
-        problems.append(f"{protocol.name} is not marked '**Status: APPROVED'")
+    elif protocol_status(protocol.read_text(encoding="utf-8")) != "APPROVED":
+        problems.append(f"{protocol.name} is not marked '**Status: APPROVED' on its status line")
     if not o2_definition.exists():
         problems.append(f"{o2_definition} is missing")
     elif json.loads(o2_definition.read_text()).get("status") != "APPROVED":

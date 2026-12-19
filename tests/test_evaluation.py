@@ -32,9 +32,25 @@ def make_sealed_setup(tmp_path, protocol_status="APPROVED", o2_status="APPROVED"
 
 
 def test_repository_state_refuses_the_test_split():
-    # the real repository: protocol is a DRAFT, O2 definition PROPOSED, no approval record
-    with pytest.raises(SealedTestError):
+    # the real repository: the protocol is a DRAFT and there is no approval record
+    with pytest.raises(SealedTestError) as e:
         check_test_authorised(CONFIRM_PHRASE)
+    assert "is not marked '**Status: APPROVED' on its status line" in str(e.value)  # the protocol condition itself
+    assert "no approval record" in str(e.value)
+
+
+def test_status_quoted_in_the_body_does_not_count(tmp_path):
+    """Abdelrahman's finding on #26: the draft quotes '**Status: APPROVED' in its instructions."""
+    from evaluation.guard import protocol_status
+    draft = "# Protocol\n\n**Status: DRAFT for approval.**\n\n3. Change the status line to `**Status: APPROVED` first.\n"
+    assert protocol_status(draft) == "DRAFT"
+    assert protocol_status(guard.PROTOCOL.read_text()) == "DRAFT"
+    paths = make_sealed_setup(tmp_path)
+    paths["protocol"].write_text(draft)
+    rec = json.loads(paths["approval"].read_text())
+    paths["approval"].write_text(json.dumps(rec | {"protocol_sha256": guard.sha256_file(paths["protocol"])}))
+    with pytest.raises(SealedTestError, match="status line"):
+        check_test_authorised(CONFIRM_PHRASE, **paths)
 
 
 def test_seal_checked_before_splits_file_is_opened(tmp_path):
@@ -215,10 +231,11 @@ def test_dry_run_numbers_match_committed_validation_results():
     assert m["meta"]["split"] == "val"
     assert m["o1"]["mel_recall"]["k"] == 133 and m["o1"]["balanced_accuracy"] == pytest.approx(0.7939, abs=1e-4)
     o2r = m["o2"]
-    assert (o2r["melanoma_urgent"]["image"]["k"], o2r["malignant_referred"]["image"]["k"]) == (140, 281)
+    assert m["meta"]["rules_version"] == "fuzzy-v0.2"  # the active rules since #31
+    assert (o2r["melanoma_urgent"]["image"]["k"], o2r["malignant_referred"]["image"]["k"]) == (148, 281)
     assert (o2r["melanoma_urgent"]["lesion_all_images"]["k"], o2r["malignant_referred"]["lesion_all_images"]["k"]) \
-        == (75, 165)
-    assert o2r["benign_urgent"]["image"]["k"] == 194
+        == (79, 165)
+    assert o2r["benign_urgent"]["image"]["k"] == 238
     assert np.isclose(m["o5_calibration"]["ece_top_label_15_bins"], 0.0306, atol=1e-3)
 
 

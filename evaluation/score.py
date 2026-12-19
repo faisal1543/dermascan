@@ -301,6 +301,8 @@ def report(res: dict, meta: dict) -> str:
         r = o2r[name]
         lines.append(f"| {name.replace('_', ' ')} | {pct(r['image'])} | {pct(r['lesion_any_image'])} | "
                      f"{pct(r['lesion_all_images'])} | lower is better |")
+    lines += ["", "Benign rows: the headline is **image level** (or lesion level, any image). Counting a benign lesion only "
+              "when all its images are urgent would understate false alarms, so that column is never the benign headline."]
     o1r, cov, cal = res["o1"], res["coverage"], res["o5_calibration"]
     bs = o1r["lesion_bootstrap"]
     lines += ["", f"**O1.** Balanced accuracy {o1r['balanced_accuracy']:.4f} (lesion bootstrap 95% CI "
