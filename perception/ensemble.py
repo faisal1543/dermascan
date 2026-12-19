@@ -46,6 +46,21 @@ def combine(member_prob_list, ensemble_temperature: float) -> np.ndarray:
     return softmax(np.log(np.clip(mean, 1e-12, 1.0))[None, :], ensemble_temperature)[0]
 
 
+def verify_sha256(path: Path, expected: str) -> None:
+    """Raise if the checkpoint exists and its SHA-256 differs from the spec (a missing file fails at load)."""
+    import hashlib
+
+    if not path.is_file():
+        return
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    if h.hexdigest() != expected.lower():
+        raise ValueError(f"checkpoint {path.name} does not match the release hash in the spec "
+                         f"(expected {expected[:12]}…, got {h.hexdigest()[:12]}…): wrong or corrupted weights")
+
+
 def load_spec(path: str | Path) -> dict:
     spec = json.loads(Path(path).read_text())
     missing = {"model_version", "tta", "ensemble_temperature", "members"} - set(spec)
@@ -61,6 +76,8 @@ def load_spec(path: str | Path) -> dict:
             raise ValueError(f"member needs name, checkpoint and temperature: {m}")
         ckpt = Path(m["checkpoint"])
         m["checkpoint"] = str(ckpt if ckpt.is_absolute() else base / ckpt)
+        if m.get("sha256"):  # QR5: the release weights are identified by hash; a different file stops start-up
+            verify_sha256(Path(m["checkpoint"]), m["sha256"])
     if spec.get("ood"):  # optional OodGate .npz from perception/fit_ood.py (DERM-28)
         ood = Path(spec["ood"])
         spec["ood"] = str(ood if ood.is_absolute() else base / ood)

@@ -179,6 +179,31 @@ def test_more_melanoma_evidence_never_lowers_urgency():
                 assert ranks == sorted(ranks), (other, unc, age, site)
 
 
+def test_more_melanoma_evidence_never_lowers_urgency_fine_grid():
+    """QR2 on a fine grid (step about 0.0025). The 41-point grid above missed a band near P(mel) 0.45 where the
+    v0.1 floor F3 ('melanoma is medium') switched off before F2 switched on, so older patients went from urgent
+    to routine as melanoma evidence rose. v0.2 conditions F3 on the monotone term 'medium_or_higher'."""
+    for other in (0.0, 0.1, 0.3):
+        for unc in (0.1, 0.5, 0.9):
+            for age, site in [(None, "unknown"), (30, "back"), (60, "back"), (65, "unknown"), (75, "face")]:
+                ranks = [RANK[ENGINE.assess(c1(m, other, unc), age=age, site=site)["urgency"]]
+                         for m in np.linspace(0, 1 - other, 401)]
+                bad = [i for i in range(1, len(ranks)) if ranks[i] < ranks[i - 1]]
+                assert not bad, (other, unc, age, site, bad[:3])
+
+
+def test_floor_rules_use_monotone_terms():
+    """A floor whose term falls as evidence rises can switch off and lower the urgency (QR2)."""
+    spec = ENGINE.spec
+    for rule in ENGINE.rules:
+        if rule["kind"] != "floor":
+            continue
+        for var, term in rule["if"]:
+            if var in ("melanoma", "malignancy", "uncertainty"):
+                shape = spec["inputs"][var]["terms"][term]
+                assert shape["shape"] == "trap" and shape["params"][2:] == [1, 1], (rule["id"], var, term)
+
+
 def test_high_uncertainty_is_never_monitor():
     """F1: an unsure model never sends a case to GP follow-up alone."""
     for m, o, _ in GRID:

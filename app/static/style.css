@@ -45,3 +45,13 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .reviewer { font-size: 14px; }
 @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+.nav-links a, a.nav { font-size: 14px; color: var(--accent); }
+.h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.mc h1 { font-size: 22px; margin: 0 0 8px; } .mc h2 { margin-top: 24px; }
+.mc .table-wrap { overflow-x: auto; margin: 8px 0; }
+.mc table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.mc th, .mc td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.mc th { background: var(--bg); }
+.mc code { font-size: 13px; background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+.mc-ok { padding: 8px 12px; background: #ecfdf3; border: 1px solid #abefc6; border-radius: 6px; font-size: 14px; }
+.mc-warn { padding: 8px 12px; background: #fef3f2; border: 1px solid #fecdca; border-radius: 6px; font-size: 14px; font-weight: 600; }
