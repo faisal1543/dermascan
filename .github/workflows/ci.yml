@@ -13,3 +13,17 @@ jobs:
           python-version: "3.10"
       - run: pip install -r requirements-ci.txt
       - run: pytest -q
+  torch-cpu:
+    # R11: the live perception path (C1, temperature, Grad-CAM, OOD gate, ensemble spec) on CPU PyTorch.
+    # CPU wheels only, no GPU and no pretrained download; same pins as requirements.txt.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - run: pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-ci.txt
+      - run: python -c "import torch; assert not torch.cuda.is_available(); print('torch', torch.__version__, 'CPU only')"
+      - run: pytest -q -rs
