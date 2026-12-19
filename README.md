@@ -85,7 +85,7 @@ with the training evaluation transform, the stored temperature and a Grad-CAM he
 (`perception/inference.py`). No hash check on this route.
 **Ensemble (DERM-28):** to serve the DERM-26 ensemble instead of one checkpoint, write a spec with
 `python -m perception.ensemble --selection selection.json --out weights/ensemble.json` (put the member
-checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`.
+checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`. Set `DERMASCAN_THREADS` to fix the number of CPU threads (6 is fastest on the demo laptop; unset keeps PyTorch's default).
 The spec pins each member's temperature and the ensemble temperature from the validation selection, so the
 live probabilities match the scored ones. Check the CPU time per case on the demo laptop (O6, under 3 s).
 A single model without TTA runs one forward pass per case (the Grad-CAM pass gives the probabilities too).

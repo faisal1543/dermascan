@@ -31,3 +31,17 @@ def test_service_uses_injected_perception():
     assert out["c1"]["image_id"] == "sha256:" + hashlib.sha256(image_bytes()).hexdigest()
     assert out["c2"]["urgency"] == "urgent"  # strong melanoma evidence
 
+
+
+def test_thread_setting_is_validated(monkeypatch):
+    import pytest as _pytest
+
+    from app.perception import cpu_threads
+    monkeypatch.delenv("DERMASCAN_THREADS", raising=False)
+    assert cpu_threads() is None
+    monkeypatch.setenv("DERMASCAN_THREADS", "6")
+    assert cpu_threads() == 6
+    for bad in ("0", "-2", "six"):
+        monkeypatch.setenv("DERMASCAN_THREADS", bad)
+        with _pytest.raises(ValueError):
+            cpu_threads()
