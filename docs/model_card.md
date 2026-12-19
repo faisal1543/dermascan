@@ -108,17 +108,22 @@ temperature cannot remove a per-class bias.
   values. They are valid only for this model and temperature, and must be re-tuned if either changes.
 - The melanoma percentage on the review screen overstates the chance of melanoma. It should be read as a model
   score, not as a probability.
-- With the current, untuned rules (`fuzzy-v0.1-draft`), validation, **image level**: 84.3% of melanoma images
-  urgent (140/166; target ≥ 85%), 95.9% of malignant images urgent or routine (281/293; target ≥ 95%), 16.0% of
-  benign images urgent (194/1,210), 11 melanoma images left at monitor.
-- The same, **lesion level**, counting a lesion only if all its images qualify: 75/92 melanoma lesions urgent
-  (81.5%) and 165/176 malignant lesions referred (93.8%). This is the primary O2 definition, **approved by the
-  project lead on 18 Dec**, and on it O2 is **not met** on validation.
-- A rule change for this model (DERM-27 Option B, melanoma terms −0.075, combined with the F3 fix as `fuzzy-v0.2`,
-  PR #31) is **proposed, not active**, and is pending formal approval and a teammate review. On
-  validation it sends 89.2% of melanoma images urgent, an optimistic figure because B was chosen on the same data.
-  The nested validation expectation is about 87%, with benign images urgent rising to 19.6%. Neither is a test
-  result (`docs/decisions/derm27-option-b.md`).
+- **Active rules: `fuzzy-v0.2`** (`reasoning/rules/rules_v2.json`, merged 20 Dec after Abdelrahman's independent
+  review, PR #31). It combines DERM-27 Option B (melanoma terms −0.075) with the F3 safety fix (below).
+  Validation, **image level**:
+  - 148/166 melanoma images urgent (89.2%). This is optimistic, because B was chosen on the same data; the nested
+    validation expectation is about 87%. Target ≥ 85%.
+  - 281/293 malignant images urgent or routine (95.9%). Target ≥ 95%.
+  - 238/1,210 benign images urgent (19.7%).
+- The same, **lesion level**, counting a lesion only if all its images qualify:
+  - 79/92 melanoma lesions urgent (85.9%).
+  - 165/176 malignant lesions referred (93.8%).
+
+  This is the primary O2 definition, approved by the project lead on 18 Dec. On it, O2 is **not met** on
+  validation, because the malignant criterion falls short of 95%. None of these is a test result
+  (`docs/decisions/derm27-option-b.md`).
+- **Before v0.2** (`fuzzy-v0.1-draft`): 140/166 melanoma images urgent, 281/293 malignant referred, 194/1,210 benign
+  urgent; lesion level 75/92 and 165/176.
 - Recalibration methods that correct P(mel) (bias correction or vector scaling) bring melanoma ECE to
   0.017–0.040 but lower balanced accuracy to 0.68–0.73; they are not used, because temperature scaling is the
   pre-registered method (`docs/decisions/o5-and-model-investigation.md`).
@@ -160,11 +165,11 @@ temperature cannot remove a per-class bias.
 - **The reasoning layer cannot reliably compensate.** The fuzzy rules see only these probabilities. Shifting the
   malignancy rules gained nothing on held-out data and referred more benign lesions, and no melanoma-rule shift
   moves the 11 melanoma images. Only a better perception model can catch them.
-- **Rule-layer defect in the active rules (`fuzzy-v0.1-draft`).** Floor F3 ("melanoma medium AND age older → at
-  least urgent") stops applying at P(mel) 0.45, before F2 starts at 0.50. In that narrow band, an older patient's
-  case can drop from urgent to routine as melanoma evidence rises. A fine-grid test found it; the coarser original
-  test did not. The fix is in the proposed `fuzzy-v0.2` (PR #31, pending approval), which conditions F3 on
-  "medium or higher".
+- **Rule-layer defect fixed in `fuzzy-v0.2`.** In `fuzzy-v0.1-draft`, floor F3 ("melanoma medium AND age older → at
+  least urgent") stopped applying at P(mel) 0.45, before F2 started at 0.50. In that band, an older patient's case
+  could drop from urgent to routine as melanoma evidence rose (920 of 2,430 tested input combinations). A
+  fine-grid test found it; the original test did not. `fuzzy-v0.2` conditions F3 on "medium or higher" and has 0
+  such failures; Abdelrahman's review confirmed 0 of 6,864.
 - Benign keratoses are often confused with other classes (recall 0.521).
 - Inflated P(mel) (section 7) raises false melanoma calls: melanoma precision 0.422 at the operating point.
 - Small classes (df 18, vasc 21 validation images) have very wide uncertainty.
@@ -192,9 +197,9 @@ temperature cannot remove a per-class bias.
 ## 12. Validation limitations and pending results
 
 - Validation figures are optimistic and are not the O1, O2 or O5 results.
-- **Awaiting formal approval:** rule file `fuzzy-v0.2` (DERM-27 Option B plus the F3 fix; teammate review of PR #31
-  pending), the DERM-32 test-run approval at the freeze, and the team's formal sign-off of this model, which the
-  project lead supports as final. The lesion-level O2 definition and refusal handling were approved on 18 Dec.
+- **Awaiting formal approval:** the DERM-32 test-run approval at the freeze, and the team's formal sign-off of
+  this model, which the project lead supports as final. Rule file `fuzzy-v0.2` was reviewed and merged on 20 Dec.
+  The lesion-level O2 definition and refusal handling were approved on 18 Dec.
 - **Pending work:** sealed test run (DERM-32, after the freeze and approval), out-of-scope gate thresholds for this
   model (DERM-28), and O6 latency to the stated criterion.
 - **Cannot currently be evaluated:** fairness by skin tone (not recorded), seven-class balanced accuracy for the
@@ -209,7 +214,7 @@ temperature cannot remove a per-class bias.
 | Selection | `perception/select_model.py`, `results/derm26_selection/selection.json` |
 | Calibration | `results/derm53_calibration/` (DERM-53) |
 | Subgroups | `perception/o5_review.py`, `results/derm29_o5_review/` |
-| Rules | `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) |
+| Rules | `reasoning/rules/rules_v2.json` (`fuzzy-v0.2`; v0.1 kept for traceability) |
 | Split | `splits/splits.csv` (SHA-256 checked in CI) |
 
-Card version 0.2, 18 Dec 2026 (0.1 → 0.2: intended input, unrounded operating point, image and lesion O2 figures, proposed DERM-27 change, perception limitation, approvals pending).
+Card version 0.3, 20 Dec 2026 (0.2 → 0.3: fuzzy-v0.2 active, F3 defect fixed). Card version 0.2, 18 Dec 2026 (0.1 → 0.2: intended input, unrounded operating point, image and lesion O2 figures, proposed DERM-27 change, perception limitation, approvals pending).

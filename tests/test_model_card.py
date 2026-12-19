@@ -1,7 +1,10 @@
 """DERM-29: the model card is reachable from the application (O5: "model card in the interface")."""
 from pathlib import Path
 
-from fastapi.testclient import TestClient
+import pytest
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import create_app
 from app.model_card import CARD_PATH, DESCRIBES, card_page, render_markdown
@@ -37,8 +40,8 @@ def test_card_names_the_model_and_its_limits():
 
 def test_card_states_unapproved_items_and_perception_limit_without_claiming_a_pass():
     md = CARD_PATH.read_text()
-    for needed in ("perception limitation", "cannot reliably compensate", "pending formal approval",
-                   "proposed, not active", "not met", "image level", "lesion level", "0.418356"):
+    for needed in ("perception limitation", "cannot reliably compensate", "Awaiting formal approval",
+                   "fuzzy-v0.2", "not met", "image level", "lesion level", "0.418356", "about 87%"):
         assert needed in md, needed
     assert "O2 is met" not in md and "meets O2" not in md
 
