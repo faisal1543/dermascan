@@ -2,14 +2,16 @@
   "model_version": "cnn-resnet18-baseline-none-v1",
   "tta": "none",
   "ensemble_temperature": 1.0,
-  "mel_threshold_validation": 0.4184,
+  "mel_threshold_validation": 0.418356,
   "gradcam_member": "resnet18-baseline",
   "members": [
     {
       "name": "resnet18-baseline",
       "checkpoint": "resnet18-baseline.pt",
-      "temperature": 1.4213
+      "temperature": 1.4213,
+      "sha256": "1eb132e5ba4ac684f292f314424b2552b4b3b5add0fff1b4d3261da70fb70ace"
     }
   ],
-  "source": "perception.select_model candidate resnet18-baseline|none; single model, so the ensemble temperature is 1"
+  "source": "perception.select_model candidate resnet18-baseline|none; single model, so the ensemble temperature is 1",
+  "sha256_source": "SHA256SUMS.txt in the private Kaggle dataset alfaisalkhalid/dermascan-weights-v1 (version 1), read 18 Dec 2026"
 }
