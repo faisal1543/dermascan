@@ -90,6 +90,7 @@ def test_non_skin_photo_cannot_be_assessed_and_is_logged():
     assert r["c2"]["urgency"] == "cannot_assess" and r["c2"]["fired_rules"][0]["id"] == "G1"
     logged = client.get(f"/api/cases/{r['case_id']}").json()
     assert logged["recommended_urgency"] == "cannot_assess" and logged["in_distribution"] in (0, False)
+    assert logged["ood_reason"] == "out_of_scope" and logged["ood_score"] is not None  # why it was refused (R12)
 
 
 def test_blurry_image_cannot_be_assessed():
