@@ -138,8 +138,12 @@ The image itself is never stored. Only its hash is (proposal §6, Privacy).
 | `decided_at` | TEXT NULL | ISO 8601, UTC |
 | `model_version` | TEXT | |
 | `rules_version` | TEXT | |
+| `assessed_by` | TEXT NULL | Added in v1.2 (R12). Reviewer ID that ran the assessment; never changed by the decision. `clinician` is the reviewer who decided |
+| `ood_reason` | TEXT NULL | Added in v1.2. C1 `ood_reason` (`blurry`, `out_of_scope`, or NULL when the image passed) |
+| `ood_score` | REAL NULL | Added in v1.2. C1 `ood_score` (NULL when no OOD file is loaded) |
 
-An override is a row where `final_decision != recommended_urgency`. The log stays on the demo
+An override is a row where `final_decision != recommended_urgency`. Log files made before v1.2 gain the three
+new columns automatically on first use, with NULL for older rows. The log stays on the demo
 machine and is deleted at project end (proposal §6).
 
 ## Changes from the W1 draft (for the W2 meeting)
