@@ -13,13 +13,14 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.caselog import CaseLog
 from app.config import MAX_IMAGE_BYTES
 from app.errors import ApiError
+from app.model_card import card_page
 from app.service import AssessmentService
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -87,6 +88,11 @@ def create_app(service: AssessmentService | None = None, db_path: Path | str | N
     @api.get("/api/cases/{case_id}")
     def get_case(case_id: str):
         return service.get_case(case_id)
+
+    @api.get("/model-card", response_class=HTMLResponse)
+    def model_card():
+        """The model card (O5), rendered from docs/model_card.md, with the running model_version checked."""
+        return HTMLResponse(card_page(service.model_version))
 
     # The review screen. Mounted last so the API routes above take priority.
     api.mount("/", StaticFiles(directory=STATIC, html=True), name="screen")

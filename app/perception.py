@@ -50,7 +50,32 @@ class EnsemblePerception:
         return self.predictor.c1(image, image_sha256)
 
 
+def cpu_threads() -> int | None:
+    """DERMASCAN_THREADS: PyTorch CPU threads for the model (R13). The demo laptop is fastest at 6
+    (results/derm28_timing/). Unset: PyTorch's default. A value that is not a positive integer stops start-up."""
+    raw = os.environ.get("DERMASCAN_THREADS")
+    if raw is None or raw.strip() == "":
+        return None
+    try:
+        n = int(raw)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise ValueError(f"DERMASCAN_THREADS must be a positive integer, got {raw!r}")
+    return n
+
+
+def apply_threads() -> None:
+    n = cpu_threads()
+    if n is not None:
+        import torch  # only when a real model is loaded
+
+        torch.set_num_threads(n)
+
+
 def default_perception() -> Perception:
+    if os.environ.get("DERMASCAN_ENSEMBLE") or os.environ.get("DERMASCAN_CHECKPOINT"):
+        apply_threads()
     spec = os.environ.get("DERMASCAN_ENSEMBLE")
     if spec:
         return EnsemblePerception(spec, device=os.environ.get("DERMASCAN_DEVICE"))

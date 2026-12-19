@@ -72,14 +72,20 @@ uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000/ for the review screen (DERM-16), or http://127.0.0.1:8000/docs
 to try the API directly.
 
-**Real CNN (DERM-17):** point `DERMASCAN_CHECKPOINT` at a trained `best.pt` (from `perception/train.py`;
+**Demo and release: start from the release spec only.** Put `resnet18-baseline.pt` in `weights/`, then
+`DERMASCAN_ENSEMBLE=weights/single-resnet18-baseline-none.json DERMASCAN_THREADS=6 uvicorn app.main:app`
+(PowerShell: `$env:DERMASCAN_ENSEMBLE="weights\single-resnet18-baseline-none.json"; $env:DERMASCAN_THREADS="6"`).
+Started this way, the checkpoint's SHA-256 is checked against the spec and a different file stops the server. The
+`DERMASCAN_CHECKPOINT` route below is for development only and does **not** check the hash.
+
+**Real CNN, development only (DERM-17):** point `DERMASCAN_CHECKPOINT` at a trained `best.pt` (from `perception/train.py`;
 weights are not in git) before starting the server, e.g.
 `DERMASCAN_CHECKPOINT=runs/resnet18-baseline/best.pt uvicorn app.main:app`. The API then runs the CNN
 with the training evaluation transform, the stored temperature and a Grad-CAM heatmap
-(`perception/inference.py`). The out-of-distribution check is still to come (DERM-28).
+(`perception/inference.py`). No hash check on this route.
 **Ensemble (DERM-28):** to serve the DERM-26 ensemble instead of one checkpoint, write a spec with
 `python -m perception.ensemble --selection selection.json --out weights/ensemble.json` (put the member
-checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`.
+checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`. Set `DERMASCAN_THREADS` to fix the number of CPU threads (6 is fastest on the demo laptop; unset keeps PyTorch's default).
 The spec pins each member's temperature and the ensemble temperature from the validation selection, so the
 live probabilities match the scored ones. Check the CPU time per case on the demo laptop (O6, under 3 s).
 A single model without TTA runs one forward pass per case (the Grad-CAM pass gives the probabilities too).
@@ -120,6 +126,6 @@ python -m perception.check_images --images /kaggle/input --splits splits/splits.
 
 ## Licence
 
-Code: MIT (see `LICENSE`). The HAM10000 data (CC BY-NC 4.0), Google's Derm Foundation model
+Code: MIT (see `LICENSE`). The HAM10000 data (Kaggle copy labelled CC BY-NC-SA 4.0; upstream Harvard Dataverse CC BY-NC 4.0; see `docs/decisions/licensing.md`), Google's Derm Foundation model
 (Health AI Developer Foundations terms) and any weights trained on HAM10000 keep their own terms
 and are not redistributed here.
