@@ -12,12 +12,14 @@ const CANNOT_REASON = {
   blurry: "The image looks blurred or out of focus. Retake it with the dermatoscope in focus, or refer.",
   out_of_scope: "This does not look like a dermoscopic image of a skin lesion. DermaScan only assesses dermoscopic images.",
 };
-// A referral driven by cancer evidence while the heatmap explains a benign class: say so (R12).
+// A referral while the heatmap explains a benign class: say where the recommendation really comes from (R12).
+// Neutral on purpose: the reason can be cancer evidence (R1-R4, F2-F4) or high uncertainty alone (F1), and the
+// rules that fired are listed under "Why" (Maged's review of #32).
 function heatmapCaveat(heatClass, urgency) {
   const malignant = ["mel", "bcc", "akiec"];
   if ((urgency === "urgent" || urgency === "routine") && !malignant.includes(heatClass)) {
-    return " This recommendation comes from the cancer probabilities and rules, not from this heatmap, " +
-      "which shows the evidence for a benign class.";
+    return " This recommendation comes from the probabilities and rules listed under Why, not from this " +
+      "heatmap, which shows the evidence for a benign class.";
   }
   return "";
 }
