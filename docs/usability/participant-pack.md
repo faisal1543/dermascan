@@ -15,8 +15,9 @@ does not make diagnoses.
 - **Your privacy.** Your answers carry only a code such as P03, never your name. Your signed consent form is kept
   on paper, apart from your answers, and destroyed at the end of the project (21 Jan 2027). Nothing is audio- or
   video-recorded.
-- **Voluntary.** Taking part has no effect on your grades. You can stop at any time without giving a reason, and
-  we will delete your answers.
+- **Voluntary.** Taking part has no effect on your grades. You can stop at any time without giving a reason. If
+  you stop before you leave the session, we delete your answers. After that, your answers carry only a code and
+  cannot be traced back to you, so they cannot be removed.
 - **Contact.** [facilitator's university email]. The course lecturer can also be contacted at [lecturer's email,
   to be added once approved].
 

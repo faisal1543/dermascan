@@ -28,7 +28,8 @@ the lecturer (or the UTM Research Ethics Committee) confirms what this course st
 - **Inclusion.** Aged 18 or over, can read English, and agrees to take part. No medical background is needed.
 - **Exclusion.** Anyone who helped build or review DermaScan.
 - **Voluntary.** Taking part has no effect on anyone's grades. A participant may stop at any time without giving
-  a reason, and their responses are then deleted.
+  a reason. Their responses are deleted if they withdraw **before leaving the session**. After that, the responses
+  carry only a code with no link to the name, so they cannot be traced or removed. The information sheet says so.
 
 ## 3. Setting and materials
 
@@ -95,7 +96,7 @@ video.
 |---|---|---|
 | Whether this course study needs formal ethics review (project brief, Section 8) | Lecturer (course owner); UTM Research Ethics Committee (ethics@utm.my) if she is unsure | **Open.** The project lead's view (18 Dec) is that none is needed, but he asked for it to be checked against the actual requirements. UTM's Research Ethics Committee reviews "any research involving human" participants before it starts (research.utm.my/office/ethics). Whether a course usability evaluation with classmates counts as such research is the lecturer's call. The project brief (Section 8) was not available to check. Informed consent and anonymous responses stay either way |
 | Approval of this protocol and the participant pack | Project lead and the team | Draft |
-| The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. Re-check their urgencies after the rules freeze (DERM-30) |
+| The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. **Maged re-checks** each case's urgency under the frozen rules and model before recruitment. Case 4 (the override task) relies on a benign image being sent urgent. Case 1 (ISIC_0024315) is also the DERM-17 proof-of-concept image, so participants must not have seen the PoC video |
 
 Recruitment starts only when every row says approved. The date and the approver go in this table.
 
