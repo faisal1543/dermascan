@@ -15,20 +15,24 @@ as O6.
 2. In `C:\Users\faisa\Documents\DermaScan`: `git pull`, then check out the release branch or tag being measured.
 3. Put the weights and the spec in `weights\`, check the SHA-256 sums, and make sure the spec includes the fitted
    `ood` file.
-4. Run:
+4. Run in **PowerShell**:
 
    ```
-   set DERMASCAN_ENSEMBLE=weights\single-resnet18-baseline-none.json
-   set DERMASCAN_THREADS=6
+   $env:DERMASCAN_ENSEMBLE="weights\single-resnet18-baseline-none.json"
+   $env:DERMASCAN_THREADS="6"
    python scripts\time_o6.py --images <HAM10000 images folder> --out results\o6\demo-laptop.json --note "plugged in, best performance, apps closed"
    ```
+
+   In Command Prompt instead, use `set DERMASCAN_ENSEMBLE=...` and `set DERMASCAN_THREADS=6`. In PowerShell, `set`
+   silently does nothing, and the script then refuses to run on mock perception.
 
 5. Commit `results/o6/demo-laptop.json` on a branch, or send it to Alfaisal.
 
 ## What the result file records
 
 - **Results.** Median, p90, p95, maximum and mean over the 50 images, plus each raw time, the cold start (app
-  creation and model load) and three warm-up requests. Warm-up requests are not counted in the 50.
+  creation and model load) and three warm-up requests. The warm-up uses the first 3 of the 50 images, so those are
+  sent twice. Nothing is cached between requests, and the warm-up times are reported separately, never in the 50.
 - **Machine.** OS, processor, logical CPUs, Python, torch version and threads (set by `DERMASCAN_THREADS`; 6 was fastest on this laptop), and whether CUDA is available. It
   should be false: O6 is a CPU criterion.
 - **Provenance.** Git commit, spec SHA-256, the image list's SHA-256, and your note on power settings.
