@@ -1,1 +1,2 @@
 1eb132e5ba4ac684f292f314424b2552b4b3b5add0fff1b4d3261da70fb70ace  resnet18-baseline.pt
+a46dfaedc444f12a7b2f3fea9c6ae49fa3fbb53bf9a13a876f890ca85b33107f  ood-resnet18-baseline.npz
