@@ -63,8 +63,9 @@ def test_paired_bootstrap_sign_and_zero():
     assert same["diff"] == 0 and same["ci_low"] == 0 and same["ci_high"] == 0
 
 
-def test_refuses_rows_of_another_split(tmp_path):
-    """Ground rule 2: the comparison reads validation images only. Made-up split file, no sealed row is touched."""
+def test_refuses_test_rows(tmp_path):
+    """Ground rule 2: the comparison reads validation images only."""
+    # A made-up split file: no identifier of a sealed row is used.
     some = pd.read_csv(DEFAULT_PREDICTIONS).head(3)
     splits = tmp_path / "splits.csv"
     pd.DataFrame({"image_id": some["image_id"], "lesion_id": ["L1", "L2", "L3"], "dx": some["dx"],
