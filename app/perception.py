@@ -5,6 +5,10 @@
 - Ensemble (DERM-28): set DERMASCAN_ENSEMBLE to a spec JSON from perception/ensemble.py. Takes
   precedence over DERMASCAN_CHECKPOINT.
 - Mock (default): app/mock_perception.py, so CI and the review screen run without PyTorch.
+
+Set DERMASCAN_REQUIRE_MODEL=1 for a demo, a study session or a release: the server then refuses to start with made-up
+results. With DERMASCAN_ENSEMBLE or DERMASCAN_CHECKPOINT set, a model that cannot load always stops the server; it never
+falls back to the mock.
 """
 from __future__ import annotations
 
@@ -82,4 +86,7 @@ def default_perception() -> Perception:
     checkpoint = os.environ.get("DERMASCAN_CHECKPOINT")
     if checkpoint:
         return CnnPerception(checkpoint, device=os.environ.get("DERMASCAN_DEVICE"))
+    if os.environ.get("DERMASCAN_REQUIRE_MODEL", "").strip() not in ("", "0"):
+        raise RuntimeError("DERMASCAN_REQUIRE_MODEL is set but no model is configured: set DERMASCAN_ENSEMBLE to "
+                           "weights/single-resnet18-baseline-none.json (README, 'Run the real system')")
     return MockPerception()

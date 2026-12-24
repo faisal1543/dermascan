@@ -76,6 +76,46 @@ def test_gate_save_and_load_round_trip(tmp_path):
     assert np.allclose(h.maha.precision, g.maha.precision)
 
 
+@pytest.mark.parametrize("fault, message", [
+    ("not a zip", "not a readable gate"), ("truncated", "not a readable gate"), ("no means", "missing"),
+    ("no threshold", "threshold is missing"), ("nan threshold", "threshold is missing"),
+    ("wrong shape", "shapes do not fit"), ("nan means", "not finite"), ("text means", "not finite")])
+def test_a_bad_gate_file_is_refused(tmp_path, fault, message):
+    """Audit finding N12: a corrupted or incomplete gate must stop the start-up, not fail case by case."""
+    path = tmp_path / "ood.npz"
+    g = gate()
+    if fault == "no threshold":
+        g.threshold = None
+    if fault == "nan threshold":
+        g.threshold = float("nan")
+    g.save(path)
+    with np.load(path) as z:
+        arrays = {k: z[k] for k in z.files}
+    if fault == "not a zip":
+        path.write_bytes(b"this is not a gate")
+    elif fault == "truncated":
+        path.write_bytes(path.read_bytes()[:200])
+    elif fault == "no means":
+        np.savez(path, meta=arrays["meta"], precision=arrays["precision"])
+    elif fault == "wrong shape":
+        np.savez(path, **arrays | {"precision": np.eye(5)})
+    elif fault == "nan means":
+        np.savez(path, **arrays | {"means": arrays["means"] * np.nan})
+    elif fault == "text means":
+        np.savez(path, **arrays | {"means": arrays["means"].astype(str)})
+    with pytest.raises(ValueError, match=message):
+        OodGate.load(path)
+
+
+def test_a_gate_from_another_model_is_refused():
+    g = gate()
+    g.meta = {"member": "resnet18-baseline", "model_version": "v1"}
+    g.check_fits(3, "v1", "resnet18-baseline")
+    for args in ((512, "v1", "resnet18-baseline"), (3, "v2", "resnet18-baseline"), (3, "v1", "convnext")):
+        with pytest.raises(ValueError, match="does not belong to this model"):
+            g.check_fits(*args)
+
+
 def test_gate_with_parts_missing_skips_them():
     assert OodGate().check(textured(), None)["in_distribution"] is True
     only_blur = OodGate(min_sharpness=1e9)

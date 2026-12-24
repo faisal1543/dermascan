@@ -15,6 +15,9 @@ checkpoints (the DERM-14 checkpoint predates stored temperatures), so a spec fil
       "members": [{"name": "resnet18-baseline", "checkpoint": "weights/resnet18-baseline.pt", "temperature": 1.29}, ...]
     }
 
+Optional: "sha256" for a member, and "ood" with "ood_sha256" for the out-of-scope gate. Both files are checked at
+start-up. With "release": true (the served spec) all of them are required, so the app cannot start without the gate.
+
 Make it from a selection run:  python -m perception.ensemble --selection selection.json \
     --candidate "ensemble-all|dihedral8" --weights-dir weights --out weights/ensemble.json
 """
@@ -47,7 +50,7 @@ def combine(member_prob_list, ensemble_temperature: float) -> np.ndarray:
 
 
 def verify_sha256(path: Path, expected: str) -> None:
-    """Raise if the checkpoint exists and its SHA-256 differs from the spec (a missing file fails at load)."""
+    """Raise if the file exists and its SHA-256 differs from the spec (a missing checkpoint fails at load)."""
     import hashlib
 
     if not path.is_file():
@@ -57,11 +60,24 @@ def verify_sha256(path: Path, expected: str) -> None:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     if h.hexdigest() != expected.lower():
-        raise ValueError(f"checkpoint {path.name} does not match the release hash in the spec "
-                         f"(expected {expected[:12]}…, got {h.hexdigest()[:12]}…): wrong or corrupted weights")
+        raise ValueError(f"{path.name} does not match the release hash in the spec "
+                         f"(expected {expected[:12]}…, got {h.hexdigest()[:12]}…): wrong or corrupted file")
 
 
-def load_spec(path: str | Path) -> dict:
+def check_release(spec: dict) -> None:
+    """A spec marked "release": true is the one served to people: model, temperature and gate must all be pinned."""
+    problems = [f"member {m.get('name')} has no sha256" for m in spec["members"] if not m.get("sha256")]
+    if not spec.get("ood"):
+        problems.append("it has no out-of-scope gate ('ood')")
+    elif not spec.get("ood_sha256"):
+        problems.append("the gate has no 'ood_sha256'")
+    if problems:
+        raise ValueError("this release spec is incomplete: " + "; ".join(problems))
+
+
+def load_spec(path: str | Path, gate: bool = True) -> dict:
+    """Read and check a spec; member and gate paths become absolute. gate=False (perception/fit_ood.py only) ignores
+    the gate, because that script is what makes the gate file."""
     spec = json.loads(Path(path).read_text())
     missing = {"model_version", "tta", "ensemble_temperature", "members"} - set(spec)
     if missing:
@@ -70,6 +86,10 @@ def load_spec(path: str | Path) -> dict:
         raise ValueError(f"tta must be one of {TTA_MODES}")
     if not spec["members"]:
         raise ValueError("ensemble spec has no members")
+    if not gate:
+        spec.pop("ood", None)
+    elif spec.get("release"):
+        check_release(spec)
     base = Path(path).parent
     for m in spec["members"]:
         if not {"name", "checkpoint", "temperature"} <= set(m):
@@ -80,7 +100,13 @@ def load_spec(path: str | Path) -> dict:
             verify_sha256(Path(m["checkpoint"]), m["sha256"])
     if spec.get("ood"):  # optional OodGate .npz from perception/fit_ood.py (DERM-28)
         ood = Path(spec["ood"])
-        spec["ood"] = str(ood if ood.is_absolute() else base / ood)
+        ood = ood if ood.is_absolute() else base / ood
+        if not ood.is_file():
+            raise FileNotFoundError(f"out-of-scope gate file not found: {ood} (README, 'Run the real system')")
+        if not spec.get("ood_sha256"):
+            raise ValueError("a spec with an 'ood' gate also needs 'ood_sha256'")
+        verify_sha256(ood, spec["ood_sha256"])
+        spec["ood"] = str(ood)
     names = [m["name"] for m in spec["members"]]
     spec.setdefault("gradcam_member", names[0])
     if spec["gradcam_member"] not in names:
@@ -121,7 +147,9 @@ class EnsemblePredictor:
         self.gradcam = dict((m["name"], p) for m, p in self.members)[spec["gradcam_member"]]
         if spec.get("ood"):  # the OOD check scores the Grad-CAM member's features (fit_ood fits the same)
             from perception.ood import OodGate
-            self.gradcam.ood = OodGate.load(spec["ood"])
+            gate = OodGate.load(spec["ood"])
+            gate.check_fits(self.gradcam.feature_size(), spec["model_version"], spec["gradcam_member"])
+            self.gradcam.ood = gate
         self._single = self._single_pass_ok(spec, self.members)
         if self._single:  # one model, no TTA: the Grad-CAM pass alone gives the scored probabilities
             self.members[0][1].temperature = float(spec["members"][0]["temperature"])

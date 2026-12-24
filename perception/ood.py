@@ -120,7 +120,40 @@ class OodGate:
 
     @classmethod
     def load(cls, path: str | Path) -> "OodGate":
-        z = np.load(path, allow_pickle=False)
-        meta = json.loads(str(z["meta"]))
-        maha = Mahalanobis(z["means"], z["precision"]) if "means" in z.files else None
-        return cls(maha, meta.pop("threshold", None), meta.pop("min_sharpness", None), meta)
+        """Read a gate written by save(). Raises ValueError for anything that is not a complete, usable gate."""
+        name = Path(path).name
+        try:
+            with np.load(path, allow_pickle=False) as z:
+                arrays = {k: z[k] for k in z.files}
+            meta = json.loads(str(arrays["meta"]))
+        except FileNotFoundError:
+            raise
+        except Exception as e:  # not a zip, truncated, pickled content, no meta, broken JSON
+            raise ValueError(f"{name} is not a readable gate file ({type(e).__name__})") from e
+        problems = []
+        means, precision = arrays.get("means"), arrays.get("precision")
+        threshold, min_sharpness = meta.pop("threshold", None), meta.pop("min_sharpness", None)
+        if means is None or precision is None:
+            problems.append("class means or precision matrix missing")
+        else:
+            if means.ndim != 2 or precision.shape != (means.shape[-1],) * 2:
+                problems.append(f"shapes do not fit: means {means.shape}, precision {precision.shape}")
+            if not all(np.issubdtype(a.dtype, np.floating) and np.isfinite(a).all() for a in (means, precision)):
+                problems.append("means or precision are not finite numbers")
+        for label, value in (("threshold", threshold), ("min_sharpness", min_sharpness)):
+            if not isinstance(value, (int, float)) or not np.isfinite(value):
+                problems.append(f"{label} is missing or not a number")
+        if problems:
+            raise ValueError(f"{name} is not a usable gate: " + "; ".join(problems))
+        return cls(Mahalanobis(means, precision), float(threshold), float(min_sharpness), meta)
+
+    def check_fits(self, feature_size: int, model_version: str, member: str) -> None:
+        """Raise unless this gate was fitted for the model that is about to use it."""
+        problems = []
+        if self.maha.means.shape[1] != feature_size:
+            problems.append(f"it expects {self.maha.means.shape[1]} features, the model gives {feature_size}")
+        for label, value in (("model_version", model_version), ("member", member)):
+            if self.meta.get(label) not in (None, value):
+                problems.append(f"it was fitted for {label} {self.meta[label]!r}, not {value!r}")
+        if problems:
+            raise ValueError("the out-of-scope gate does not belong to this model: " + "; ".join(problems))
