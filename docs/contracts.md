@@ -41,7 +41,7 @@ Live form (one image, inside the API):
 | `heatmap_source` | string, optional | Added in DERM-28. The ensemble member the Grad-CAM was computed on (the heatmap explains that member's top class, not the whole ensemble) |
 | `heatmap_png_b64` | string or `null` | Grad-CAM for the top class, PNG, same aspect as the input. `null` while perception is mocked; the screen handles it |
 | `heatmap_class` | string or `null`, optional | Added in R12. The class the Grad-CAM explains (the top class of the heatmap's model). The screen names it, and says so when a referral rests on cancer evidence while the heatmap explains a benign class |
-| `model_version` | string | Matches the GitHub Release holding the weights |
+| `model_version` | string | The `model_version` of the spec file in `weights/`. The weights themselves are in a private Kaggle dataset, checked by SHA-256 |
 
 Offline form (CSV, one row per validation or test image, for tuning the reasoning layer and for evaluation):
 
@@ -119,7 +119,7 @@ Errors always use one shape: `{"error": "<code>", "message": "<human-readable>"}
 
 ## C4: Case-log table (SQLite)
 
-The image itself is never stored. Only its hash is (proposal §6, Privacy).
+DermaScan does not keep the image. The log holds only its hash (proposal §6, Privacy).
 
 | Column | Type | Notes |
 |---|---|---|

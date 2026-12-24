@@ -1,0 +1,140 @@
+{
+  "n_images": 1503,
+  "rules_version": "fuzzy-v0.2",
+  "shifts": {
+    "+0.0000": {
+      "malignant_lesions_referred": [
+        165,
+        176
+      ],
+      "benign_images_referred": [
+        381,
+        1210
+      ],
+      "benign_images_urgent": [
+        238,
+        1210
+      ]
+    },
+    "-0.0250": {
+      "malignant_lesions_referred": [
+        166,
+        176
+      ],
+      "benign_images_referred": [
+        388,
+        1210
+      ],
+      "benign_images_urgent": [
+        238,
+        1210
+      ]
+    },
+    "-0.0500": {
+      "malignant_lesions_referred": [
+        167,
+        176
+      ],
+      "benign_images_referred": [
+        403,
+        1210
+      ],
+      "benign_images_urgent": [
+        238,
+        1210
+      ]
+    },
+    "-0.0750": {
+      "malignant_lesions_referred": [
+        167,
+        176
+      ],
+      "benign_images_referred": [
+        417,
+        1210
+      ],
+      "benign_images_urgent": [
+        239,
+        1210
+      ]
+    },
+    "-0.1000": {
+      "malignant_lesions_referred": [
+        167,
+        176
+      ],
+      "benign_images_referred": [
+        437,
+        1210
+      ],
+      "benign_images_urgent": [
+        240,
+        1210
+      ]
+    },
+    "-0.1125": {
+      "malignant_lesions_referred": [
+        167,
+        176
+      ],
+      "benign_images_referred": [
+        447,
+        1210
+      ],
+      "benign_images_urgent": [
+        240,
+        1210
+      ]
+    },
+    "-0.1250": {
+      "malignant_lesions_referred": [
+        167,
+        176
+      ],
+      "benign_images_referred": [
+        455,
+        1210
+      ],
+      "benign_images_urgent": [
+        240,
+        1210
+      ]
+    },
+    "-0.1375": {
+      "malignant_lesions_referred": [
+        168,
+        176
+      ],
+      "benign_images_referred": [
+        459,
+        1210
+      ],
+      "benign_images_urgent": [
+        240,
+        1210
+      ]
+    },
+    "-0.1500": {
+      "malignant_lesions_referred": [
+        168,
+        176
+      ],
+      "benign_images_referred": [
+        471,
+        1210
+      ],
+      "benign_images_urgent": [
+        240,
+        1210
+      ]
+    }
+  },
+  "held_out_halves": {
+    "halves": 100,
+    "no_shift_reached_target_on_tuning_half": 35,
+    "active_mean": 0.9375,
+    "chosen_mean": 0.9453409090909091,
+    "active_reach_target": 28,
+    "chosen_reach_target": 50
+  }
+}

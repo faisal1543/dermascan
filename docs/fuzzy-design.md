@@ -1,11 +1,11 @@
 # Fuzzy reasoning layer: variables and candidate rules (DERM-9)
 
 Draft for review at the W2 weekly meeting. Owner: Abdelrahman (reasoning lead).
-The machine-readable version, with a source on every rule, is `reasoning/rules/rules_v1.json`
-(DERM-12, DERM-52). If this page and the rule file disagree, the rule file is what runs.
+The machine-readable version, with a source on every rule, is `reasoning/rules/rules_v2.json`
+(`fuzzy-v0.2`, active since 20 Dec 2026; DERM-12, DERM-52, DERM-30). If this page and the rule file disagree, the rule file is what runs.
 
-**Status:** all breakpoints are placeholders. They are tuned on the **validation** split only, in
-DERM-27 (Ground rule 3), once the ResNet-18 baseline's validation outputs exist (DERM-14).
+**Status:** the melanoma breakpoints were tuned on the **validation** split in DERM-27 (Ground rule 3) and are active in
+`fuzzy-v0.2`. The other breakpoints are the original expert-set values.
 
 ## 1. What the layer does
 
@@ -27,7 +27,7 @@ two kinds of rule:
 - **Floor rules** say "urgency is *at least* X". A floor applies when its firing strength is
   at least 0.5, and it can only raise the category, never lower it. This is how the proposal's
   "IF uncertainty is high THEN at least routine" is implemented, and it is what guarantees
-  that patient context and missing values never lower urgency (Section 5).
+  that patient context never lowers urgency below the image evidence (Section 5).
 
 Why floors and not more Mamdani rules: with centroid defuzzification, adding a rule that fires
 "urgent" weakly can still pull the score *down* when the other rules already point higher. A floor
@@ -82,7 +82,7 @@ so the number shown on screen never contradicts the label.
 Each rule also carries a one-line, plain-language explanation for the review screen (in the rule
 file). The final wording is part of DERM-30.
 
-## 5. Missing values: "unknown never lowers urgency"
+## 5. Missing values: never below the image evidence, but a raise can be missed
 
 HAM10000 has 57 images with no age and 234 with body site "unknown" (proposal §3).
 
@@ -90,7 +90,9 @@ HAM10000 has 57 images with no age and 234 with body site "unknown" (proposal §
 - Context (age, site) appears **only in floor rules**, and floors only raise.
 
 So for any image, the urgency with an unknown age or site equals the urgency from the image
-evidence alone, and is never lower than it. The test `tests/test_reasoning.py` checks this over a
+evidence alone, and is never lower than it. **It can be lower than the result with the true age and site**, because a
+floor that would have raised it does not fire: with both blank, that happens for 88 of 1,503 validation images, and
+melanoma lesions sent urgent fall from 79/92 to 71/92. The test `tests/test_reasoning.py` checks this over a
 grid of inputs, including that a known non-escalating value (age 30, site "back") gives the same
 result as unknown.
 
