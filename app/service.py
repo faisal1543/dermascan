@@ -8,6 +8,7 @@ The image bytes are only used in memory (app/limits.py) and never stored (propos
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 
 from app import validation
@@ -15,6 +16,15 @@ from app.caselog import CaseLog
 from app.config import NOTICE
 from app.perception import Perception, default_perception
 from reasoning.fuzzy import TriageEngine
+
+logger = logging.getLogger("dermascan.service")
+
+
+def failed_c1(image_sha256: str, model_version: str) -> dict:
+    """Contract C1 when the model fails on a valid image. The outputs are empty, never invented."""
+    return {"image_id": f"sha256:{image_sha256}", "probs": {}, "p_malignant": None, "entropy": None,
+            "in_distribution": False, "ood_score": None, "ood_reason": "model_error", "heatmap_png_b64": None,
+            "model_version": model_version}
 
 
 class AssessmentService:
@@ -40,8 +50,13 @@ class AssessmentService:
         validation.check_image(image)
         image_sha256 = hashlib.sha256(image).hexdigest()
 
-        c1 = self.perception.c1(image, image_sha256)
-        c2 = self.engine.assess(c1, age=age, site=site)
+        try:
+            c1 = self.perception.c1(image, image_sha256)
+            c2 = self.engine.assess(c1, age=age, site=site)
+        except Exception:  # the case still ends in the log, and the clinician still decides it (O3)
+            logger.exception("the model failed on image %s", image_sha256)
+            c1 = failed_c1(image_sha256, self.model_version)
+            c2 = self.engine.no_evidence(age=age, site=site)
         result = {
             "case_id": str(uuid.uuid4()),
             "c1": c1,

@@ -126,9 +126,7 @@ class TriageEngine:
                   "age": crisp["age"], "site": crisp["site"]}
 
         if not crisp["assessable"]:
-            gate = self.by_id["G1"]
-            return {"urgency": "cannot_assess", "score": None, "inputs": inputs,
-                    "fired_rules": [_fired(gate, 1.0, applied=True)], "rules_version": self.version}
+            return self._gate(inputs)
 
         degrees = self.fuzzify(crisp)
         score_rules = [r for r in self.rules if r["kind"] == "score"]
@@ -160,6 +158,15 @@ class TriageEngine:
         fired.sort(key=lambda f: (-f["strength"], f["id"]))
         return {"urgency": urgency, "score": round(score, 1), "inputs": inputs,
                 "fired_rules": fired, "rules_version": self.version}
+
+    def no_evidence(self, age=None, site=None) -> dict:
+        """C2 for an image the model could not read at all: gate G1, with no evidence made up."""
+        return self._gate({"p_malignant": None, "p_mel": None, "entropy": None, "uncertainty_term": None,
+                           "age": clean_age(age), "site": self.clean_site(site)})
+
+    def _gate(self, inputs: dict) -> dict:
+        return {"urgency": "cannot_assess", "score": None, "inputs": inputs,
+                "fired_rules": [_fired(self.by_id["G1"], 1.0, applied=True)], "rules_version": self.version}
 
     def clean_site(self, site) -> str:
         if site is None or (isinstance(site, float) and math.isnan(site)):

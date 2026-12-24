@@ -11,6 +11,7 @@ const MEANING = {
 const CANNOT_REASON = {
   blurry: "The image looks blurred or out of focus. Retake it with the dermatoscope in focus, or refer.",
   out_of_scope: "This does not look like a dermoscopic image of a skin lesion. DermaScan only assesses dermoscopic images.",
+  model_error: "The model failed on this image, so there is no result. This says nothing about the lesion.",
 };
 // A referral while the heatmap explains a benign class: say where the recommendation really comes from (R12).
 // Neutral on purpose: the reason can be cancer evidence (R1-R4, F2-F4) or high uncertainty alone (F1), and the
