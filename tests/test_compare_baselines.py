@@ -1,14 +1,19 @@
 """DERM-15: triage comparison on validation (baselines, threshold matching, statistics, data guards)."""
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from reasoning.compare_baselines import (
-    DEFAULT_PREDICTIONS, argmax_triage, load_validation, matched_threshold, paired_bootstrap, rate, run,
-    summarise, threshold_triage,
+    DEFAULT_PREDICTIONS, ROOT, agreement, argmax_triage, load_validation, matched_threshold, paired_bootstrap,
+    plain_rules_urgency, rate, rematched_bootstrap, run, summarise, threshold_triage,
 )
+from reasoning.fuzzy import CLASSES, TriageEngine
+
+CALIBRATED = ROOT / "results" / "derm53_calibration" / "val_predictions_resnet18-baseline-none.csv"
 
 
 def toy(n_mel=10, n_bcc=5, n_nv=20, seed=0) -> pd.DataFrame:
@@ -61,6 +66,90 @@ def test_paired_bootstrap_sign_and_zero():
     assert p["diff"] == -1.0 and p["ci_high"] <= -1.0 + 1e-9
     same = paired_bootstrap(a, a, mask, df["lesion_id"], n_boot=200)
     assert same["diff"] == 0 and same["ci_low"] == 0 and same["ci_high"] == 0
+
+
+# --- the comparison at equal melanoma recall (audit finding N5) ----------------------------------------
+
+def test_rematched_point_estimate_equals_the_matched_threshold():
+    df = toy(n_mel=30, n_bcc=10, n_nv=80)
+    urgent = df["p_mel_"] > 0.35
+    benign = ~df["is_malignant"]
+    t = matched_threshold(df["p_mel_"], df["is_mel"], int((urgent & df["is_mel"]).sum()))
+    expected = urgent[benign].mean() - (df["p_mel_"][benign] >= t).mean()
+    got = rematched_bootstrap(urgent, df["p_mel_"], df["is_mel"], benign, df["lesion_id"], n_boot=50)
+    assert got["diff"] == pytest.approx(expected)
+
+
+def test_rematching_carries_the_uncertainty_of_the_melanoma_recall():
+    """With few melanomas the matched threshold is uncertain. The fixed-threshold interval ignores that."""
+    df = toy(n_mel=14, n_bcc=6, n_nv=600, seed=3)
+    rng = np.random.default_rng(5)
+    df["p_mel_"] = np.r_[rng.uniform(0.05, 0.95, 14), rng.uniform(0, 0.1, 6), rng.beta(1, 3, 600)]
+    df["lesion_id"] = [f"L{i}" for i in range(len(df))]
+    benign = ~df["is_malignant"]
+    noise = pd.Series(rng.normal(0, 0.1, len(df)))
+    urgent = (df["p_mel_"] + noise) > 0.4
+    t = matched_threshold(df["p_mel_"], df["is_mel"], int((urgent & df["is_mel"]).sum()))
+    fixed = paired_bootstrap(urgent, df["p_mel_"] >= t, benign, df["lesion_id"], n_boot=600)
+    honest = rematched_bootstrap(urgent, df["p_mel_"], df["is_mel"], benign, df["lesion_id"], n_boot=600)
+    assert honest["ci_high"] - honest["ci_low"] > 1.5 * (fixed["ci_high"] - fixed["ci_low"])
+
+
+def test_a_threshold_rule_compared_with_itself_is_exactly_zero():
+    """A method that IS a threshold at an observed melanoma value must tie with its matched threshold every time."""
+    df = toy(n_mel=20, n_nv=100, seed=2)
+    t = df.loc[df["is_mel"], "p_mel_"].min()  # every melanoma is urgent, so the matched cut-off is always >= t
+    benign = pd.Series(False, index=df.index) | ~df["is_malignant"]
+    p = rematched_bootstrap(df["p_mel_"] >= t, df["p_mel_"], df["is_mel"], benign, df["lesion_id"], n_boot=200)
+    assert p["diff"] == 0 and p["ci_low"] >= 0
+
+
+def test_refused_images_are_never_urgent_for_the_threshold_either():
+    df = pd.DataFrame({"p": [0.9, 0.8, 0.7, 0.95], "mel": [True, True, False, False], "g": list("abcd")})
+    urgent = pd.Series([True, True, False, False])
+    ok = pd.Series([True, True, True, False])  # the benign image at 0.95 was refused by the gate
+    free = rematched_bootstrap(urgent, df["p"], df["mel"], ~df["mel"], df["g"], n_boot=20)
+    gated = rematched_bootstrap(urgent, df["p"], df["mel"], ~df["mel"], df["g"], n_boot=20, eligible=ok)
+    assert free["diff"] == -0.5 and gated["diff"] == 0.0
+
+
+@pytest.mark.skipif(not CALIBRATED.exists(), reason="validation C1 CSV not present")
+def test_committed_comparison_is_reproduced_and_claims_no_advantage():
+    res = run(CALIBRATED)
+    p = res["paired"]["fuzzy - threshold (benign urgent, equal melanoma recall)"]
+    saved = json.loads((ROOT / "results" / "derm30_baselines" / "paired.json").read_text())
+    assert saved["rules_version"] == "fuzzy-v0.2" and saved["lesions"][f"fuzzy ({res['rules_version']})"] == {
+        "melanoma_urgent": [79, 92], "malignant_referred": [165, 176]}
+    for k in ("diff", "ci_low", "ci_high"):
+        assert saved["paired"]["fuzzy - threshold (benign urgent, equal melanoma recall)"][k] == pytest.approx(p[k])
+    assert p["ci_low"] < 0 < p["ci_high"]  # validation does not establish an advantage over the threshold
+
+
+# --- the plain-rules baseline (audit finding N9) --------------------------------------------------------
+
+def row(**probs):
+    p = {f"p_{c}": 0.0 for c in CLASSES} | {f"p_{k}": v for k, v in probs.items()}
+    return p | {"in_distribution": True}
+
+
+def test_plain_rules_use_age_and_site_like_the_fuzzy_layer():
+    e = TriageEngine()
+    some_mel = row(mel=0.30, nv=0.70)
+    assert plain_rules_urgency(e, some_mel, age=70) == "urgent"      # F3
+    assert plain_rules_urgency(e, some_mel, age=40) == "routine"     # R2 only
+    assert plain_rules_urgency(e, some_mel, age=None) == "routine"   # unknown age: no context rule
+    bcc = row(bcc=0.95, nv=0.05)
+    assert plain_rules_urgency(e, bcc, site="face") == "urgent"      # F4
+    assert plain_rules_urgency(e, bcc, site="back") == "routine"     # R3
+    assert plain_rules_urgency(e, row(nv=1.0)) == "monitor"
+    assert plain_rules_urgency(e, row(nv=1.0) | {"in_distribution": False}) == "cannot_assess"
+
+
+def test_agreement_counts_by_direction():
+    df = pd.DataFrame({"is_mel": [True, False, False], "is_malignant": [True, True, False]})
+    out = agreement(pd.Series(["urgent", "monitor", "routine"]), pd.Series(["routine", "routine", "routine"]), df)
+    assert out["same"] == 1 and out["same_urgent_or_not"] == 2
+    assert out["fuzzy_more_urgent"]["melanoma"] == 1 and out["fuzzy_less_urgent"]["other_malignant"] == 1
 
 
 def test_refuses_test_rows(tmp_path):

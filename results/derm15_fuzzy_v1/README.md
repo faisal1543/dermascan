@@ -7,6 +7,13 @@ ResNet-18 validation outputs (`results/derm14_resnet18_baseline/val_predictions.
 Files: `comparison.md` (table and O2 check), `comparison.csv` (every number with n and 95% Wilson CI),
 `melanomas_not_urgent.csv` (the 26 melanomas the fuzzy layer did not send urgent, for failure analysis).
 
+> **Correction, 24 Dec 2026 (audit finding N5).** This page used to say that the fuzzy layer sends 2.1 points fewer
+> benign lesions urgent than the threshold, with a 95% CI of 0.7 to 3.5. That interval kept the matched threshold
+> fixed and resampled benign lesions only. With the threshold matched again in every lesion resample, the interval is
+> **5.9 fewer to 3.1 more**, so an advantage over the threshold is **not established**. The point estimate and every
+> count are unchanged. These are the retired rules `fuzzy-v0.1-draft`; the active rules are compared in
+> `results/derm30_baselines/`. Regenerate with `--rules reasoning/rules/rules_v1.json --out results/derm15_fuzzy_v1`.
+
 ## Result
 
 | Method | Melanomas urgent | Malignant urgent or routine | Benign urgent |
@@ -19,10 +26,10 @@ Files: `comparison.md` (table and O2 check), `comparison.csv` (every number with
 
 ## Reading
 
-- **Against the threshold baseline at equal melanoma recall (the O2 comparison), the fuzzy layer sends fewer
-  benign lesions urgent:** 2.1 points fewer, 95% CI 0.7 to 3.5 points, from a paired bootstrap over 946 benign
-  lesions. The threshold baseline also misses most BCC and akiec lesions (51% of malignant lesions referred),
-  because it looks at P(melanoma) only. The fuzzy layer's BCC and akiec rules (R3, R4) refer them as routine.
+- **Against the threshold baseline at equal melanoma recall (the O2 comparison), an advantage is not established.** The
+  fuzzy layer sends 2.1 points fewer benign lesions urgent on these images, but the 95% interval runs from 5.9 fewer to
+  3.1 more. The threshold baseline does miss most BCC and akiec lesions (51% of malignant lesions referred), because it
+  looks at P(melanoma) only. The fuzzy layer's BCC and akiec rules (R3, R4) refer them as routine.
 - **Against argmax:** benign urgent is the same (−0.1 points, CI −1.2 to +1.1). The fuzzy layer refers more
   malignant lesions (93.9% vs 87.4%) and sends slightly more melanomas urgent (140 vs 138).
 - **O2 targets are narrowly missed on validation before tuning:** melanomas urgent 84.3% (target 85%, i.e. 2

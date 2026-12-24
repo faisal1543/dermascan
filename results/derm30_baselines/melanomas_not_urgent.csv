@@ -1,0 +1,19 @@
+image_id,lesion_id,p_mel,p_malignant,entropy,uncertainty_term,age,localization,top_class,fuzzy_urgency,fuzzy_score,fuzzy_rules
+ISIC_0032433,HAM_0005504,0.3821,0.3839,0.5277,medium,55.0,foot,nv,routine,63.3,R2;R1
+ISIC_0033638,HAM_0005040,0.3712,0.4045,0.5018,medium,40.0,upper extremity,nv,routine,61.1,R2;R1
+ISIC_0027480,HAM_0005504,0.365,0.3731,0.4593,medium,55.0,foot,nv,routine,59.7,R2;R1
+ISIC_0025324,HAM_0004121,0.3414,0.3415,0.3469,low,45.0,lower extremity,nv,routine,52.0,R2;R1;R5
+ISIC_0030356,HAM_0005481,0.3151,0.3241,0.4775,medium,45.0,lower extremity,nv,routine,44.0,R2;R5
+ISIC_0029562,HAM_0005719,0.2451,0.2995,0.5256,medium,40.0,upper extremity,nv,routine,40.0,R2;R5
+ISIC_0028415,HAM_0000796,0.2354,0.2364,0.3275,low,60.0,trunk,df,monitor,33.5,R2;R5
+ISIC_0029453,HAM_0005719,0.2181,0.2182,0.2749,low,40.0,upper extremity,nv,monitor,31.9,R2;R5
+ISIC_0029216,HAM_0004153,0.1514,0.2849,0.654,high,80.0,foot,nv,routine,35.0,F1;R2;R5;R4
+ISIC_0024410,HAM_0007530,0.1332,0.1443,0.4201,medium,30.0,chest,nv,monitor,23.7,R5;R2
+ISIC_0024918,HAM_0007530,0.1117,0.1117,0.1859,low,30.0,chest,nv,monitor,21.4,R5;R2
+ISIC_0026996,HAM_0004121,0.1085,0.1085,0.1799,low,45.0,lower extremity,nv,monitor,20.9,R5;R2
+ISIC_0033881,HAM_0005545,0.0966,0.1096,0.4797,medium,40.0,face,bkl,monitor,19.3,R5;R2
+ISIC_0034087,HAM_0005368,0.0705,0.0713,0.1517,low,45.0,chest,nv,monitor,15.5,R5
+ISIC_0026489,HAM_0004153,0.0696,0.076,0.483,medium,80.0,foot,bkl,monitor,15.5,R5
+ISIC_0030759,HAM_0001353,0.0503,0.1618,0.486,medium,55.0,face,bkl,monitor,15.8,R5
+ISIC_0028493,HAM_0003534,0.029,0.0402,0.2085,low,85.0,chest,df,monitor,15.5,R5
+ISIC_0026506,HAM_0000871,0.0034,0.0036,0.0246,low,40.0,trunk,vasc,monitor,15.5,R5
