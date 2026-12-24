@@ -333,3 +333,19 @@ def test_a_manifest_is_never_overwritten_and_needs_a_gate(lab):
 def test_the_repository_holds_no_test_run():
     """The real run folder must stay empty until the project lead approves a run."""
     assert not guard.APPROVAL.exists() and not (guard.TEST_RUN / "predict.STARTED").exists()
+
+
+def test_metadata_of_other_images_is_never_kept(tmp_path):
+    """The metadata file holds every split; only the rows of the images being run may leave the reader."""
+    f = tmp_path / "meta.csv"
+    f.write_text("lesion_id,image_id,dx,dx_type,age,sex,localization\n"
+                 "L1,SYN_1,mel,histo,55.0,male,back\nL1,SYN_1,mel,histo,55.0,male,back\n"
+                 "L2,SYN_2,nv,follow_up,,female,unknown\nL3,OTHER,nv,histo,not-an-age,male,face\n")
+    got = predict.load_context(f, {"SYN_1", "SYN_2"})
+    assert set(got) == {"SYN_1", "SYN_2"} and set(got["SYN_1"]) == {"age", "sex", "localization"}
+    assert got["SYN_1"]["age"] == 55.0 and np.isnan(got["SYN_2"]["age"])
+    with pytest.raises(predict.PreflightError, match="no row for 1 of 1"):
+        predict.load_context(f, {"MISSING"})
+    f.write_text("image_id,age\nSYN_1,55\n")
+    with pytest.raises(predict.PreflightError, match="lacks a column"):
+        predict.load_context(f, {"SYN_1"})

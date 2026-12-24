@@ -157,12 +157,16 @@ def find_images(folders: list[Path], wanted: set[str], show_ids: bool = True) ->
 
 
 def load_context(metadata: Path, wanted: set[str]) -> dict[str, dict]:
-    """Age, sex and body site per image. The diagnosis column is never read here."""
-    try:
-        meta = pd.read_csv(metadata, usecols=["image_id", *CONTEXT])
-    except ValueError as e:
-        raise PreflightError(f"{metadata.name} lacks a column this run needs: {e}") from e
-    meta = meta[meta["image_id"].isin(wanted)].drop_duplicates()
+    """Age, sex and body site per image. The diagnosis column is never kept, nor any row of another split."""
+    with open(metadata, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        lacking = [c for c in ("image_id", *CONTEXT) if c not in (reader.fieldnames or [])]
+        if lacking:
+            raise PreflightError(f"{metadata.name} lacks a column this run needs: {lacking}")
+        kept = [{c: r[c] for c in ("image_id", *CONTEXT)} for r in reader if r["image_id"] in wanted]
+    meta = pd.DataFrame(kept, columns=["image_id", *CONTEXT]).replace("", np.nan)
+    meta["age"] = pd.to_numeric(meta["age"])
+    meta = meta.drop_duplicates()
     if meta["image_id"].duplicated().any():
         raise PreflightError(f"{metadata.name} gives different values for the same image")
     if len(meta) != len(wanted):
