@@ -29,3 +29,6 @@ Thumbs.db
 .vscode/
 .idea/
 runs/
+
+# Drawn sample inputs: made by scripts/make_samples.py
+samples/*.png
