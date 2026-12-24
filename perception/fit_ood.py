@@ -65,7 +65,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-ood", type=int, default=1000)
     args = ap.parse_args(argv)
 
-    spec = load_spec(args.spec)
+    spec = load_spec(args.spec, gate=False)
     member = next(m for m in spec["members"] if m["name"] == spec["gradcam_member"])
     pred = load_for_inference(member["checkpoint"], device="cuda" if torch.cuda.is_available() else "cpu")
     pred.model.eval()

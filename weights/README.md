@@ -38,6 +38,9 @@ sha256sum -c SHA256SUMS.txt        # Windows PowerShell: Get-FileHash <file> -Al
 They were trained on Kaggle (notebooks DERM-14, DERM-18 and DERM-26 "P100") with seed 42. HAM10000 is
 CC BY-NC 4.0, so these weights are for non-commercial use only.
 
+The served system also needs the out-of-scope gate, `ood-resnet18-baseline.npz` (in the dataset since version 3,
+21 Dec 2026). `README.md` in the repository root has the complete start-up steps for the served system.
+
 ## Running the app with the ensemble
 
 ```
@@ -56,6 +59,8 @@ DERMASCAN_ENSEMBLE=weights/ensemble-top3.json uvicorn app.main:app
   it at start-up, and a different file stops the server. This holds when the app is started from the release spec
   (`DERMASCAN_ENSEMBLE`), which is the only documented way to run the demo. The development route
   `DERMASCAN_CHECKPOINT` does not check the hash.
+- **The gate is checked too.** The spec records `ood_sha256`. A missing, changed, damaged or mismatched gate file stops the
+  server. The spec is marked `"release": true`, so it is also refused when the gate or a hash is removed from it.
 - **Reproducibility.** It is at the level of the metrics, not the bytes. Retraining with seed 42 reproduced every
   DERM-26 metric to 3 decimals (7 Dec), but GPU training is not bit-for-bit deterministic, so a retrained file has a
   different hash. The hash identifies the evaluated weights. The training notebooks and `experiments/log.csv`

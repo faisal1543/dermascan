@@ -1,4 +1,5 @@
 {
+  "release": true,
   "model_version": "cnn-resnet18-baseline-none-v1",
   "tta": "none",
   "ensemble_temperature": 1.0,
@@ -15,5 +16,6 @@
   "source": "perception.select_model candidate resnet18-baseline|none; single model, so the ensemble temperature is 1",
   "sha256_source": "SHA256SUMS.txt in the private Kaggle dataset alfaisalkhalid/dermascan-weights-v1 (version 1), read 18 Dec 2026",
   "ood": "ood-resnet18-baseline.npz",
+  "ood_sha256": "a46dfaedc444f12a7b2f3fea9c6ae49fa3fbb53bf9a13a876f890ca85b33107f",
   "ood_source": "perception.fit_ood on Kaggle, notebook 'DERM-28 OOD fit ResNet-18' (majidalshami01), 20 Dec 2026; results/derm28_ood/"
 }

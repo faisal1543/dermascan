@@ -83,7 +83,8 @@ def test_ood_gate_refuses_far_images(checkpoint, tmp_path):
             feats.append(pooled(p._features(x))[0])
     feats = np.stack(feats)
     assert feats.shape[1] == 512  # ResNet-18 pooled features
-    gate = OodGate(Mahalanobis.fit(feats, np.zeros(len(feats))), threshold=-1.0)  # every distance is above -1
+    gate = OodGate(Mahalanobis.fit(feats, np.zeros(len(feats))), threshold=-1.0,  # every distance is above -1
+                   min_sharpness=0.0)
     gate.save(tmp_path / "gate.npz")
     p = load_for_inference(checkpoint, device="cpu", ood=tmp_path / "gate.npz")
     c1 = p.c1(png(99))
@@ -120,3 +121,39 @@ def test_live_path_through_the_fuzzy_layer(checkpoint):
     row = evaluation_predict.predict_one("img", lambda _: png(5), decode_rgb, p, TriageEngine(),
                                          {"age": 55.0, "localization": "back"})
     assert row["status"] == "assessed" and row["urgency"] in ("urgent", "routine", "monitor")
+
+
+def test_heatmap_explains_the_top_class(checkpoint):
+    """The Grad-CAM is worked out here a second time for the most likely class. Explaining another class would differ."""
+    from perception.inference import colourise
+
+    p = load_for_inference(checkpoint, device="cpu")
+    rgb = Image.open(io.BytesIO(png(7))).convert("RGB")
+    served = np.asarray(Image.open(io.BytesIO(base64.b64decode(p.c1(png(7))["heatmap_png_b64"]))), float)
+
+    def expected(cls):
+        fmap = p._features(p.transform(rgb).unsqueeze(0)).detach().requires_grad_(True)
+        logits = p._head(fmap)[0]
+        logits[int(logits.argsort(descending=True)[cls])].backward()
+        cam = torch.relu((fmap.grad.mean(dim=(2, 3), keepdim=True) * fmap).sum(1))[0].detach().numpy()
+        cam = cam / cam.max() if cam.max() > 0 else cam
+        crop = p.crop(rgb)
+        overlay = colourise(np.asarray(Image.fromarray((cam * 255).astype(np.uint8)).resize(crop.size, Image.BILINEAR), float) / 255)
+        return (0.55 * np.asarray(crop, float) + 0.45 * overlay).astype(np.uint8).astype(float)
+
+    assert np.abs(served - expected(0)).max() <= 2
+    assert np.abs(served - expected(-1)).mean() > 2  # the least likely class gives a visibly different map
+
+
+def test_training_table_drops_test_rows(tmp_path):
+    """Ground rule 2, on made-up rows: rows marked `test` never reach training or validation."""
+    from perception.train import load_table
+
+    rows = [("ISIC_1", "L1", "mel", "train"), ("ISIC_2", "L2", "nv", "val"), ("ISIC_3", "L3", "bcc", "test")]
+    (tmp_path / "splits.csv").write_text("image_id,lesion_id,dx,split\n" + "\n".join(",".join(r) for r in rows))
+    (tmp_path / "HAM10000_metadata.csv").write_text(
+        "image_id,age,sex,localization\n" + "\n".join(f"{r[0]},50,male,back" for r in rows))
+    for r in rows:
+        (tmp_path / f"{r[0]}.jpg").write_bytes(b"x")
+    table = load_table(tmp_path, tmp_path / "splits.csv")
+    assert set(table["split"]) == {"train", "val"} and "ISIC_3" not in set(table["image_id"])
