@@ -14,7 +14,7 @@ jobs:
       - run: pip install -r requirements-ci.txt
       - run: pytest -q
   browser:
-    # The review screen in Chromium, on top of the real API, rules and case log (tests/browser/).
+    # The review screen in Chromium, on top of the real API, rules and case log (tests/test_browser_screen.py).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
       - run: pip install -r requirements-ci.txt playwright==1.49.1 uvicorn==0.34.0
       - run: playwright install --with-deps chromium
       # DERMASCAN_CI_BROWSER: the browser tests fail instead of skipping when the browser is missing.
-      - run: pytest -q -rs tests/browser
+      - run: pytest -q -rs tests/test_browser_screen.py
         env:
           DERMASCAN_CI_BROWSER: "1"
   torch-cpu:
