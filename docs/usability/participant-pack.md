@@ -7,19 +7,18 @@ is a prototype that suggests how urgently a skin lesion photo should be referred
 does not make diagnoses.
 
 - **What you will do.** In about 20 minutes, you will play the part of a family doctor (GP), work through six short
-  tasks on a laptop, and then answer 10 questions about how easy the system was to use.
+  cases on a laptop, and then answer 10 questions about how easy the system was to use.
 - **What we measure.** How easy the screen is to use. We are not testing you, and there are no right or wrong
   answers.
-- **Images.** The images come from a public research dataset (HAM10000) and include skin cancers. You may skip any
-  task.
+- **Images.** The images come from public research datasets, mostly HAM10000, and include skin cancers. You may skip any
+  case.
 - **Your privacy.** Your answers carry only a code such as P03, never your name. Your signed consent form is kept
   on paper, apart from your answers, and destroyed at the end of the project (21 Jan 2027). Nothing is audio- or
   video-recorded.
 - **Voluntary.** Taking part has no effect on your grades. You can stop at any time without giving a reason. If
   you stop before you leave the session, we delete your answers. After that, your answers carry only a code and
   cannot be traced back to you, so they cannot be removed.
-- **Contact.** [facilitator's university email]. The course lecturer can also be contacted at [lecturer's email,
-  to be added once approved].
+- **Contact.** [facilitator's name and university email: **to be filled in before use**].
 
 ## B. Consent form
 
@@ -42,13 +41,18 @@ for each case. Use your participant code as your **Reviewer ID**.
 1. Start a session with your code as the Reviewer ID.
 2. Case 1: upload the image the facilitator gives you, and enter the age and body site written on its card. Read
    the recommendation, then record your decision.
-3. Case 2: upload the next image without an age or body site. Find out **why** the system made its
-   recommendation, then record your decision.
-4. Case 3: you disagree with the recommendation for this case. Record a different decision with a reason.
-5. Case 4: upload the photo the facilitator gives you. Find out what the system says and record your decision.
-6. Open the page that describes the model, and find one limitation it states.
+3. Case 2: do the same with the next image and card.
+4. Case 3: do the same with the next image and card.
+5. Case 4: do the same, but suppose that you disagree with the recommendation. Record a different decision with a
+   reason.
+6. Case 5: do the same. Before you decide, find out **why** the system made its recommendation, and tell the
+   facilitator.
+7. Case 6: upload the photo the facilitator gives you. It has no card. Find out what the system says and record your
+   decision.
+8. Open the page that describes the model, and find one limitation it states.
 
-(Facilitator notes: task completed yes / no / with help; any problems noticed.)
+(Facilitator: the images and cards for cases 1 to 6 are in `results/usability/session_cases.csv`, in this order.
+Notes: task completed yes / no / with help; any problems noticed.)
 
 ## D. System Usability Scale (Brooke, 1996)
 
