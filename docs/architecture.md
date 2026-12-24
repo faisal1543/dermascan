@@ -24,7 +24,7 @@ flowchart LR
     end
     subgraph R["Reasoning · Abdelrahman"]
         FZ["Fuzzy triage engine<br/>reasoning/fuzzy.py"]
-        RF[["Versioned rule file<br/>reasoning/rules/rules_v1.json"]]
+        RF[["Versioned rule file<br/>reasoning/rules/rules_v2.json"]]
     end
     UI -- "C3 POST /api/assess" --> V
     V -- valid image --> ORCH
@@ -86,7 +86,7 @@ flowchart LR
         SP --> TR["perception: train<br/>on train split"]
         TR --> VC["Validation C1 CSV<br/>results/val_predictions/"]
         VC --> TU["reasoning: tune breakpoints<br/>on validation only"]
-        TR --> W["Weights → GitHub Release"]
+        TR --> W["Weights → private Kaggle dataset<br/>SHA-256 in weights/SHA256SUMS.txt"]
         TU --> RF2["rules_vN.json in git"]
     end
     subgraph Online["Online: demo laptop CPU, under 3 s per case (O6)"]
@@ -104,10 +104,10 @@ after the model and rules freezes (Ground rules 2 and 12).
 | Decision | Why | Alternative rejected |
 |---|---|---|
 | Fuzzy layer after the CNN, not before | Turns uncertain perception into a readable, editable triage decision (proposal §4 gap) | Learned meta-classifier: clinicians cannot read or edit it |
-| Floor rules for safety ("at least routine") | Centroid averaging cannot lower a safety rule's effect; context can only raise urgency | All-Mamdani rules: adding a weak "urgent" rule can lower the score |
+| Floor rules for safety ("at least routine") | Centroid averaging cannot lower a safety rule's effect; context can only raise urgency (so a blank age or site can leave it lower than it should be) | All-Mamdani rules: adding a weak "urgent" rule can lower the score |
 | Rules in a versioned JSON file with a source per rule | Provenance for every rule (brief; proposal §3); `rules_version` in every log row | Rules hard-coded in Python |
 | OOD check before reasoning, separate from entropy | Entropy alone does not catch a non-skin photo (proposal §3) | Entropy threshold only |
-| Image hashed, never stored | Privacy (proposal §6) | Storing uploads for later review |
+| Image hashed, not kept | Privacy (proposal §6) | Storing uploads for later review |
 | CPU inference, GPU training | Demo runs on a laptop; training needs a GPU | GPU at demo time |
 
 ## 5. Open points for W2

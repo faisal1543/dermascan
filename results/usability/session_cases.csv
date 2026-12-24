@@ -1,4 +1,4 @@
-case,image_id,scenario,dx,age,site,urgency_rules_v1,p_mel
+case,image_id,scenario,dx,age,site,urgency_active_rules,p_mel
 1,ISIC_0024315,urgent: clear melanoma,mel,55,trunk,urgent,0.933
 2,ISIC_0024360,routine: basal cell carcinoma,bcc,50,chest,routine,0.004
 3,ISIC_0024321,monitor: confident naevus,nv,35,lower extremity,monitor,0.001

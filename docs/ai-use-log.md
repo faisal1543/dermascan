@@ -19,3 +19,23 @@ Required by the project brief (Section 8). Add a row whenever an AI tool is used
 | 2026-12-18 | Maged | Claude (Anthropic) | DERM-28 app part: out-of-scope check (`perception/ood.py`, `perception/fit_ood.py`), EXIF-aware decoding, single-pass path for one-model specs, heatmap and cannot-assess reasons on the review screen, plain `def` endpoint; reviews of #19, #20, #21; DERM-21 design-report sections | Code, tests and text drafts | 159 tests pass locally (FastAPI installed); OOD maths tested on synthetic data and through the API with a stand-in perception; the PyTorch parts (feature pooling, fit_ood) still need a run with the weights on Kaggle |
 | 2026-12-18 | Alfaisal | Claude (Anthropic); the JSON was also given to ChatGPT (OpenAI) for an independent methodological review | DERM-29 O5 subgroup review (`perception/o5_review.py`, `scripts/o5_review_export.py`) and `O5_CHATGPT_REVIEW.json`, built so an external reviewer could check the O5 method | Code, tests and the export JSON; the review comments that came back were applied by the project lead | 11 tests; export regenerated from the validation inputs by Abdelrahman (#24) and identical apart from one context-file hash and the commit; validation only |
 | 2026-12-20 | Maged | Claude (Anthropic) | DERM-28 OOD fit for ResNet-18 on Kaggle (notebook set-up and run of `perception/fit_ood.py`), results write-up `results/derm28_ood/`, served spec `ood` entry, SUS case 6 photo; reviews of #32 and #36 | Notebook cell, text drafts | Ran on Kaggle with the pre-registered rule (no tuning after the run); checkpoint SHA-256 checked against the spec; live predictor reproduces the validation melanoma probabilities for the five SUS images; numbers copied from the notebook output |
+
+## Missing entries, found on 24 Dec 2026: **to be completed by the person named**
+
+The log has no row for the work below. The pull-request texts, commits or reviews suggest that an AI tool was used for at
+least part of it, but only the person concerned can say which tool, for what, and how the result was checked. Nothing
+here is a claim about them. Turn each line into a normal row in the table above, or strike it out if no AI was used.
+
+| Work | Date | Who has to complete it | Still needed |
+|---|---|---|---|
+| #23 served-model record and P(mel) investigation | 18–20 Dec | Alfaisal | tool, purpose, how it was checked |
+| #25 model card in the interface | 18–20 Dec | Alfaisal | same |
+| #26 test protocol, sealed-test guard, scoring script | 18–20 Dec | Alfaisal | same |
+| #27, #36 usability study pack and ethics record | 18–20 Dec | Alfaisal | same |
+| #28, #29, #30, #32, #34 (CI on PyTorch, case-log fields, O6 timing kit, heatmap wording, weight checks) | 18–20 Dec | Alfaisal | same |
+| #31 rules `fuzzy-v0.2`, and the DERM-27 analysis behind it | 18–20 Dec | Alfaisal | same |
+| #33 served-model paragraph | 18–20 Dec | Alfaisal | same |
+| Reviews of #23 to #27, #31, #32 | 19–20 Dec | Abdelrahman | whether a tool helped, and how the review was checked |
+| Reviews of #27 to #30, #33, #34 | 19–20 Dec | Maged | same |
+| Edits to the design report on 20 Dec | 20 Dec | Maged and Alfaisal | same |
+| Independent audit, recovery plan and recovery work (pull requests #38 to #46 and later, notebook `derm32_validation_rehearsal`, draft documents) | 24 Dec | The member who ran it | Tool: Claude (Anthropic). Generated: code, tests, results on validation data, and text. Checked so far only by automated tests and by Claude itself; **the human check is still to be done and recorded** |

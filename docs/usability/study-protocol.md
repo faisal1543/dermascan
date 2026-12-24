@@ -35,7 +35,7 @@ Research Ethics Committee consultation. Informed consent and anonymous responses
 
 - **Machine.** The demo laptop, running the tagged release (`uvicorn app.main:app`) with the served model,
   offline, at 127.0.0.1.
-- **Images.** Six images, all from the **validation** split, fixed in advance and listed in
+- **Images.** Six images, fixed in advance: five from the **validation** split and one non-skin photo from Caltech 101, and listed in
   `results/usability/session_cases.csv`, to be chosen by the team before recruitment:
   - two cases the system sends urgent, one routine and one monitor;
   - one image that fails the out-of-scope check (a non-skin photo from the OOD set);
@@ -52,7 +52,7 @@ Research Ethics Committee consultation. Informed consent and anonymous responses
    from the responses).
 2. The facilitator gives the participant a code (P01, P02, …). Only this code appears on the task sheet and the
    questionnaire.
-3. The participant does the six tasks on the task sheet without help. The facilitator only says "please do what you
+3. The participant does the eight steps on the task sheet (start, six cases, model page) without help. The facilitator only says "please do what you
    would do", and notes whether each task was completed, with no timing pressure.
 4. The participant fills in the SUS questionnaire on their own.
 5. Debrief. The participant is reminded that DermaScan is a student prototype, not a diagnostic tool.
@@ -96,7 +96,7 @@ video.
 |---|---|---|
 | Whether this course study needs formal ethics review (project brief, Section 8) | Lecturer (course owner); UTM Research Ethics Committee (ethics@utm.my) if she is unsure | **Decided by the project lead, 20 Dec 2026: no lecturer or REC consultation.** The project brief (v1.0, Section 8) lists no ethics-approval step; it requires data governance, consent and privacy, which this protocol keeps (consent form, pseudonymous answers, no health data). Recorded risk: UTM's Research Ethics Committee reviews "any research involving human" participants (research.utm.my/office/ethics), and whether this study counts was not confirmed with the lecturer |
 | Approval of this protocol and the participant pack | Project lead and the team | Draft |
-| The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. **Maged re-checks** each case's urgency under the frozen rules and model before recruitment. Case 4 (the override task) relies on a benign image being sent urgent. Case 1 (ISIC_0024315) is also the DERM-17 proof-of-concept image, so participants must not have seen the PoC video |
+| The six session images chosen from validation | Team | **Proposed** in `results/usability/session_cases.csv`: five validation images plus one out-of-scope photo. **Maged re-checks** each case's urgency under the frozen rules and model before recruitment. (Checked on 24 Dec from the saved validation outputs: cases 1 to 5 get the listed urgency under the active rules `fuzzy-v0.2`, with and without age and site.) Case 4 (the override task) relies on a benign image being sent urgent. Case 1 (ISIC_0024315) is also the DERM-17 proof-of-concept image, so participants must not have seen the PoC video |
 
 Recruitment starts only when every row says approved. The date and the approver go in this table.
 
@@ -110,3 +110,10 @@ with acknowledgement of the source.
 
 A draft email to the lecturer (ethics and weights access) was prepared on 18 Dec. The project lead decided on 20 Dec
 not to send it; see section 8.
+
+## Changes on 24 Dec 2026 (**PROPOSED**; the pack is still a draft)
+
+- The task sheet had four cases and the session file six. The sheet now follows the six cases in order.
+- The information sheet no longer offers the lecturer as a contact, because the decision of 20 Dec was not to consult her.
+  The facilitator's own contact is still missing and has to be filled in.
+- Still open before anyone is recruited: approval of the protocol and pack by the team, the contact details, and dates.

@@ -1,6 +1,6 @@
 # Decision record: the served perception model (DERM-26 / DERM-28)
 
-**Status: 18 Dec 2026, 22:20 SGT — the project lead supports ResNet-18 baseline (no TTA) as the FINAL selection under the existing rule (rule 5), subject to the project's formal approval process (team sign-off before the 3 Jan freeze). Maged agreed on DERM-28 (18 Dec).** Validation data only; the test
+**Status: 18 Dec 2026, 22:20 SGT — the project lead supports ResNet-18 baseline (no TTA) as the FINAL selection under the existing rule (rule 5), subject to the project's formal approval process (team sign-off before the 3 Jan freeze). Maged agreed on DERM-28 (18 Dec). Abdelrahman approved the pull request with this record (#23).** Section 9 (24 Dec) adds evidence that was not in the record when they did, so all three should confirm the choice again. Validation data only; the test
 split has not been read. Once decided, record the outcome in `docs/CHANGELOG.md` and update the status here.
 
 ## 1. Why a decision is needed
@@ -120,3 +120,36 @@ melanoma precision was preferred over the rule, and accepts the larger DERM-27 e
 ## 8. Decision (to fill in at the meeting)
 
 - Chosen (provisional): ResNet-18 baseline, no TTA (`cnn-resnet18-baseline-none-v1`), temperature scaling T = 1.4213 · Reason: pre-registered rule 5 applied to the candidates that meet 3 s on the demo laptop; selection rule and temperature scaling kept unchanged · Decided by: Alfaisal (project lead) · Date: 18 Dec 2026 · Known limitation recorded: P(mel) over-estimated (melanoma ECE 0.098), see `docs/model_card.md` section 7 · To confirm: before the 3 Jan freeze
+
+## 9. Evidence added on 24 Dec 2026, for the confirmation before the freeze (**PROPOSED**, no change made)
+
+Sections 4 to 6 compare the candidates on balanced accuracy, the registered measure. The independent audit also compared
+the **quality of the probabilities**, which the fuzzy rules read directly. Same validation images, same calibration
+method, 2,000 lesion resamples
+(`results/derm29_probability_quality/`, script `evaluation/probability_quality.py`):
+
+| Measure (lower is better) | ResNet-18, no TTA (served) | ConvNeXt-Small 288, no TTA |
+|---|---|---|
+| Brier score | 0.285 | **0.198** (difference 0.088, 95% CI 0.060 to 0.115) |
+| Melanoma ECE | 0.098 | **0.020** |
+| Wrong top class | 20.8% | **13.6%** (difference 7.2 points, 95% CI 4.4 to 9.9) |
+
+- **The wording "no candidate was shown better" holds only for balanced accuracy.** Say "on the registered measure".
+- **The rule's answer was close.** Rule 5 prefers ResNet-18 if it is within 0.01 of the best candidate under 3 s. ConvNeXt-Small
+  with 4 views (0.804) was left out at 3.65 s. Had it been under 3 s, ResNet-18 would have missed the 0.01 band by
+  0.00004, and the rule would have picked ConvNeXt-Small without TTA.
+
+**The choice for the team, before the 3 January freeze:**
+
+| | Keep ResNet-18 | Change to ConvNeXt-Small 288, no TTA |
+|---|---|---|
+| Why | Follows the rule written before the results; rules, gate and temperature are already fitted to it | Better probabilities |
+| Cost | Report the table above and the melanoma calibration limit | A recorded amendment, a new gate fit, re-tuned rules, new laptop timing and a new model card, all on validation, before the freeze |
+
+**Suggested:** keep ResNet-18 and disclose this. There are ten days to the freeze, and a change would restart four pieces of work.
+
+| Confirmed by | Date | Choice |
+|---|---|---|
+| Alfaisal | | |
+| Abdelrahman | | |
+| Maged | | |
