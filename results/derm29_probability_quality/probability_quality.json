@@ -1,0 +1,32 @@
+{
+  "n_images": 1503,
+  "n_lesions": 1122,
+  "models": {
+    "ResNet-18, no TTA (served)": {
+      "brier": 0.28545632290980444,
+      "wrong_top_class": 0.20758483033932135,
+      "melanoma_ece": 0.09813614703925481
+    },
+    "ConvNeXt-Small 288, no TTA": {
+      "brier": 0.197842361216501,
+      "wrong_top_class": 0.13572854291417166,
+      "melanoma_ece": 0.020443306054557554
+    }
+  },
+  "served_minus_other": {
+    "brier": {
+      "difference": 0.0876139616933034,
+      "ci95": [
+        0.059599034568431075,
+        0.1147543201017756
+      ]
+    },
+    "wrong_top_class": {
+      "difference": 0.0718562874251497,
+      "ci95": [
+        0.0438876499404139,
+        0.09887670567250197
+      ]
+    }
+  }
+}
