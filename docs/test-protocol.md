@@ -21,9 +21,9 @@ rule, threshold or subgroup minimum changes):
 4. The gate is applied to every triage baseline, so an image it refused is urgent for none of them (section 4, O2).
 5. The wording on candidate models names the measure it refers to (section 4, O1).
 6. **Open question from the rehearsal of 24 Dec** (`results/derm32_rehearsal_2026-12-24/`): one benign image of 1,471 changed
-   level, because its score is exactly on a cut-off and the saved predictions came from a graphics card. Five of six checks
-   passed. Proposal: accept a different level only within 0.1 of a cut-off, and list every such image. **The check is
-   unchanged and still says FAIL until the team decides.**
+   level. The saved predictions were made in mixed precision and the served system uses full precision; that alone explains
+   it. Five of six checks passed. Proposal: compare with full-precision predictions and keep the check strict
+   (`docs/decisions/rehearsal-reference.md`). **The check is unchanged and still says FAIL until the team decides.**
 
 The test split is the 1,503 images (1,118 lesions) marked `test` in `splits/splits.csv`
 (SHA-256 `98485423d758cae1ed8b7adf64c3e92d31a6afd4d48de7a26e89355238e34b38`). It is read once.

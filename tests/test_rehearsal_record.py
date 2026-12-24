@@ -1,12 +1,13 @@
 """The rehearsal record was copied by hand from Kaggle. Its counts must follow from the refused images and the saved predictions."""
 import csv
+import json
 from collections import Counter, defaultdict
 
 from evaluation.guard import ROOT, TEST_RUN, split_rows
 from reasoning.fuzzy import TriageEngine
 
 RUN = ROOT / "results" / "derm32_rehearsal_2026-12-24"
-FLIPPED = {"ISIC_0033481": "monitor"}  # the one image that differed between processor and graphics card
+FLIPPED = {"ISIC_0033481": "monitor"}  # saved in mixed precision, served in full precision
 
 
 def test_gate_on_counts_follow_from_the_refused_images():
@@ -39,3 +40,14 @@ def test_gate_on_counts_follow_from_the_refused_images():
 
 def test_the_rehearsal_left_no_test_run():
     assert not TEST_RUN.exists() or not any(TEST_RUN.iterdir())
+
+
+def test_precision_explains_the_one_difference():
+    """The copied record must say what the page claims: precision alone separates the saved and the served results."""
+    res = json.loads((RUN / "precision_check.json").read_text())
+    assert res["input_tensors_identical"] and res["images"] == 1503
+    for name, r in res["runs"].items():
+        full = "full precision" in name
+        assert (r["max_difference_to_served"] < 1e-5) == full and (r["max_difference_to_saved"] < 1e-5) == (not full), name
+        assert r["other_recommendation_than_served"] == ([] if full else list(FLIPPED)), name
+        assert r["ISIC_0033481"]["level"] == ("monitor" if full else "routine"), name
