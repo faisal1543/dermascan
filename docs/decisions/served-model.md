@@ -80,7 +80,11 @@ vascular lesions and BCC. The small classes (df, vasc) carry wide uncertainty.
 
 The rule file `fuzzy-v0.1-draft` (untuned; active when this was written) on each model's calibrated outputs (`results/derm53_calibration/`, PR #19). *Superseded for ResNet-18 by `fuzzy-v0.2` (PR #31, merged 20 Dec): 148/166 melanoma images urgent, 281/293 malignant referred, 238/1,210 benign urgent (validation; the nested expectation for melanoma is about 87%).*
 
-| | ConvNeXt-Small | ResNet-18 | O2 target |
+**These are image counts. The O2 targets apply to lesions (every image of a lesion must qualify), so this table does not show
+whether O2 is met.** Under the active rules, by lesion, on validation: 79/92 melanomas urgent (85.9%, target 85%) and 165/176
+malignant lesions referred (93.8%, target 95%), so O2 is not met.
+
+| Images | ConvNeXt-Small | ResNet-18 | O2 target, for lesions |
 |---|---|---|---|
 | Melanomas urgent | 65.1% (108/166) | 84.3% (140/166) | ≥ 85% |
 | Melanomas left at monitor | 34 | 11 | as few as possible |

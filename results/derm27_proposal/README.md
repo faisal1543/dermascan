@@ -1,7 +1,7 @@
 # DERM-27 proposal: fuzzy breakpoints for the provisional served model (ResNet-18)
 
 **Status: PROPOSAL, not applied. Project lead's provisional preference: option B (18 Dec); not approved.** The active rule file `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) is
-unchanged. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 benign); the test split was not read.
+unchanged. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 benign). No test image or prediction was used.
 Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_predictions_resnet18-baseline-none.csv`
 (T = 1.4213). Reproduce: `python -m reasoning.sweep_melanoma_shift --predictions <that file> --out results/derm27_proposal`.
 
@@ -14,7 +14,8 @@ Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_
 
 ## Current rules on ResNet-18 (O2 targets: >= 85% melanomas urgent, >= 95% malignant urgent or routine, fewer benign urgent than the baselines at equal melanoma recall)
 
-- Melanomas urgent: 84.3% (140/166), 2 short of the target (142). Malignant referred: 95.9% (281/293), met.
+- Melanomas urgent: 84.3% (140/166), 2 short of the target (142). Malignant referred: 95.9% (281/293), above 95% by images; by lesions it is
+  93.8% (165/176), so the O2 target is not met.
 - Benign urgent: 16.0% (194/1,210); vs the P(mel) threshold at equal melanoma recall: -1.0 points (95% CI -2.5 to +0.5), not clear.
 - 26 melanomas not urgent: 9 have P(mel) <= 0.13 and look benign to the CNN (no rule can reach them without flagging
   many benign lesions: a perception limit); 17 have P(mel) 0.15-0.45 and are sent routine by the medium rule.

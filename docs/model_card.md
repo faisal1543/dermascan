@@ -118,14 +118,14 @@ temperature cannot remove a per-class bias.
   score, not as a probability.
 - **Active rules: `fuzzy-v0.2`** (`reasoning/rules/rules_v2.json`, merged 20 Dec after Abdelrahman's independent
   review, PR #31). It combines DERM-27 Option B (melanoma terms −0.075) with the F3 safety fix (below).
-  Validation, **image level**:
+  Validation, **image level** (supplementary: the O2 targets apply to lesions, below):
   - 148/166 melanoma images urgent (89.2%). This is optimistic, because B was chosen on the same data; the nested
-    validation expectation is about 87%. Target ≥ 85%.
-  - 281/293 malignant images urgent or routine (95.9%). Target ≥ 95%.
+    validation expectation is about 87%.
+  - 281/293 malignant images urgent or routine (95.9%). This is not the O2 result.
   - 238/1,210 benign images urgent (19.7%).
 - The same, **lesion level**, counting a lesion only if all its images qualify:
-  - 79/92 melanoma lesions urgent (85.9%).
-  - 165/176 malignant lesions referred (93.8%).
+  - 79/92 melanoma lesions urgent (85.9%). Target ≥ 85%.
+  - 165/176 malignant lesions referred (93.8%). Target ≥ 95%: **not met**.
 
   The same two counts hold with the out-of-scope gate switched on, as served: it refused no melanoma (rehearsal of 24 Dec,
   pull request #39). Balanced accuracy with the gate is 0.781, because a refused image counts as wrong.
