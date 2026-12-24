@@ -127,6 +127,9 @@ temperature cannot remove a per-class bias.
   - 79/92 melanoma lesions urgent (85.9%).
   - 165/176 malignant lesions referred (93.8%).
 
+  The same two counts hold with the out-of-scope gate switched on, as served: it refused no melanoma (rehearsal of 24 Dec,
+  pull request #39). Balanced accuracy with the gate is 0.781, because a refused image counts as wrong.
+
   This is the primary O2 definition, approved by the project lead on 18 Dec. On it, O2 is **not met** on
   validation, because the malignant criterion falls short of 95%. None of these is a test result
   (`docs/decisions/derm27-option-b.md`).

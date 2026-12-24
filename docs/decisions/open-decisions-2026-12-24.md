@@ -9,12 +9,16 @@
 | 2 | Keep the gate's cut-off, or register a stricter one? | **Keep it** | It was fixed in advance. A stricter one refuses more real images and needs a new validation run | Nothing. The limitation is stated | | | |
 | 3 | Which model is frozen? | **ResNet-18**, with the calibration comparison disclosed | A change restarts the gate, the rules, the timing and the card with ten days left | Sign `docs/decisions/served-model.md`, section 9 | | | |
 | 4 | Sign off the active rules `fuzzy-v0.2`? | **Yes** | In use since 20 Dec; Maged's agreement is not recorded | Sign `docs/decisions/derm27-option-b.md` (pull request #44) | | | |
-| 5 | Approve the test protocol with its five proposed changes? | **Yes, after reading it** | The test runs once; the old scripts could have wasted it | `docs/test-protocol.md` goes from DRAFT to APPROVED (pull request #39). **This does not approve the test run** | | | |
+| 5 | Approve the test protocol with its proposed changes? | **Yes, after reading it** | The test runs once; the old scripts could have wasted it | `docs/test-protocol.md` goes from DRAFT to APPROVED (pull request #39). **This does not approve the test run** | | | |
 | 6 | Blank age or body site: what does the screen do? | **Warn, as in #41** | 88 of 1,503 results are less urgent without them. Requiring them would block cases where they are unknown | Nothing more. The alternative is to treat a blank age as older: more melanomas urgent, but benign urgent rises to about 30% (exploratory) | | | |
 | 7 | Stop pre-selecting the recommendation? | **Yes** | One click should not be able to record agreement | Draft pull request #42; one line in the design report | | | |
 | 8 | Contracts: new error cases (v1.3) and logging of model failures (v1.4)? | **Yes to both** | A failure leaves no trace today | #41 (v1.3) and draft #43 (v1.4) | | | |
 | 9 | A confident akiec result (actinic keratosis or Bowen's disease): routine or urgent? | **Routine, as now** | HAM10000 mixes the two, and a change needs re-tuning | Close the question in `docs/fuzzy-design.md`, section 7 | | | |
-| 10 | Usability study: approve the protocol and the pack? | **After the contact details are filled in** | The task sheet and the case list now agree | `docs/usability/`; recruitment can start | | | |
+| 10 | The rehearsal's strict check: one benign image of 1,471 changed level, with a score exactly on a cut-off | **Accept a change only within 0.1 of a cut-off, and list it** | Processor and graphics card differ in the last digits. Everything else passed | One line in `docs/test-protocol.md` and in `evaluation/rehearsal.py` (#39) | | | |
+| 11 | O2 on cancers referred (93.8% against 95%): how is it reported? | **Not met**, as a limit of perception | No rule change that was tried brings the missed images back | Final report, model card | | | |
+| 12 | How does the assessor get the two model files? | **Private access for named people, if the lecturer agrees** | The licence question is open, so they are not public | `docs/decisions/qr5-weights.md`, release notes. Alfaisal owns the Kaggle data set | | | |
+| 13 | Freeze and timing procedure | **Yes, as drafted** | Tag, rehearse, time on the laptop, approve, test once | `docs/release/freeze-procedure.md` (#48) | | | |
+| 14 | Usability study: approve the protocol and the pack? | **After the contact details are filled in** | The task sheet and the case list now agree | `docs/usability/`; recruitment can start | | | |
 
 **Not a decision of the team:** when and how the design report is submitted depends on the lecturer. It is not submitted.
 
