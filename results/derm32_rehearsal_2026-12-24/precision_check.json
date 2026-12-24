@@ -1,0 +1,71 @@
+{
+ "images": 1503,
+ "python": "3.13.16",
+ "torch": "2.11.0+cu130",
+ "gpu": "Tesla T4",
+ "commit": "66a1a2c",
+ "input_tensors_identical": true,
+ "copied": "by hand from the notebook output, 24 Dec 2026",
+ "runs": {
+  "saved file": {
+   "max_difference_to_served": 0.00457836461515293,
+   "max_difference_to_saved": 0.0,
+   "other_recommendation_than_served": [
+    "ISIC_0033481"
+   ],
+   "ISIC_0033481": {
+    "p_mel": 0.25272,
+    "level": "routine"
+   }
+  },
+  "graphics card, mixed precision, 32 at a time": {
+   "max_difference_to_served": 0.004579038861901696,
+   "max_difference_to_saved": 1.1129831177791871e-06,
+   "other_recommendation_than_served": [
+    "ISIC_0033481"
+   ],
+   "ISIC_0033481": {
+    "p_mel": 0.252719,
+    "level": "routine"
+   }
+  },
+  "graphics card, mixed precision, repeated": {
+   "max_difference_to_served": 0.004579038861901696,
+   "max_difference_to_saved": 1.1129831177791871e-06,
+   "other_recommendation_than_served": [
+    "ISIC_0033481"
+   ],
+   "ISIC_0033481": {
+    "p_mel": 0.252719,
+    "level": "routine"
+   }
+  },
+  "graphics card, full precision, 32 at a time": {
+   "max_difference_to_served": 1.9971669169560613e-06,
+   "max_difference_to_saved": 0.00457940798631451,
+   "other_recommendation_than_served": [],
+   "ISIC_0033481": {
+    "p_mel": 0.2519,
+    "level": "monitor"
+   }
+  },
+  "processor, full precision, 32 at a time": {
+   "max_difference_to_served": 9.897943089587358e-07,
+   "max_difference_to_saved": 0.004578625613259835,
+   "other_recommendation_than_served": [],
+   "ISIC_0033481": {
+    "p_mel": 0.2519,
+    "level": "monitor"
+   }
+  },
+  "processor, full precision, one at a time": {
+   "max_difference_to_served": 0.0,
+   "max_difference_to_saved": 0.00457836461515293,
+   "other_recommendation_than_served": [],
+   "ISIC_0033481": {
+    "p_mel": 0.2519,
+    "level": "monitor"
+   }
+  }
+ }
+}
