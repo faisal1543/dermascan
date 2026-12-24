@@ -13,6 +13,21 @@ jobs:
           python-version: "3.10"
       - run: pip install -r requirements-ci.txt
       - run: pytest -q
+  browser:
+    # The review screen in Chromium, on top of the real API, rules and case log (tests/browser/).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - run: pip install -r requirements-ci.txt playwright==1.49.1 uvicorn==0.34.0
+      - run: playwright install --with-deps chromium
+      # DERMASCAN_CI_BROWSER: the browser tests fail instead of skipping when the browser is missing.
+      - run: pytest -q -rs tests/browser
+        env:
+          DERMASCAN_CI_BROWSER: "1"
   torch-cpu:
     # R11: the live perception path (C1, temperature, Grad-CAM, OOD gate, ensemble spec) on CPU PyTorch.
     # CPU wheels only, no GPU and no pretrained download; same pins as requirements.txt.

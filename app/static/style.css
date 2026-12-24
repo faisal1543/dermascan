@@ -28,6 +28,10 @@ button.link { margin: 0 0 0 6px; padding: 0; background: none; color: var(--acce
 .badge { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
 .badge.urgent { background: var(--urgent); } .badge.routine { background: var(--routine); }
 .badge.monitor { background: var(--monitor); } .badge.cannot_assess { background: var(--cannot); }
+.notice { margin: 10px 0 0; padding: 10px 14px; background: #fff8e6; border: 1px solid #f2d27a; border-radius: 6px; font-size: 14px; }
+.notice p { margin: 0; } #stale-note { margin-bottom: 12px; } .notice button { margin: 10px 8px 0 0; }
+#result-title:focus { outline: none; }
+#result-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .score { color: var(--muted); margin: 8px 0 0; }
 .refer { margin: 10px 0 0; padding: 10px 14px; background: #f2f4f7; border-left: 4px solid var(--cannot); border-radius: 4px; }
 .images { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }

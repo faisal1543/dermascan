@@ -24,6 +24,40 @@ function heatmapCaveat(heatClass, urgency) {
   return "";
 }
 
+// The level a rule argues for: every rule text ends with it ("... THEN routine", "... at least urgent").
+function ruleLevel(rule) {
+  const last = String(rule.text || "").trim().split(/\s+/).pop();
+  return ["monitor", "routine", "urgent"].includes(last) ? last : "";
+}
+// The evidence part of an explanation, without its advice: "Some melanoma evidence: specialist review
+// recommended." -> "Some melanoma evidence". Used when the advice is not the result.
+function evidenceOnly(explanation) {
+  return String(explanation || "").split(":")[0].replace(/\.$/, "");
+}
+// Several rules can fire at once and argue for different levels. Only those that match the result are its
+// reasons; the others are listed apart, without their advice, so the screen never tells the clinician two things.
+function splitReasons(urgency, firedRules) {
+  const active = firedRules.filter((rule) => !(rule.kind === "floor" && !rule.applied));
+  if (urgency === "cannot_assess") return { reasons: active.map((r) => r.explanation), others: [] };
+  const matches = (rule) => ruleLevel(rule) === urgency || ruleLevel(rule) === "";
+  const reasons = active.filter(matches).map((r) => r.explanation);
+  if (!reasons.length) {
+    reasons.push(`The evidence was mixed. Combined, it falls in the "${urgency}" range.`);
+  }
+  return { reasons, others: [...new Set(active.filter((r) => !matches(r)).map((r) => evidenceOnly(r.explanation)))] };
+}
+// Age and body site can only raise the recommendation, so a blank one can hide a reason to refer (audit N3).
+function contextNote(inputs, urgency) {
+  if (urgency === "cannot_assess" || !inputs) return "";
+  const missing = [];
+  if (inputs.age === null || inputs.age === undefined) missing.push("age");
+  if (!inputs.site || inputs.site === "unknown") missing.push("body site");
+  if (!missing.length || urgency === "urgent") return "";
+  const what = missing.join(" and ");
+  return `${what[0].toUpperCase()}${what.slice(1)} not given, so this recommendation may be less urgent than it should be. ` +
+    "If you can find out, add it and assess the image again.";
+}
+
 const CLASS_NAMES = {
   akiec: "Actinic keratosis / intraepidermal carcinoma", bcc: "Basal cell carcinoma", bkl: "Benign keratosis",
   df: "Dermatofibroma", mel: "Melanoma", nv: "Melanocytic nevus", vasc: "Vascular lesion",
@@ -32,6 +66,9 @@ const CLASS_NAMES = {
 const $ = (id) => document.getElementById(id);
 let reviewer = "";
 let current = null; // last /api/assess response
+let submitted = null; // what that response is for: { url, name, age, site }
+let decided = true; // false while the case on screen has no saved decision
+let busy = false; // an assessment is running
 
 // --- reviewer ID (kept for this browser tab only) -----------------------------------
 function loadReviewer() {
@@ -55,10 +92,13 @@ $("reviewer-form").addEventListener("submit", (e) => {
   showReviewer();
 });
 $("change-reviewer").addEventListener("click", () => {
-  reviewer = "";
-  $("reviewer-input").value = "";
-  resetCase();
-  showReviewer();
+  if (busy) return;
+  askBeforeLeaving(() => {
+    reviewer = "";
+    $("reviewer-input").value = "";
+    resetCase();
+    showReviewer();
+  });
 });
 
 // --- helpers -------------------------------------------------------------------------
@@ -96,10 +136,49 @@ function setPreview(file) {
   img.src = previewUrl;
   img.hidden = false;
 }
-$("image").addEventListener("change", () => setPreview($("image").files[0]));
+$("image").addEventListener("change", () => { setPreview($("image").files[0]); checkStale(); });
+$("age").addEventListener("input", checkStale);
+$("site").addEventListener("change", checkStale);
 
-$("assess-form").addEventListener("submit", async (e) => {
+// The result stays on screen while the next case is typed in: say which case it belongs to (audit N11).
+function checkStale() {
+  const note = $("stale-note");
+  const changed = current && ($("image").files[0] !== submitted.file || $("age").value !== submitted.age ||
+    $("site").value !== submitted.site);
+  note.hidden = !changed;
+  note.textContent = changed
+    ? `The form above has changed. This result is still for ${submitted.name}; it does not use the new details.` : "";
+}
+
+// While an assessment runs nothing that describes the case can be changed.
+function setBusy(on) {
+  busy = on;
+  $("assess-fields").disabled = on;
+  $("change-reviewer").disabled = on;
+  $("assess-button").textContent = on ? "Assessing..." : "Assess";
+  if (on) $("announce").textContent = "Assessing the image.";
+}
+
+$("assess-form").addEventListener("submit", (e) => {
   e.preventDefault();
+  if (!busy) askBeforeLeaving(assess);
+});
+
+// O3: every recommendation is confirmed or overridden, so ask before a case is left without a decision.
+let afterLeaving = null;
+function askBeforeLeaving(next) {
+  if (!current || decided) return next();
+  afterLeaving = next;
+  $("open-case").hidden = false;
+  $("open-case").scrollIntoView({ block: "nearest" });
+}
+$("go-decide").addEventListener("click", () => {
+  $("open-case").hidden = true;
+  $("result-title").focus();
+});
+$("leave-open").addEventListener("click", () => { $("open-case").hidden = true; afterLeaving(); });
+
+async function assess() {
   showError($("assess-error"), "");
   const file = $("image").files[0];
   if (!file) return showError($("assess-error"), "Choose an image first.");
@@ -109,20 +188,38 @@ $("assess-form").addEventListener("submit", async (e) => {
   if ($("age").value !== "") form.append("age", $("age").value);
   if ($("site").value !== "") form.append("site", $("site").value);
   form.append("clinician", reviewer);
-  const button = $("assess-button");
-  button.disabled = true; button.textContent = "Assessing...";
+  const sent = { file, name: file.name, age: $("age").value, site: $("site").value, url: URL.createObjectURL(file) };
+  setBusy(true);
+  $("step-result").hidden = true; // no old result, and no decision on it, while the new one is on its way
   try {
-    current = await callApi("/api/assess", { method: "POST", body: form });
+    const result = await callApi("/api/assess", { method: "POST", body: form });
+    if (submitted) URL.revokeObjectURL(submitted.url);
+    current = result;
+    submitted = sent;
+    decided = false;
+    setBusy(false);
     showResult(current);
   } catch (err) {
+    URL.revokeObjectURL(sent.url);
+    $("step-result").hidden = !current;
+    $("announce").textContent = ""; // the error text is announced by its own alert
+    checkStale();
     // A file that cannot be decoded is never assessed: say so in the same words as cannot_assess.
     showError($("assess-error"), err.code === "invalid_image"
       ? `Cannot assess this file: ${err.message}. Check the file and upload it again, or refer for specialist review.`
       : err.message);
   } finally {
-    button.disabled = false; button.textContent = "Assess";
+    setBusy(false);
   }
-});
+}
+
+function fillList(list, texts) {
+  list.replaceChildren(...texts.map((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    return li;
+  }));
+}
 
 function showResult(r) {
   const { c1, c2 } = r;
@@ -139,17 +236,19 @@ function showResult(r) {
     ? (CANNOT_REASON[c1.ood_reason] || "The image is outside what the model was trained on.") +
       " Use your own judgement, or refer for specialist review."
     : "";
-  $("result-image").src = previewUrl || "";
+  $("result-image").src = submitted.url; // the image that was sent, not whatever the form holds now
+  $("case-line").textContent = `For ${submitted.name} · ` +
+    `age ${submitted.age === "" ? "not given" : submitted.age} · body site ${submitted.site || "not given"}`;
+  const missing = contextNote(c2.inputs, c2.urgency);
+  $("context-note").hidden = !missing;
+  $("context-note").textContent = missing;
 
   // Plain-language reasons for the GP; rule codes and strengths go in "Model output" below.
-  const shown = c2.fired_rules.filter((rule) => !(rule.kind === "floor" && !rule.applied));
-  const reasons = $("reasons");
-  reasons.replaceChildren();
-  shown.forEach((rule) => {
-    const li = document.createElement("li");
-    li.textContent = rule.explanation;
-    reasons.appendChild(li);
-  });
+  const { reasons, others } = splitReasons(c2.urgency, c2.fired_rules);
+  fillList($("reasons"), reasons);
+  fillList($("weaker-reasons"), others);
+  $("weaker").hidden = !others.length;
+  $("weaker-title").textContent = `Also seen. This did not change the result from "${c2.urgency.replace("_", " ")}":`;
   const ruleList = $("rule-details");
   ruleList.replaceChildren();
   c2.fired_rules.forEach((rule) => {
@@ -202,6 +301,9 @@ function showResult(r) {
   $("saved").hidden = true;
   $("new-case").hidden = true;
   updateReasonHint();
+  checkStale();
+  $("announce").textContent = `Result: ${c2.urgency.replace("_", " ")}. ${MEANING[c2.urgency] || ""}`;
+  $("result-title").focus({ preventScroll: true }); // keyboard and screen-reader users land on the result
   $("step-result").scrollIntoView({ behavior: "smooth" });
 }
 
@@ -229,6 +331,9 @@ $("decision-form").addEventListener("submit", async (e) => {
   const reason = $("reason").value.trim();
   if (!final) return showError($("decision-error"), "Choose a decision.");
   if (reasonRequired() && !reason) return showError($("decision-error"), "A reason is required.");
+  const save = $("decision-form").querySelector("button");
+  const deciding = current;
+  save.disabled = true; // one click, one request
   try {
     const record = await callApi(`/api/cases/${encodeURIComponent(current.case_id)}/decision`, {
       method: "POST",
@@ -236,6 +341,9 @@ $("decision-form").addEventListener("submit", async (e) => {
       body: JSON.stringify({ final_decision: final, override_reason: reason || null, clinician: reviewer }),
     });
     const overridden = record.final_decision !== record.recommended_urgency;
+    if (current !== deciding) return; // the screen has moved on to another case
+    decided = true;
+    $("open-case").hidden = true;
     const saved = $("saved");
     saved.textContent = `Saved to the case log: ${record.final_decision}` +
       (overridden ? ` (override of ${record.recommended_urgency.replace("_", " ")})` : " (confirmed)") +
@@ -243,15 +351,20 @@ $("decision-form").addEventListener("submit", async (e) => {
     saved.hidden = false;
     document.querySelectorAll("input[name=final]").forEach((el) => { el.disabled = true; });
     $("reason").disabled = true;
-    $("decision-form").querySelector("button").disabled = true;
     $("new-case").hidden = false;
   } catch (err) {
+    save.disabled = false;
     showError($("decision-error"), err.message);
   }
 });
 
 function resetCase() {
+  if (submitted) URL.revokeObjectURL(submitted.url);
   current = null;
+  submitted = null;
+  decided = true;
+  $("open-case").hidden = true;
+  $("announce").textContent = "";
   $("assess-form").reset();
   setPreview(null);
   $("step-result").hidden = true;
