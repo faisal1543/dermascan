@@ -1,7 +1,15 @@
 # Decision record: DERM-27 melanoma rule adjustment (Option B)
 
-**Status: PROPOSED.** This record stays PROPOSED until the project's formal approval process is complete. Nothing in
-it is active.
+**Status, 24 Dec 2026: the rules are active; the formal sign-off is still open.**
+
+- **Active in the code since 20 Dec 2026.** Option B, together with the F3 monotonicity fix, is rule file
+  `fuzzy-v0.2` (`reasoning/rules/rules_v2.json`), merged in PR #31.
+- **Who agreed, as far as the record shows.** The project lead supported it and merged it. Abdelrahman reviewed it
+  independently and approved it on GitHub on 20 Dec 2026 (Malaysia time). Maged's agreement is not recorded.
+- **So this is not recorded as a decision of all three members.** The last section says what is missing.
+
+This branch had stayed off `main`, so the evidence behind the active rules could not be read there. The sections below
+are the record of 18 December. Where they say "proposed" or "not active", the status above is newer.
 
 - **Decision-maker:** project lead (Alfaisal Khalid Abdulaziz Ahmed). Project-lead decisions dated 18 Dec 2026 are
   recorded below, pending formal approval.
@@ -71,7 +79,13 @@ on PR #31).
 
 - **Validation, full set.** 16.0% (194/1,210) rises to 19.6% (237/1,210). That is +43 images, or about 36 more urgent
   referrals per 1,000 benign images.
-- **Against a plain P(mel) threshold** at the same melanoma recall: B is still 5.4 points lower [95% CI 3.5–7.2].
+- **Against a plain P(mel) threshold** at the same melanoma recall: B is 5.4 points lower, **but the difference is not
+  established: 95% CI from 12.1 points lower to 2.8 points higher.**
+  - Corrected 24 Dec 2026. The interval printed here before (3.5–7.2 lower) kept the threshold fixed while resampling,
+    which leaves out most of the uncertainty. The corrected one matches the threshold again in every resample
+    (2,000 lesion resamples, `rematched_bootstrap` in `reasoning/compare_baselines.py`, PR #38).
+  - The active rules (B plus the F3 fix) give 5.3 points lower, 95% CI from 12.0 lower to 2.9 higher
+    (`results/derm30_baselines/`, PR #38).
 - **Held-out halves.** 19.1–19.6% for the B procedure, against 17.9% for the A procedure.
 
 ## O2 definition and the malignant referral shortfall
@@ -131,6 +145,15 @@ requirement or the DERM-32 test protocol before the test freeze.
   test set has not been accessed.
 
 ## Still needed for formal approval
+
+**Open on 24 Dec 2026:** Maged's agreement to all three items is not recorded. Write the
+name and date here only after each person has confirmed it.
+
+| Item | Alfaisal | Abdelrahman | Maged |
+|---|---|---|---|
+| 1. Option B with the F3 fix (`fuzzy-v0.2`) | Supported, merged #31 | Approved #31 | Not recorded |
+| 2. O2 counted per lesion, all images | Approved 18 Dec | Approved PR #26, which holds the definition | Not recorded here |
+| 3. Perception limitation stated in the model card and report | Recorded in #25 | Approved PR #25 | Not recorded here |
 
 1. Formal approval of Option B.
 2. Formal approval of the lesion-level, all-images definition. Record it in O2 or the DERM-32 protocol, together with
