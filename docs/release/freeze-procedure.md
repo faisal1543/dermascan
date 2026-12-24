@@ -10,13 +10,13 @@ itself; this page only gives the order.
 | 3. Reinstall on the demo laptop, start the real system, run the clean-install check | Maged | 31 Dec | `clean-install-check.md` filled in |
 | 4. Approve `docs/test-protocol.md` | All three | 2 Jan | Status line changed from DRAFT to APPROVED by a person |
 | 5. **Freeze:** tag `v0.9-freeze` on `main` | Alfaisal | 3 Jan | Tag pushed. After this, no model, rule, gate, threshold or evaluation code changes |
-| 6. Rehearse on validation with the frozen code | Alfaisal | 4 Jan | `evaluation.rehearsal` says PASS |
+| 6. Rehearse on validation with the frozen code (a trial on 24 Dec worked; `results/derm32_rehearsal_2026-12-24/`, #39) | Alfaisal | 4 Jan | `evaluation.rehearsal` says PASS, after the team has settled decision 10 |
 | 7. Measure O6 on the demo laptop (`docs/o6-timing.md`) | Laptop owner | 9 Jan | `results/o6/demo-laptop.json` committed. Report the 95th percentile |
 | 8. **Approve the test run, in writing** | Project lead, after the team agrees | after 6 | `results/test_run/APPROVAL.json` written by that person. Never by a script or an assistant |
 | 9. Run the test once and score it once | Alfaisal | 10 Jan | Every figure published, good or bad |
 | 10. Feature freeze | All | 11 Jan | Bug fixes only |
 
-**Stop points.** Do not go on to step 5 with an open decision in rows 1 to 5 of the decision sheet, to step 8 without a
+**Stop points.** Do not go on to step 5 with an open decision in rows 1 to 5 or 10 of the decision sheet, to step 8 without a
 PASS in step 6, or to step 9 without the file from step 8. If the test run fails half-way, stop and follow the protocol;
 do not run it again.
 
