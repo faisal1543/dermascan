@@ -173,9 +173,12 @@ temperature cannot remove a per-class bias.
   validation images (11 melanoma, 1 akiec, from 11 lesions) are left at monitor. The CNN gives every one of them a
   benign top class (nevus 5, benign keratosis 4, dermatofibroma 2, vascular 1). Ten have P(malignant) ≤ 0.16, and
   840 of the 1,210 benign images score at or below the highest of them (0.236).
-- **The reasoning layer cannot reliably compensate.** The fuzzy rules see only these probabilities. Shifting the
-  malignancy rules gained nothing on held-out data and referred more benign lesions, and no melanoma-rule shift
-  moves the 11 melanoma images. Only a better perception model can catch them.
+- **The reasoning layer cannot reliably compensate, and only at a price.** The rules see only these probabilities. In an exploratory
+  check on validation, moving the malignancy terms far enough referred 168 of 176 malignant lesions (95.5%) instead of
+  165, and benign images referred rose from 31.5% to 37.9% (`results/derm30_referral_tradeoff/`). Chosen on half of the
+  lesions and counted on the other half, referral rose from 93.8% to 94.5% on average, still below 95%. The shortfall is
+  therefore partly a choice, and partly a limit of the network: the other lesions look benign to it with high certainty.
+  The active rules are unchanged.
 - **Rule-layer defect fixed in `fuzzy-v0.2`.** In `fuzzy-v0.1-draft`, floor F3 ("melanoma medium AND age older → at
   least urgent") stopped applying at P(mel) 0.45, before F2 started at 0.50. In that band, an older patient's case
   could drop from urgent to routine as melanoma evidence rose (920 of 2,430 tested input combinations). A
