@@ -89,7 +89,7 @@ The screen shows `explanation`, not `text`. `text` is for the audit log and the 
 | Method | Path | Request | Success |
 |---|---|---|---|
 | GET | `/health` | none | `200 {"status": "ok", "model_version": "...", "rules_version": "..."}` |
-| POST | `/api/assess` | multipart: `image` (JPEG/PNG, ≤ 10 MB), `age` (integer 0–120, optional), `site` (see below, optional), `clinician` (string, required) | `200 {"case_id", "c1", "c2", "notice": "Decision support only, not a diagnosis."}` |
+| POST | `/api/assess` | multipart: `image` (JPEG/PNG, ≤ 10 MB, ≤ 50 million pixels), `age` (integer 0–120, optional), `site` (see below, optional), `clinician` (string, required) | `200 {"case_id", "c1", "c2", "notice": "Decision support only, not a diagnosis."}` |
 | POST | `/api/cases/{case_id}/decision` | JSON `{"final_decision", "override_reason", "clinician"}` | `200` full case record (C4 row) |
 | GET | `/api/cases/{case_id}` | none | `200` full case record |
 
@@ -107,14 +107,15 @@ Errors always use one shape: `{"error": "<code>", "message": "<human-readable>"}
 | HTTP | `error` | When |
 |---|---|---|
 | 400 | `invalid_image` | Not a decodable JPEG or PNG |
-| 413 | `image_too_large` | Over 10 MB |
+| 413 | `image_too_large` | Over 10 MB, or over 50 million pixels |
 | 422 | `invalid_age` / `invalid_site` | Out of range or not in the list |
 | 422 | `invalid_clinician` | Reviewer ID missing, blank or over 64 characters |
 | 422 | `invalid_decision` | `final_decision` is not `urgent`, `routine` or `monitor` |
-| 422 | `invalid_request` | A required field is missing or malformed (for example no `image`) |
+| 422 | `invalid_request` | A required field is missing or malformed (for example no `image`), or `override_reason` is over 500 characters |
 | 422 | `override_reason_required` | Override or `cannot_assess` with no reason |
 | 404 | `case_not_found` | Unknown `case_id` |
 | 409 | `decision_already_recorded` | A case is decided once; a later change is a new case |
+| 503 | `case_log_busy` | Another program holds the case log; nothing was saved |
 | 500 | `internal_error` | Anything unexpected; no stack trace is shown |
 
 ## C4: Case-log table (SQLite)
@@ -169,3 +170,11 @@ No change to the design; the document now matches the code.
    200 `cannot_assess`); added `invalid_clinician`, `invalid_decision`, `invalid_request` (Maged, #5/#8) and
    `internal_error` (DERM-54).
 4. Open: whether C4 gets an `assessed_by` column (uploader as well as decider). To decide at a weekly meeting.
+
+## v1.3 edits (24 Dec 2026, **PROPOSED**: needs all three members, Ground rule 5)
+
+C3 only, and only in the error cases. No field of C1, C2 or C4 changes.
+
+1. `image_too_large` also covers an image over 50 million pixels, refused before it is decoded.
+2. `override_reason` is limited to 500 characters, the limit the screen already had (`invalid_request`).
+3. New error `case_log_busy` (503) when another program holds the case log. It was `internal_error` after 5 seconds.
