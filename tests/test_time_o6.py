@@ -8,15 +8,13 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import time_o6  # noqa: E402
+from evaluation.guard import split_rows  # noqa: E402
 
 
 def test_image_list_is_fixed_validation_only():
     ids = time_o6.IMAGE_LIST.read_text().split()
     assert ids == time_o6.choose_images() and len(ids) == 50 and len(set(ids)) == 50
-    import csv
-    split = {r["image_id"]: r["split"] for r in csv.DictReader(open(time_o6.ROOT / "splits" / "splits.csv"))
-             if r["image_id"] in set(ids)}
-    assert set(split.values()) == {"val"}
+    assert set(ids) <= {r["image_id"] for r in split_rows("val")}
 
 
 def test_nearest_rank_percentile():
