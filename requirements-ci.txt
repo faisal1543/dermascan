@@ -4,7 +4,8 @@ pandas==2.2.3
 scikit-learn==1.5.2
 scikit-fuzzy==0.5.0
 pillow==11.0.0
-fastapi==0.115.6
-python-multipart==0.0.20
+fastapi==0.162.5
+starlette==1.7.0
+python-multipart==0.0.32
 httpx==0.28.1
 pytest==8.3.4

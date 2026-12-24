@@ -10,8 +10,9 @@ scikit-learn==1.5.2
 scikit-fuzzy==0.5.0
 pillow==11.0.0
 matplotlib==3.9.4
-fastapi==0.115.6
+fastapi==0.162.5
+starlette==1.7.0
 uvicorn==0.34.0
-python-multipart==0.0.20
+python-multipart==0.0.32
 pytest==8.3.4
 httpx==0.28.1
