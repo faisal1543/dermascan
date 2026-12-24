@@ -289,9 +289,9 @@ function showResult(r) {
   }
   $("versions").textContent = `Model ${c1.model_version} · Rules ${c2.rules_version} · Case ${r.case_id}`;
 
-  // decision: pre-select the recommendation; cannot_assess has none
+  // decision: nothing is pre-selected, so agreeing with the recommendation takes an active choice
   document.querySelectorAll("input[name=final]").forEach((el) => {
-    el.checked = el.value === c2.urgency;
+    el.checked = false;
     el.disabled = false;
   });
   $("reason").value = "";
@@ -313,7 +313,9 @@ function chosen() {
   return el ? el.value : "";
 }
 function reasonRequired() {
-  return current && chosen() !== current.c2.urgency; // always true for cannot_assess
+  if (!current) return false;
+  if (current.c2.urgency === "cannot_assess") return true;
+  return chosen() !== "" && chosen() !== current.c2.urgency;
 }
 function updateReasonHint() {
   const required = reasonRequired();
