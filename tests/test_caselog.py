@@ -154,3 +154,17 @@ def test_concurrent_first_use_of_an_old_log_does_not_fail(tmp_path):
     for t in threads:
         t.join()
     assert not errors, errors
+
+
+# --- N19: cases without a decision ------------------------------------------------------------------
+
+def test_the_log_tool_counts_and_lists_undecided_cases(service, tmp_path, capsys):
+    first = service.assess(png(), clinician="dr-a")
+    second = service.assess(png((10, 20, 30)), clinician="dr-b")
+    service.decide(first["case_id"], other_than(first["c2"]["urgency"]), "reason", "dr-a")
+    db = str(tmp_path / "caselog.db")
+    assert main(["--db", db]) == 0
+    assert "2 cases, 1 without a decision" in capsys.readouterr().out
+    assert main(["--db", db, "--undecided"]) == 0
+    out = capsys.readouterr().out
+    assert second["case_id"] in out and "assessed by dr-b" in out and first["case_id"] not in out

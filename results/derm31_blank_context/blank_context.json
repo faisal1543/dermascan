@@ -1,0 +1,145 @@
+{
+  "rules_version": "fuzzy-v0.2",
+  "model_version": "cnn-resnet18-baseline-none-v1",
+  "n_images": 1503,
+  "age_recorded": 1497,
+  "site_recorded": 1473,
+  "settings": {
+    "as_recorded": {
+      "melanoma_urgent": {
+        "images": [
+          148,
+          166
+        ],
+        "lesions": [
+          79,
+          92
+        ]
+      },
+      "malignant_referred": {
+        "images": [
+          281,
+          293
+        ],
+        "lesions": [
+          165,
+          176
+        ]
+      },
+      "benign_urgent": {
+        "images": [
+          238,
+          1210
+        ],
+        "lesions": [
+          118,
+          946
+        ]
+      },
+      "lower_than_recorded": 0,
+      "higher_than_recorded": 0
+    },
+    "age_blank": {
+      "melanoma_urgent": {
+        "images": [
+          141,
+          166
+        ],
+        "lesions": [
+          75,
+          92
+        ]
+      },
+      "malignant_referred": {
+        "images": [
+          281,
+          293
+        ],
+        "lesions": [
+          165,
+          176
+        ]
+      },
+      "benign_urgent": {
+        "images": [
+          203,
+          1210
+        ],
+        "lesions": [
+          96,
+          946
+        ]
+      },
+      "lower_than_recorded": 45,
+      "higher_than_recorded": 0
+    },
+    "site_blank": {
+      "melanoma_urgent": {
+        "images": [
+          146,
+          166
+        ],
+        "lesions": [
+          77,
+          92
+        ]
+      },
+      "malignant_referred": {
+        "images": [
+          281,
+          293
+        ],
+        "lesions": [
+          165,
+          176
+        ]
+      },
+      "benign_urgent": {
+        "images": [
+          227,
+          1210
+        ],
+        "lesions": [
+          112,
+          946
+        ]
+      },
+      "lower_than_recorded": 40,
+      "higher_than_recorded": 0
+    },
+    "both_blank": {
+      "melanoma_urgent": {
+        "images": [
+          136,
+          166
+        ],
+        "lesions": [
+          71,
+          92
+        ]
+      },
+      "malignant_referred": {
+        "images": [
+          281,
+          293
+        ],
+        "lesions": [
+          165,
+          176
+        ]
+      },
+      "benign_urgent": {
+        "images": [
+          192,
+          1210
+        ],
+        "lesions": [
+          91,
+          946
+        ]
+      },
+      "lower_than_recorded": 88,
+      "higher_than_recorded": 0
+    }
+  }
+}

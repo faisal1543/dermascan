@@ -9,19 +9,26 @@ import io
 
 from PIL import Image, UnidentifiedImageError
 
-from app.config import ALLOWED_FORMATS, MAX_IMAGE_BYTES, SITES
+from app.config import ALLOWED_FORMATS, IMAGE_DECODERS, MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, SITES
 from app.errors import ApiError
 
 
 def check_image(data: bytes) -> Image.Image:
-    """Return the decoded RGB image, or raise 413 image_too_large / 400 invalid_image."""
+    """Return the decoded RGB image, or raise 413 image_too_large / 400 invalid_image.
+
+    Only the JPEG and PNG decoders are offered to the file, so any other format (EPS, TIFF, GIF, ...) is
+    refused without being read. The size in pixels comes from the header and is checked before decoding.
+    """
     if len(data) > MAX_IMAGE_BYTES:
         raise ApiError(413, "image_too_large", f"Image is over {MAX_IMAGE_BYTES // (1024 * 1024)} MB")
     if not data:
         raise ApiError(400, "invalid_image", "The uploaded file is empty")
     try:
-        with Image.open(io.BytesIO(data)) as img:
+        with Image.open(io.BytesIO(data), formats=IMAGE_DECODERS) as img:
             fmt = img.format
+            if img.width * img.height > MAX_IMAGE_PIXELS:
+                raise ApiError(413, "image_too_large",
+                               f"Image has more than {MAX_IMAGE_PIXELS // 1_000_000} million pixels")
             img.load()  # full decode: truncated or corrupt files fail here
             rgb = img.convert("RGB")
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
