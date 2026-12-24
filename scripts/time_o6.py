@@ -73,7 +73,7 @@ def machine() -> dict:
     return info
 
 
-def time_requests(client, images: list[bytes]) -> list[float]:
+def time_requests(client, images: list[bytes], need_gate: bool = True) -> list[float]:
     out = []
     for data in images:
         t0 = time.perf_counter()
@@ -82,6 +82,8 @@ def time_requests(client, images: list[bytes]) -> list[float]:
         out.append(time.perf_counter() - t0)
         if r.status_code != 200:
             raise RuntimeError(f"request failed: {r.status_code} {r.text[:200]}")
+        if need_gate and r.json()["c1"].get("ood_score") is None:
+            raise SystemExit("the out-of-scope gate is not active: O6 is timed with the gate on (docs/o6-timing.md)")
     return out
 
 
@@ -101,25 +103,29 @@ def run(images: list[bytes], allow_mock: bool = False) -> dict:
         version = client.get("/health").json().get("model_version")
         if version == MOCK_MODEL_VERSION and not allow_mock:
             raise SystemExit("perception is mocked: set DERMASCAN_ENSEMBLE to the served model's spec first")
-        warm = time_requests(client, images[:N_WARMUP])
-        timed = time_requests(client, images)
+        warm = time_requests(client, images[:N_WARMUP], need_gate=not allow_mock)
+        timed = time_requests(client, images, need_gate=not allow_mock)
     s = summary(timed)
     return {"model_version": version, "cold_start_s": round(cold, 3), "warmup_s": [round(x, 3) for x in warm],
-            "per_case": s, "criterion": f"p95 < {LIMIT_S} s over {len(images)} validation images",
-            "meets_criterion": s["p95_s"] < LIMIT_S and len(images) == N_IMAGES,
+            "gate_active": not allow_mock, "per_case": s, "criterion": f"p95 < {LIMIT_S} s over {len(images)} validation images",
+            "meets_criterion": s["p95_s"] < LIMIT_S and len(images) == N_IMAGES and not allow_mock,
             "seconds": [round(x, 4) for x in timed]}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--images", type=Path, required=True, help="folder holding <image_id>.jpg")
+    ap.add_argument("--images", type=Path, nargs="+", required=True,
+                    help="folder(s) holding <image_id>.jpg; the Kaggle dataset has two, give both or their parent")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--note", default="", help="e.g. 'plugged in, Windows best performance, other apps closed'")
     a = ap.parse_args(argv)
     ids = IMAGE_LIST.read_text().split()
     if len(ids) != N_IMAGES:
         raise SystemExit(f"{IMAGE_LIST} must list {N_IMAGES} images")
-    images = [(a.images / f"{i}.jpg").read_bytes() for i in ids]
+    found = {p.stem: p for folder in a.images for p in folder.rglob("*.jpg") if p.stem in set(ids)}
+    if len(found) != N_IMAGES:
+        raise SystemExit(f"found {len(found)} of the {N_IMAGES} listed images in the given folder(s)")
+    images = [found[i].read_bytes() for i in ids]
     res = run(images)
     spec = os.environ.get("DERMASCAN_ENSEMBLE")
     res |= {"machine": machine(), "note": a.note, "spec": spec,

@@ -67,7 +67,15 @@ from perception.ensemble import EnsemblePredictor  # noqa: E402
 
 
 def test_load_spec_resolves_the_ood_file(tmp_path):
-    spec = load_spec(write_spec(tmp_path, ood="ood-a.npz"))
+    import hashlib
+    with pytest.raises(FileNotFoundError, match="gate file not found"):
+        load_spec(write_spec(tmp_path, ood="ood-a.npz"))
+    (tmp_path / "ood-a.npz").write_bytes(b"gate")
+    with pytest.raises(ValueError, match="ood_sha256"):
+        load_spec(write_spec(tmp_path, ood="ood-a.npz"))
+    with pytest.raises(ValueError, match="does not match"):
+        load_spec(write_spec(tmp_path, ood="ood-a.npz", ood_sha256="0" * 64))
+    spec = load_spec(write_spec(tmp_path, ood="ood-a.npz", ood_sha256=hashlib.sha256(b"gate").hexdigest()))
     assert spec["ood"] == str(tmp_path / "ood-a.npz")
     assert "ood" not in load_spec(write_spec(tmp_path))
 

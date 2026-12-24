@@ -128,6 +128,11 @@ class Predictor:
             "model_version": self.model_version,
         }
 
+    def feature_size(self) -> int:
+        """Length of the feature vector the out-of-scope gate scores."""
+        with torch.no_grad():
+            return int(pooled(self._features(torch.zeros(1, 3, self.size, self.size, device=self.device))).shape[1])
+
     def _gradcam(self, rgb: Image.Image, fmap: torch.Tensor, logits: torch.Tensor) -> str:
         """Grad-CAM for the top class, overlaid on the centre crop the model saw."""
         top = int(logits.argmax(dim=1))
@@ -166,6 +171,6 @@ def load_for_inference(checkpoint: str | Path, device: str | None = None,
     gate = None
     if ood is not None:
         from perception.ood import OodGate
-        gate = OodGate.load(ood)
+        gate = OodGate.load(ood)  # raises on a corrupted or incomplete file
     return Predictor(model, version, temperature=float(ckpt.get("temperature", 1.0)),
                      size=int(args.get("size", 224)), device=device, ood=gate)

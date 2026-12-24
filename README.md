@@ -11,18 +11,20 @@ or overrides every decision, which is logged for audit.
 
 ## Team
 
-| Member | Matric | Lead role |
-|---|---|---|
-| Alfaisal Khalid Abdulaziz Ahmed | A24CS0004 | Project manager; perception lead |
-| Abdelrahman Zakaria Mohamed | A24CS4001 | Architecture and reasoning lead |
-| Maged Abdulsalam Al-Shami | A24CS4020 | Application and quality lead |
+| Member | Lead role |
+|---|---|
+| Alfaisal Khalid Abdulaziz Ahmed | Project manager; perception lead |
+| Abdelrahman Zakaria Mohamed | Architecture and reasoning lead |
+| Maged Abdulsalam Al-Shami | Application and quality lead |
+
+Matric numbers are on the cover of each submitted report, not in this public repository.
 
 ## Milestones
 
 | Deliverable | Due | Tag |
 |---|---|---|
 | Proposal | 16 Nov 2026 | `v0.1-proposal` |
-| Design | 21 Dec 2026 | `v0.2-design` |
+| Design | 21 Dec 2026 (not submitted yet: waiting for the submission link) | `v0.2-design` |
 | Prototype + final report | 21 Jan 2027 | `v1.0-final` |
 | Presentation + demo | 21 Jan 2027 | — |
 
@@ -53,56 +55,102 @@ data/         NOT committed — see data/README.md
 
 ## Setup
 
-Python 3.10–3.12 (CI uses 3.10; PyTorch 2.7 has no wheels for 3.13 yet).
+Python 3.10 (CI uses 3.10; 3.11 and 3.12 should work, and PyTorch 2.7 has no wheels for 3.13).
 
 ```
+git clone https://github.com/faisal1543/dermascan && cd dermascan
 python -m venv .venv
 .venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 pytest -q
 ```
 
-## Run the API (DERM-13)
+There are two ways to run it. They look the same on screen except for the banner, so know which one you started.
+
+| | What you get | Needs |
+|---|---|---|
+| **The real system** | ResNet-18, calibration, out-of-scope gate, fuzzy rules | Two private files |
+| **The screen with made-up results** | The same screen and rules on 10 invented cases. For development only | Nothing |
+
+## Run the real system
+
+**1. Get the two files.** Neither is in git, and the server does not start without both.
+
+| File, in the folder `weights/` | What it is | SHA-256 |
+|---|---|---|
+| `resnet18-baseline.pt` | The trained ResNet-18 | `1eb132e5ba4ac684f292f314424b2552b4b3b5add0fff1b4d3261da70fb70ace` |
+| `ood-resnet18-baseline.npz` | The out-of-scope gate fitted for it | `a46dfaedc444f12a7b2f3fea9c6ae49fa3fbb53bf9a13a876f890ca85b33107f` |
+
+They are in the private Kaggle dataset `alfaisalkhalid/dermascan-weights-v1`, version 3 or later. Only its owner,
+Alfaisal, can give access. Whether the course assessor gets access is a team decision that is still open
+(`docs/decisions/qr5-weights.md`). The files were trained on HAM10000, so use them for non-commercial work only.
+
+**2. Check them** (optional: the server checks both hashes itself).
 
 ```
-pip install -r requirements.txt
+cd weights && sha256sum -c SHA256SUMS.txt && cd ..
+Get-FileHash weights\*.pt, weights\*.npz -Algorithm SHA256        # Windows PowerShell
+```
+
+**3. Start the server.** `DERMASCAN_REQUIRE_MODEL=1` makes it refuse to start with made-up results.
+
+macOS or Linux:
+
+```
+DERMASCAN_REQUIRE_MODEL=1 DERMASCAN_ENSEMBLE=weights/single-resnet18-baseline-none.json \
+    DERMASCAN_THREADS=6 uvicorn app.main:app
+```
+
+Windows PowerShell:
+
+```
+$env:DERMASCAN_REQUIRE_MODEL="1"
+$env:DERMASCAN_ENSEMBLE="weights\single-resnet18-baseline-none.json"
+$env:DERMASCAN_THREADS="6"
+uvicorn app.main:app
+```
+
+**4. Check that it is the real one.** Open http://127.0.0.1:8000/health. It must say
+`"model_version":"cnn-resnet18-baseline-none-v1"`. Then open http://127.0.0.1:8000/ for the review screen.
+
+If the server stops at start-up, the last line of the message says why:
+
+| Message | Cause |
+|---|---|
+| `gate file not found` or `checkpoint not found` | A file is missing from `weights/` |
+| `does not match the release hash` | A wrong, old or damaged file. Download it again |
+| `not a usable gate`, `does not belong to this model` | The gate was made for another model, or is damaged |
+| `no model is configured` | `DERMASCAN_ENSEMBLE` is not set in this window |
+
+It never falls back to made-up results when a model is configured.
+
+## Run the screen with made-up results
+
+```
 uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000/ for the review screen (DERM-16), or http://127.0.0.1:8000/docs
-to try the API directly.
+Open http://127.0.0.1:8000/ for the review screen or http://127.0.0.1:8000/docs to try the API. A banner on every
+result says that the numbers are not model predictions.
 
-**Demo and release: start from the release spec only.** Put `resnet18-baseline.pt` in `weights/`, then
-`DERMASCAN_ENSEMBLE=weights/single-resnet18-baseline-none.json DERMASCAN_THREADS=6 uvicorn app.main:app`
-(PowerShell: `$env:DERMASCAN_ENSEMBLE="weights\single-resnet18-baseline-none.json"; $env:DERMASCAN_THREADS="6"`).
-Started this way, the checkpoint's SHA-256 is checked against the spec and a different file stops the server. The
-`DERMASCAN_CHECKPOINT` route below is for development only and does **not** check the hash.
+## Other ways to start (development only)
 
-**Real CNN, development only (DERM-17):** point `DERMASCAN_CHECKPOINT` at a trained `best.pt` (from `perception/train.py`;
-weights are not in git) before starting the server, e.g.
-`DERMASCAN_CHECKPOINT=runs/resnet18-baseline/best.pt uvicorn app.main:app`. The API then runs the CNN
-with the training evaluation transform, the stored temperature and a Grad-CAM heatmap
-(`perception/inference.py`). No hash check on this route.
-**Ensemble (DERM-28):** to serve the DERM-26 ensemble instead of one checkpoint, write a spec with
-`python -m perception.ensemble --selection selection.json --out weights/ensemble.json` (put the member
-checkpoints next to it as `<name>.pt`) and start the server with `DERMASCAN_ENSEMBLE=weights/ensemble.json`. Set `DERMASCAN_THREADS` to fix the number of CPU threads (6 is fastest on the demo laptop; unset keeps PyTorch's default).
-The spec pins each member's temperature and the ensemble temperature from the validation selection, so the
-live probabilities match the scored ones. Check the CPU time per case on the demo laptop (O6, under 3 s).
-A single model without TTA runs one forward pass per case (the Grad-CAM pass gives the probabilities too).
+- **One checkpoint:** `DERMASCAN_CHECKPOINT=runs/resnet18-baseline/best.pt uvicorn app.main:app`. It uses the temperature
+  stored in the checkpoint. There is **no hash check and no out-of-scope gate** on this route.
+- **An ensemble (DERM-28):** point `DERMASCAN_ENSEMBLE` at another spec from `weights/`. Write new ones with
+  `python -m perception.ensemble --selection selection.json --out weights/ensemble.json`. The ensembles take 6.9 to 19.9 s
+  per case on the demo laptop, over the 3 s limit.
+- **Threads:** `DERMASCAN_THREADS` fixes the number of CPU threads. 6 is fastest on the demo laptop.
 
-**Out-of-scope check (DERM-28):** add `"ood": "ood-<model>.npz"` to the spec (written on Kaggle by
-`python -m perception.fit_ood`; rule and thresholds in its docstring). Blurred photos and images that are
-not dermoscopic skin images then get `cannot_assess` with a reason the screen explains. Without the file,
-every decodable image is assessed.
-
-**Bad checkpoint:** the server loads the model once, at start-up, and stops with an error if a checkpoint
-is missing, has another class order or does not fit the architecture. Fix the path or file and restart;
-a broken model never reaches a case.
+**Out-of-scope gate (DERM-28).** `python -m perception.fit_ood` fits it on Kaggle; the rule and thresholds are in its
+docstring. The served spec names the file (`ood`) and its hash (`ood_sha256`). Blurred pictures, and pictures far from the
+training images, get `cannot_assess` with a reason. **It is not reliable for non-skin photos:** it refused 54.2% of 1,000
+everyday photos, against a target of 95% (`results/derm28_ood/`).
 
 The end-to-end proof of concept is `scripts/poc_end_to_end.py` (Kaggle notebook
 `notebooks/derm17_poc_end_to_end.ipynb`, results in `results/derm17_poc/`).
 
-Without a checkpoint, perception is **mocked**: the image's hash picks one of the 10 made-up cases in
+Without a configured model, perception is **mocked**: the image's hash picks one of the 10 made-up cases in
 `reasoning/fake_cases.json`, and the real fuzzy layer turns it into a recommendation. The outputs
 are not model predictions.
 

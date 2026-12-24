@@ -20,11 +20,15 @@ as O6.
    ```
    $env:DERMASCAN_ENSEMBLE="weights\single-resnet18-baseline-none.json"
    $env:DERMASCAN_THREADS="6"
-   python scripts\time_o6.py --images <HAM10000 images folder> --out results\o6\demo-laptop.json --note "plugged in, best performance, apps closed"
+   $env:DERMASCAN_REQUIRE_MODEL="1"
+   python scripts\time_o6.py --images <image folder 1> <image folder 2> --out results\o6\demo-laptop.json --note "plugged in, best performance, apps closed"
    ```
 
    In Command Prompt instead, use `set DERMASCAN_ENSEMBLE=...` and `set DERMASCAN_THREADS=6`. In PowerShell, `set`
    silently does nothing, and the script then refuses to run on mock perception.
+
+   The script stops if results are made up or if the gate is not active. It never reports a pass for fewer than 50 images.
+   **The number to report is `p95_s`** (the 95th percentile), not the median.
 
 5. Commit `results/o6/demo-laptop.json` on a branch, or send it to Alfaisal.
 
