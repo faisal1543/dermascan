@@ -1,0 +1,116 @@
+{
+  "paired": {
+    "fuzzy - threshold (benign urgent, equal melanoma recall)": {
+      "diff": -0.05289256198347107,
+      "ci_low": -0.12032537192591844,
+      "ci_high": 0.02855273424968278,
+      "n_lesions": 1122,
+      "n_boot": 2000,
+      "method": "lesion bootstrap, threshold matched again in every resample"
+    },
+    "fuzzy - argmax (benign urgent, NOT at equal melanoma recall)": {
+      "diff": 0.03553719008264463,
+      "ci_low": 0.020321022383628224,
+      "ci_high": 0.051070840197693576,
+      "n_lesions": 946,
+      "n_boot": 2000,
+      "method": "paired lesion bootstrap, both methods fixed"
+    },
+    "fuzzy - plain rules (benign urgent, NOT at equal melanoma recall)": {
+      "diff": 0.01487603305785124,
+      "ci_low": 0.008410075849216757,
+      "ci_high": 0.021577776744216945,
+      "n_lesions": 946,
+      "n_boot": 2000,
+      "method": "paired lesion bootstrap, both methods fixed"
+    },
+    "fuzzy - plain rules (melanomas urgent)": {
+      "diff": 0.018072289156626505,
+      "ci_low": 0.0,
+      "ci_high": 0.04046242774566474,
+      "n_lesions": 92,
+      "n_boot": 2000,
+      "method": "paired lesion bootstrap, both methods fixed"
+    }
+  },
+  "lesions": {
+    "fuzzy (fuzzy-v0.2)": {
+      "melanoma_urgent": [
+        79,
+        92
+      ],
+      "malignant_referred": [
+        165,
+        176
+      ]
+    },
+    "argmax": {
+      "melanoma_urgent": [
+        72,
+        92
+      ],
+      "malignant_referred": [
+        147,
+        176
+      ]
+    },
+    "plain rules": {
+      "melanoma_urgent": [
+        78,
+        92
+      ],
+      "malignant_referred": [
+        167,
+        176
+      ]
+    },
+    "threshold @ fuzzy melanoma recall": {
+      "melanoma_urgent": [
+        79,
+        92
+      ],
+      "malignant_referred": [
+        86,
+        176
+      ]
+    },
+    "threshold @ argmax melanoma recall": {
+      "melanoma_urgent": [
+        71,
+        92
+      ],
+      "malignant_referred": [
+        74,
+        176
+      ]
+    },
+    "threshold @ 85% melanoma recall": {
+      "melanoma_urgent": [
+        74,
+        92
+      ],
+      "malignant_referred": [
+        78,
+        176
+      ]
+    }
+  },
+  "agreement": {
+    "images": 1503,
+    "same": 1436,
+    "same_urgent_or_not": 1482,
+    "fuzzy_more_urgent": {
+      "melanoma": 3,
+      "other_malignant": 0,
+      "benign": 18,
+      "all": 21
+    },
+    "fuzzy_less_urgent": {
+      "melanoma": 2,
+      "other_malignant": 0,
+      "benign": 44,
+      "all": 46
+    }
+  },
+  "rules_version": "fuzzy-v0.2"
+}
