@@ -66,12 +66,17 @@ so the number shown on screen never contradicts the label.
 
 ## 4. Candidate rules (10)
 
+**Wording of the explanations (24 Dec 2026).** Score rules can fire weakly without deciding the result, so their
+explanations state the evidence only ("Some evidence of melanoma"). Floor rules are shown only when they are applied, so
+theirs may name the referral. Before this, 162 of 841 "monitor" results on validation also said "specialist review
+recommended" (audit N8).
+
 | ID | Kind | Rule | Source |
 |---|---|---|---|
 | G1 | gate | IF the image failed validation or the out-of-distribution check THEN `cannot_assess` (no rules run) | Proposal §3 (OOD check, Lee et al., 2018); objective O3 |
 | R1 | score | IF melanoma is high THEN urgent | NICE NG12 1.7.2: refer on a suspected cancer pathway if dermoscopy suggests melanoma |
 | R2 | score | IF melanoma is medium THEN routine | NG12 1.7.2 applied to borderline evidence. Escalated by F3. **Tuning knob for O2** |
-| R3 | score | IF malignancy is high AND melanoma is low THEN routine | NG12 1.7.5 (BCC: non-urgent referral) and 1.7.4 (SCC: consider suspected cancer pathway, via F4/F1) |
+| R3 | score | IF malignancy is high AND melanoma is low THEN routine | NG12 1.7.5 (BCC: non-urgent referral). It does not cover squamous cell carcinoma, for which NG12 1.7.4 advises considering the suspected cancer pathway: HAM10000 has no such class, so it is out of scope |
 | R4 | score | IF malignancy is medium AND melanoma is low THEN routine | NG12 1.7.5: a lesion that "raises the suspicion" of BCC is referred, not watched |
 | R5 | score | IF malignancy is low THEN monitor | Proposal §2 (monitor = GP follow-up); benign classes |
 | F1 | floor | IF uncertainty is high THEN at least routine | Proposal §3; Tschandl et al. (2020): unreliable AI output misleads clinicians, so uncertain cases go to a specialist |
@@ -108,7 +113,9 @@ result as unknown.
 1. Agree to melanoma evidence as a separate input (Section 2).
 2. Which sites count as "delay is risky" for BCC (F4)? The draft uses face, ear, scalp, neck. Should acral or genital be added?
 3. akiec in HAM10000 mixes actinic keratosis with intraepidermal carcinoma (Bowen's disease).
-   Should a confident akiec result be routine (R3, current draft) or urgent (NG12 1.7.4, SCC)?
+   Should a confident akiec result be routine (R3, active in v0.2) or urgent? **Still open on 24 Dec 2026: a team
+   decision.** NG12 1.7.4 is about invasive squamous cell carcinoma, which HAM10000 has no class for, so R3 no
+   longer cites it. DermaScan cannot recognise squamous cell carcinoma; the model card has to say so.
 4. Timescale wording in the design report: the proposal says "seen within 2 weeks". NG12 was
    last updated on 15 April 2026 and now says "suspected cancer pathway referral" without a 2-week
    figure, and NICE quality standard QS130 uses a 28-day faster-diagnosis standard. Suggest the

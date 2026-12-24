@@ -26,7 +26,10 @@ def test_v2_changes_only_the_melanoma_terms_and_f3():
     r1 = {r["id"]: r for r in v1["rules"]}
     r2 = {r["id"]: r for r in v2["rules"]}
     assert r1.keys() == r2.keys() and v1["output"] == v2["output"]
-    changed = {k for k in r1 if r1[k] != r2[k]}
+    # The words were revised on 24 Dec (tests/test_rule_wording.py); this test is about what the rules do.
+    words = ("explanation", "source")
+    changed = {k for k in r1 if {f: v for f, v in r1[k].items() if f not in words}
+               != {f: v for f, v in r2[k].items() if f not in words}}
     assert changed == {"F3"} and r2["F3"]["if"] == [["melanoma", "medium_or_higher"], ["age", "older"]]
 
 

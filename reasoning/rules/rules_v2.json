@@ -1,5 +1,6 @@
 {
   "version": "fuzzy-v0.2",
+  "text_revision": "2026-12-24: the explanations of R1 to R5 now state the evidence only, and R3 no longer cites rec. 1.7.4. No term, cut-off, condition or outcome changed; all 1,503 validation recommendations and scores are identical (tests/test_rule_wording.py).",
   "status": "DERM-27 Option B: the three melanoma membership terms of fuzzy-v0.1-draft moved down by 0.075; every rule, source and other term unchanged. Tuned on validation only for ResNet-18 at T = 1.4213 (docs/decisions/derm27-option-b.md): 89.2% of validation melanoma images urgent (optimistic; nested expectation about 87%). Re-tune if the model or temperature changes. Also: floor F3 now uses the monotone term 'medium_or_higher' so a floor never switches off as melanoma evidence rises (fixes a QR2 monotonicity gap present in fuzzy-v0.1-draft as well).",
   "inputs": {
     "melanoma": {
@@ -247,7 +248,7 @@
       ],
       "then": "urgent",
       "text": "IF melanoma is high THEN urgent",
-      "explanation": "Strong melanoma evidence: suspected-cancer referral.",
+      "explanation": "Strong evidence of melanoma.",
       "source": "NICE NG12 rec. 1.7.2 (refer on a suspected cancer pathway if dermoscopy suggests melanoma)"
     },
     {
@@ -261,7 +262,7 @@
       ],
       "then": "routine",
       "text": "IF melanoma is medium THEN routine",
-      "explanation": "Some melanoma evidence: specialist review recommended.",
+      "explanation": "Some evidence of melanoma.",
       "source": "NICE NG12 rec. 1.7.2 applied to borderline evidence; escalated by F3. Tuning knob for objective O2"
     },
     {
@@ -279,8 +280,8 @@
       ],
       "then": "routine",
       "text": "IF malignancy is high AND melanoma is low THEN routine",
-      "explanation": "Strong evidence of a non-melanoma skin cancer (such as basal cell carcinoma): non-urgent referral.",
-      "source": "NICE NG12 rec. 1.7.5 (BCC: non-urgent referral) and 1.7.4 (SCC)"
+      "explanation": "Strong evidence of a skin cancer other than melanoma, such as basal cell carcinoma.",
+      "source": "NICE NG12 rec. 1.7.5 (BCC: non-urgent referral). Squamous cell carcinoma (rec. 1.7.4) is not a HAM10000 class and is out of scope"
     },
     {
       "id": "R4",
@@ -297,7 +298,7 @@
       ],
       "then": "routine",
       "text": "IF malignancy is medium AND melanoma is low THEN routine",
-      "explanation": "Some evidence of a non-melanoma skin cancer: non-urgent referral.",
+      "explanation": "Some evidence of a skin cancer other than melanoma.",
       "source": "NICE NG12 rec. 1.7.5 (a lesion that raises the suspicion of BCC is referred)"
     },
     {
@@ -311,7 +312,7 @@
       ],
       "then": "monitor",
       "text": "IF malignancy is low THEN monitor",
-      "explanation": "Little evidence of skin cancer: GP follow-up.",
+      "explanation": "Little evidence of skin cancer.",
       "source": "Proposal Section 2 (monitor = GP follow-up)"
     },
     {
