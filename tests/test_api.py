@@ -11,6 +11,7 @@ from PIL import Image
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.caselog import CaseLog  # noqa: E402
 from app.config import MAX_IMAGE_BYTES, NOTICE  # noqa: E402
 from app.main import create_app  # noqa: E402
 
@@ -186,6 +187,134 @@ def test_phone_mpo_upload_is_assessed():
                                                     append_images=[Image.new("RGB", (32, 32))])
     r = assess(buf.getvalue(), name="IMG_0001.jpg")
     assert r.status_code == 200, r.text
+
+
+# --- N13: upload limits --------------------------------------------------------------------------------
+
+def _too_large(r):
+    return r.status_code == 413 and r.json()["error"] == "image_too_large" and "10 MB" in r.json()["message"]
+
+
+def test_oversized_request_is_refused_from_its_length_without_reaching_the_app(monkeypatch):
+    from app import service as service_module
+    monkeypatch.setattr(service_module.AssessmentService, "assess", lambda *a, **k: pytest.fail("the app was reached"))
+    assert _too_large(assess(b"\0" * (60 * 1024 * 1024)))
+
+
+def test_a_declared_length_over_the_limit_is_refused_before_a_single_byte_is_read():
+    import anyio
+
+    from app.config import MAX_BODY_BYTES
+    from app.limits import UploadLimit
+    sent = []
+
+    async def never(*_):
+        pytest.fail("the body or the app was reached")
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "headers": [(b"content-length", str(MAX_BODY_BYTES + 1).encode())]}
+    anyio.run(UploadLimit(never), scope, never, send)
+    assert sent[0]["status"] == 413
+
+
+def test_oversized_request_without_a_length_is_stopped_at_the_limit():
+    """The TestClient sends the body as one message, so this drives the ASGI app directly, message by message."""
+    import anyio
+
+    from app.config import MAX_BODY_BYTES
+    chunk, asked, sent = b"\0" * (1024 * 1024), 0, []
+    head = (b"--b\r\nContent-Disposition: form-data; name=\"image\"; filename=\"x.png\"\r\n"
+            b"Content-Type: image/png\r\n\r\n")
+
+    async def receive():
+        nonlocal asked
+        asked += 1
+        return {"type": "http.request", "body": head if asked == 1 else chunk, "more_body": True}  # never ends
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+             "path": "/api/assess", "raw_path": b"/api/assess", "query_string": b"", "root_path": "",
+             "headers": [(b"content-type", b"multipart/form-data; boundary=b")],
+             "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80)}
+    anyio.run(create_app(db_path=DB), scope, receive, send)
+    starts = [m for m in sent if m["type"] == "http.response.start"]
+    assert [m["status"] for m in starts] == [413]
+    assert asked <= MAX_BODY_BYTES // len(chunk) + 3
+
+
+def test_a_large_accepted_upload_is_never_written_to_disk(monkeypatch):
+    """The model card says images are not written to disk. Starlette would move a file over 1 MB to a temporary file."""
+    import random
+    import tempfile as tf
+    rolled = []
+    original = tf.SpooledTemporaryFile.rollover
+    monkeypatch.setattr(tf.SpooledTemporaryFile, "rollover", lambda self: (rolled.append(1), original(self))[1])
+    noise = Image.frombytes("RGB", (1750, 1750), random.Random(1).randbytes(1750 * 1750 * 3))
+    buf = io.BytesIO()
+    noise.save(buf, "PNG", compress_level=0)
+    data = buf.getvalue()
+    assert 8 * 1024 * 1024 < len(data) < MAX_IMAGE_BYTES
+    r = assess(data)
+    assert r.status_code == 200, r.text
+    assert rolled == []
+
+
+def _image_bytes(fmt, size=(32, 32), mode="RGB"):
+    buf = io.BytesIO()
+    Image.new(mode, size).save(buf, fmt)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("fmt", ["GIF", "BMP", "TIFF", "EPS", "WEBP", "PPM"])
+def test_other_formats_are_refused_without_a_decoder(fmt, monkeypatch):
+    from PIL import ImageFile
+    data = _image_bytes(fmt)
+    monkeypatch.setattr(ImageFile.ImageFile, "load", lambda self: pytest.fail(f"{fmt} was decoded"))
+    r = assess(data)
+    assert r.status_code == 400 and r.json() == {"error": "invalid_image", "message": "File is not a JPEG or PNG"}
+
+
+def test_too_many_pixels_are_refused_before_decoding(monkeypatch):
+    from PIL import ImageFile
+    data = _image_bytes("PNG", (10_001, 5_000), "1")  # a few kB on the wire, 50 million pixels decoded
+    monkeypatch.setattr(ImageFile.ImageFile, "load", lambda self: pytest.fail("the image was decoded"))
+    r = assess(data)
+    assert r.status_code == 413 and r.json()["error"] == "image_too_large" and "million pixels" in r.json()["message"]
+
+
+# --- N20: long reasons and a locked log ---------------------------------------------------------------
+
+def test_a_reason_has_the_same_limit_as_the_screen():
+    from app.config import MAX_REASON_CHARS
+    assert f'maxlength="{MAX_REASON_CHARS}"' in client.get("/").text
+    case = new_case()
+    r = decide(case["case_id"], "routine", reason="x" * (MAX_REASON_CHARS + 1))
+    assert r.status_code == 422 and r.json()["error"] == "invalid_request"
+    assert client.get(f"/api/cases/{case['case_id']}").json()["final_decision"] is None
+    assert decide(case["case_id"], "routine", reason="x" * MAX_REASON_CHARS).status_code == 200
+
+
+def test_a_locked_case_log_says_so_and_saves_nothing(tmp_path, monkeypatch):
+    import sqlite3
+    db = tmp_path / "log.db"
+    api = TestClient(create_app(db_path=db))
+    files = {"image": ("x.png", png(), "image/png")}
+    assert api.post("/api/assess", files=files, data={"clinician": "dr-a"}).status_code == 200
+    connect = sqlite3.connect
+    monkeypatch.setattr("app.caselog.sqlite3.connect", lambda p: connect(p, timeout=0.1))
+    other = connect(db)
+    other.execute("BEGIN EXCLUSIVE")
+    try:
+        r = api.post("/api/assess", files=files, data={"clinician": "dr-a"})
+    finally:
+        other.rollback()
+        other.close()
+    assert r.status_code == 503 and r.json()["error"] == "case_log_busy" and "nothing was saved" in r.json()["message"]
+    assert CaseLog(db).count() == 1
 
 
 def test_screen_uses_clinical_wording():

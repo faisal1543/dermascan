@@ -12,7 +12,7 @@ owns the final decision (O3).
 | Step | What the clinician does | What the screen shows | Why |
 |---|---|---|---|
 | 1. Reviewer | Types a reviewer ID once per browser tab | ID in the header, with "Change" | Every decision in the log has a name. There is no login (a stated limitation) |
-| 2. New case | Picks the image, adds age and body site if known | Preview of the image, the "not a diagnosis" banner | Age and site are optional: "unknown" can never lower urgency (fuzzy rules) |
+| 2. New case | Picks the image, adds age and body site if known | Preview of the image, the "not a diagnosis" banner | Age and site are optional, but they can raise the urgency, so a blank field can leave a result less urgent than it should be: 88 of 1,503 validation images with both blank (`results/derm31_blank_context/`). The form and the result say so |
 | 3. Recommendation | Reads the result | Urgency badge and its NICE NG12 meaning, score, the image beside its Grad-CAM heatmap, plain-language reasons. Model details (uncertainty, the 7 probabilities, rule codes, versions) are folded under "Model output" | GP-level wording first; the evidence is one click away for anyone who wants it |
 | 4. Decision | Confirms or overrides | The recommendation is pre-selected. A reason becomes required as soon as the choice differs, and is always required for "cannot assess" | Overrides are expected and recorded, never blocked (O3) |
 
@@ -98,9 +98,9 @@ prototype) so the demo runs a fixed version.
 
 | Risk | Control | Where | Evidence |
 |---|---|---|---|
-| Patient images kept or leaked | Images are processed in memory and never written to disk. The log keeps a SHA-256 hash, the outputs, the reviewer ID, decision and reason | `app/service.py`, `app/caselog.py` | API tests check no image is stored |
+| Patient images kept or leaked | DermaScan does not write uploaded images to disk: the server holds an upload in memory (`app/limits.py`) and drops it after the assessment. The log keeps a SHA-256 hash, the outputs, the reviewer ID, decision and reason | `app/limits.py`, `app/service.py`, `app/caselog.py` | A test uploads a 9 MB file and checks that no temporary file is made; tests check that the log has no image |
 | Case log outliving the project | Log stays on the demo laptop, excluded from git (`*.db`), deleted at project end with `python -m app.caselog --delete --db caselog.db --yes` | `.gitignore`, `app/caselog.py` | Delete command tested |
-| Malformed or hostile uploads | Images are checked by decoding them, not by name; JPEG/PNG only; 10 MB limit, and the server never reads more than 10 MB + 1 byte; decompression bombs rejected | `app/validation.py`, `app/main.py` | Tests for empty, truncated, oversize and renamed files |
+| Malformed or hostile uploads | Images are checked by decoding them, not by name; only the JPEG and PNG decoders are available; a request over about 10 MB is refused while it arrives; an image over 50 million pixels is refused before decoding | `app/limits.py`, `app/validation.py` | Tests for empty, truncated, oversize, renamed, other-format and many-pixel files |
 | Images the model was not built for | Out-of-scope check before any label: sharpness test and Mahalanobis distance on CNN features; failure gives "cannot assess, refer" | `perception/ood.py` | Tests: non-skin photo, blurry image, corrupt file |
 | Misreading the output as a diagnosis | "Not a diagnosis" banner on every screen and notice in every API response; no probabilities shown for cannot-assess cases | `app/static/` | Screen wording tests |
 | Script injection in the page | All text is inserted with `textContent`, never `innerHTML` | `app/static/app.js` | Code review |
@@ -112,6 +112,7 @@ prototype) so the demo runs a fixed version.
 | Supply-chain drift | Dependencies pinned; CI runs the tests on every pull request | `requirements*.txt`, GitHub Actions | CI history |
 
 **Residual risks, stated plainly.** There is no real login, so a reviewer ID can be typed by anyone at
-the laptop. The out-of-scope check is tuned to refuse at most about 2% of real validation images, so some
-odd images will still be assessed and some good ones refused. The OOD thresholds are set on HAM10000 only,
+the laptop. **The out-of-scope check misses its target, so FR4 is not met:** it
+refused 54.2% of 1,000 everyday photos against a target of 95%, so an unsuitable image can still get a
+recommendation. It also refused 32 of 1,503 real validation images (2.1%). Faces and phone photos of skin were not tested. The OOD thresholds are set on HAM10000 only,
 so performance on other dermatoscopes is unknown. All of these are listed as limitations in the final report.
