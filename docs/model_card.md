@@ -3,6 +3,7 @@
 **Status: provisional.** Describes the perception model selected by the pre-registered DERM-26 rule for the
 demo laptop. All performance figures are from the **validation** split; the sealed test set has not been read.
 Test results (DERM-32) will replace them and are the only figures to quote as the system's performance.
+**Out-of-scope check:** requirement FR4 is **not met** (section 9).
 
 Card describes model_version: `cnn-resnet18-baseline-none-v1`
 
@@ -28,13 +29,17 @@ Card describes model_version: `cnn-resnet18-baseline-none-v1`
   reviewer and logged.
 - **Not a diagnosis.** The output is a recommendation for a clinician to review.
 - **Intended input:** one dermoscopic image of a single skin lesion (JPEG or PNG, up to 10 MB), with optional age
-  and body site. A missing age or site never lowers the urgency.
+  and body site. **Fill them in when they are known.** They can only raise the urgency, so leaving them blank can
+  hide a reason to refer: with both blank, 88 of 1,503 validation images get a less urgent result than with them,
+  and melanoma lesions sent urgent fall from 79/92 to 71/92.
 
 ## 3. Out of scope
 
 - Patient self-screening, or any use without a clinician deciding.
 - Smartphone or clinical (non-dermoscopic) photographs, and non-skin images.
 - Diagnosis, treatment decisions, or replacing histopathology.
+- **Squamous cell carcinoma, and any other condition outside the 7 HAM10000 classes.** The model has no class for
+  them and will give one of its 7 labels instead.
 - Skin types, populations and devices not represented in HAM10000.
 - Any clinical deployment: this is a course prototype, not a medical device.
 
@@ -85,9 +90,12 @@ Card describes model_version: `cnn-resnet18-baseline-none-v1`
 | nv | 1,006 | 0.819 | 0.947 |
 | vasc | 21 | 0.952 | 0.800 |
 
-No other candidate was shown better than this model on validation: ConvNeXt-Small 288 scored +0.003 balanced
+No other candidate was shown better than this model **on the registered measure**, balanced accuracy at the chosen
+melanoma recall: ConvNeXt-Small 288 scored +0.003 balanced
 accuracy (95% CI −0.051 to +0.051) and the 7-model ensemble +0.029 (95% CI −0.013 to +0.064), and neither
-ensemble meets 3 s on the demo laptop.
+ensemble meets 3 s on the demo laptop. **On the quality of the probabilities, ConvNeXt-Small 288 is better:** its Brier
+score is 0.198 against 0.285 (difference 0.088, 95% CI 0.060 to 0.115; lower is better) and its melanoma ECE 0.020
+against 0.098. The team has to confirm the choice with this in view (`docs/decisions/served-model.md`, section 9).
 
 ## 7. Calibration
 
@@ -173,8 +181,13 @@ temperature cannot remove a per-class bias.
 - Benign keratoses are often confused with other classes (recall 0.521).
 - Inflated P(mel) (section 7) raises false melanoma calls: melanoma precision 0.422 at the operating point.
 - Small classes (df 18, vasc 21 validation images) have very wide uncertainty.
-- Out-of-scope images: a sharpness and Mahalanobis-distance gate exists, but its thresholds are not yet fitted
-  or evaluated for this model (DERM-28), so non-dermoscopic images may receive a label.
+- **Out-of-scope images often get a recommendation. FR4 is not met.** The gate (sharpness and Mahalanobis distance,
+  cut-offs fixed on validation beforehand) was tested on separate sets, which must not be added together
+  (`results/derm28_ood/`):
+  - everyday photos (Caltech 101): 542 of 1,000 refused (**54.2%, target 95%**);
+  - artificially blurred validation images: 200 of 200 refused;
+  - real validation images, which should pass: 32 of 1,503 refused (2.1%);
+  - faces: not tested separately; phone and clinical photos of skin: not tested.
 - Grad-CAM shows where the model looked for its top class, which can differ from the class that drove the
   urgency.
 
@@ -188,7 +201,7 @@ temperature cannot remove a per-class bias.
 ## 11. Ethics, safety and human oversight
 
 - A named reviewer decides every case; an override, and any decision on a cannot-assess case, needs a reason.
-- The uploaded image is processed in memory and never stored; the case log keeps only its SHA-256 hash.
+- DermaScan does not keep the uploaded image; the case log holds only its SHA-256 hash.
 - The screen shows the recommendation, the reasons (fired rules), the uncertainty, the heatmap and a
   "decision support only, not a diagnosis" notice.
 - HAM10000 benign labels are not all biopsy-confirmed (about 37% of nevi), so some label noise remains.
@@ -200,8 +213,8 @@ temperature cannot remove a per-class bias.
 - **Awaiting formal approval:** the DERM-32 test-run approval at the freeze, and the team's formal sign-off of
   this model, which the project lead supports as final. Rule file `fuzzy-v0.2` was reviewed and merged on 20 Dec.
   The lesion-level O2 definition and refusal handling were approved on 18 Dec.
-- **Pending work:** sealed test run (DERM-32, after the freeze and approval), out-of-scope gate thresholds for this
-  model (DERM-28), and O6 latency to the stated criterion.
+- **Pending work:** sealed test run (DERM-32, after the freeze and approval), the team's decision on the out-of-scope
+  gate (DERM-28; FR4 is not met), and O6 latency to the stated criterion.
 - **Cannot currently be evaluated:** fairness by skin tone (not recorded), seven-class balanced accuracy for the
   under-30 and 60+ age bands (too few images of some classes), and performance on other dermatoscopes or
   populations.
@@ -217,4 +230,4 @@ temperature cannot remove a per-class bias.
 | Rules | `reasoning/rules/rules_v2.json` (`fuzzy-v0.2`; v0.1 kept for traceability) |
 | Split | `splits/splits.csv` (SHA-256 checked in CI) |
 
-Card version 0.3, 20 Dec 2026 (0.2 → 0.3: fuzzy-v0.2 active, F3 defect fixed). Card version 0.2, 18 Dec 2026 (0.1 → 0.2: intended input, unrounded operating point, image and lesion O2 figures, proposed DERM-27 change, perception limitation, approvals pending).
+Card version 0.4, 24 Dec 2026 (0.3 → 0.4: FR4 not met with its figures, blank age or site, Brier score and melanoma ECE of the alternative, squamous cell carcinoma out of scope, image storage wording). Card version 0.3, 20 Dec 2026 (0.2 → 0.3: fuzzy-v0.2 active, F3 defect fixed). Card version 0.2, 18 Dec 2026 (0.1 → 0.2: intended input, unrounded operating point, image and lesion O2 figures, proposed DERM-27 change, perception limitation, approvals pending).

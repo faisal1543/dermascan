@@ -1,0 +1,21 @@
+# Decisions the team has to make before the 3 January freeze
+
+**Status: PROPOSED, 24 Dec 2026.** Nothing on this page is decided. Each row needs a clear yes or no from all three members
+(Ground rule 5). Write your name and the date yourself. A pull-request approval counts only for what that pull request does.
+
+| # | Question | Suggested answer | Why | If yes, what changes | Alfaisal | Abdelrahman | Maged |
+|---|---|---|---|---|---|---|---|
+| 1 | FR4: how is the out-of-scope check reported? | **Not met** (54.2% against 95%) | The target is one figure and it was missed | Design report, model card, final report (`docs/model_card.md` is ready) | | | |
+| 2 | Keep the gate's cut-off, or register a stricter one? | **Keep it** | It was fixed in advance. A stricter one refuses more real images and needs a new validation run | Nothing. The limitation is stated | | | |
+| 3 | Which model is frozen? | **ResNet-18**, with the calibration comparison disclosed | A change restarts the gate, the rules, the timing and the card with ten days left | Sign `docs/decisions/served-model.md`, section 9 | | | |
+| 4 | Sign off the active rules `fuzzy-v0.2`? | **Yes** | In use since 20 Dec; Maged's agreement is not recorded | Sign `docs/decisions/derm27-option-b.md` (pull request #44) | | | |
+| 5 | Approve the test protocol with its five proposed changes? | **Yes, after reading it** | The test runs once; the old scripts could have wasted it | `docs/test-protocol.md` goes from DRAFT to APPROVED (pull request #39). **This does not approve the test run** | | | |
+| 6 | Blank age or body site: what does the screen do? | **Warn, as in #41** | 88 of 1,503 results are less urgent without them. Requiring them would block cases where they are unknown | Nothing more. The alternative is to treat a blank age as older: more melanomas urgent, but benign urgent rises to about 30% (exploratory) | | | |
+| 7 | Stop pre-selecting the recommendation? | **Yes** | One click should not be able to record agreement | Draft pull request #42; one line in the design report | | | |
+| 8 | Contracts: new error cases (v1.3) and logging of model failures (v1.4)? | **Yes to both** | A failure leaves no trace today | #41 (v1.3) and draft #43 (v1.4) | | | |
+| 9 | A confident akiec result (actinic keratosis or Bowen's disease): routine or urgent? | **Routine, as now** | HAM10000 mixes the two, and a change needs re-tuning | Close the question in `docs/fuzzy-design.md`, section 7 | | | |
+| 10 | Usability study: approve the protocol and the pack? | **After the contact details are filled in** | The task sheet and the case list now agree | `docs/usability/`; recruitment can start | | | |
+
+**Not a decision of the team:** when and how the design report is submitted depends on the lecturer. It is not submitted.
+
+**Not part of this page:** permission to open the sealed test set. That needs its own written approval, after the freeze.

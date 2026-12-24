@@ -29,9 +29,9 @@ it sits next to them in `weights/` and in the notebook's output.
   images refused (2.1%) is at the pre-registered level (about 2%).
 - **Non-skin photos: only about half are caught.** The distance separates the two sets well (AUROC 0.979), so the
   features carry the signal, but a threshold at the 99th percentile of validation is lenient: 46% of everyday
-  photos (for example a hedgehog, a pagoda, an electric guitar) still get a recommendation. FR4 as measured on
-  validation is therefore **partly met**: the check refuses blurred images reliably and non-skin photos about half
-  the time.
+  photos (for example a hedgehog, a pagoda, an electric guitar) still get a recommendation. **FR4 is therefore not
+  met:** its target is 95% of non-dermoscopic photos, and 54.2% were refused. Refusing blurred images is a separate
+  result and does not count towards that target. (Corrected 24 Dec 2026; this file said "partly met" before.)
 - **Live path check.** The served predictor with this gate gives the same melanoma probabilities as the validation
   CSV for the five SUS images (0.933, 0.004, 0.001, 0.538, 0.667), and all five pass the check. Of 12 random Caltech
   photos, 6 were refused.
@@ -40,7 +40,7 @@ it sits next to them in `weights/` and in the notebook's output.
 
 The pre-registered rule stays as the reported result. Options, to be agreed and recorded before the test run:
 
-1. **Keep the 99th percentile** and report FR4 as partly met, with the 54% figure and the limitation in the model card.
+1. **Keep the 99th percentile** and report FR4 as not met, with the 54.2% figure and the limitation in the model card.
 2. **Pre-register a stricter operating point now**, for example the 95th percentile of validation distances. It
    refuses about 5% of real images (more "cannot assess" cases) and catches more photos. It would be a recorded change
    made on validation only, before any test data is seen. Its numbers need one more run of this notebook.

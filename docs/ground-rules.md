@@ -14,7 +14,7 @@ means redoing every result that came after it. Jira items refer to these by numb
 | 6 | No accuracy-only reporting. Always balanced accuracy and per-class recall with sample size and 95% CI. | W3 | Results mislead on unbalanced data. |
 | 7 | Every experiment is logged in `experiments/log.csv` (date, who, machine, config, validation metrics). No silent reruns. | W3 | We cannot explain or reproduce the numbers in the report. |
 | 8 | Augmentation on training data only, and no colour jitter: lesion colour is diagnostic. | W3 | Evaluation becomes random, or the model loses a melanoma cue. |
-| 9 | No data or model weights in git. Data stays on Kaggle or local disk; weights go in GitHub Releases. | W1 | The repository bloats or breaks the dataset licence. |
+| 9 | No data or model weights in git. Data stays on Kaggle or local disk; weights go in the private Kaggle dataset `alfaisalkhalid/dermascan-weights-v1`, with their SHA-256 in `weights/SHA256SUMS.txt` (they were first meant for GitHub Releases; the licence question in `docs/decisions/licensing.md` is open). | W1 | The repository bloats or breaks the dataset licence. |
 | 10 | No direct commits to `main`. Branch, pull request, an approving review from a member other than the author, tests pass. No admin bypass. | W1 | Untraceable contributions; broken builds before the demo. |
 | 11 | The design report is the contract. Any change after 21 Dec goes in `docs/CHANGELOG.md` with the reason. | W6 | The final report contradicts the approved design without explanation. |
 | 12 | Model freeze 3 Jan (end of W7); feature freeze Mon 11 Jan (W9). After that, bug fixes only. | W7 / W9 | Late changes invalidate the evaluation and break the demo. |
