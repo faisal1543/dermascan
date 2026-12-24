@@ -165,6 +165,17 @@ def test_confirming_saves_that_decision(screen, tmp_path, final, colour):
     assert (row["final_decision"], row["clinician"], row["override_reason"]) == (final, "dr-test", None)
 
 
+def test_nothing_is_preselected(screen, tmp_path):
+    page, _, db = screen
+    assess(page, image(tmp_path, "c.png", RED), age="50", site="back")
+    expect(page.locator("#step-result")).to_be_visible()
+    assert page.locator("input[name=final]:checked").count() == 0
+    expect(page.locator("#reason-label")).to_have_text("Reason (optional)")
+    page.click("#decision-form button")
+    expect(page.locator("#decision-error")).to_have_text("Choose a decision.")
+    assert rows(db)[0]["final_decision"] is None
+
+
 def test_override_needs_a_reason_and_saves_the_chosen_level(screen, tmp_path):
     page, _, db = screen
     assess(page, image(tmp_path, "c.png", RED), age="50", site="back")

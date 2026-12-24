@@ -14,7 +14,7 @@ owns the final decision (O3).
 | 1. Reviewer | Types a reviewer ID once per browser tab | ID in the header, with "Change" | Every decision in the log has a name. There is no login (a stated limitation) |
 | 2. New case | Picks the image, adds age and body site if known | Preview of the image, the "not a diagnosis" banner | Age and site are optional, but they can raise the urgency, so a blank field can leave a result less urgent than it should be: 88 of 1,503 validation images with both blank (`results/derm31_blank_context/`). The form and the result say so |
 | 3. Recommendation | Reads the result | Urgency badge and its NICE NG12 meaning, score, the image beside its Grad-CAM heatmap, plain-language reasons. Model details (uncertainty, the 7 probabilities, rule codes, versions) are folded under "Model output" | GP-level wording first; the evidence is one click away for anyone who wants it |
-| 4. Decision | Confirms or overrides | The recommendation is pre-selected. A reason becomes required as soon as the choice differs, and is always required for "cannot assess" | Overrides are expected and recorded, never blocked (O3) |
+| 4. Decision | Confirms or overrides | Nothing is pre-selected, so agreeing takes an active choice. A reason becomes required as soon as the choice differs, and is always required for "cannot assess" | Overrides are expected and recorded, never blocked (O3) |
 
 ![Upload step](img/fig-upload.png)
 
