@@ -76,6 +76,7 @@ def lab(tmp_path, monkeypatch):
     lab.spec = tmp_path / "spec.json"
     lab.spec.write_text(json.dumps({
         "model_version": "frozen-model", "tta": "none", "ensemble_temperature": 1.0, "ood": "gate.npz",
+        "ood_sha256": sha256_file(tmp_path / "gate.npz"),  # required once the served path pins its gate (PR #40)
         "members": [{"name": "m", "checkpoint": "model.pt", "temperature": 1.4}]}))
     lab.definition = tmp_path / "o2.json"
     lab.definition.write_text(guard.O2_DEFINITION.read_text())
@@ -323,6 +324,7 @@ def test_a_manifest_is_never_overwritten_and_needs_a_gate(lab):
         freeze.main(args + [str(lab.manifest)])
     spec = json.loads(lab.spec.read_text())
     spec.pop("ood")
+    spec.pop("ood_sha256")
     lab.spec.write_text(json.dumps(spec))
     with pytest.raises(freeze.FreezeError, match="no out-of-scope gate"):
         freeze.main(args + [str(lab.root / "new.json")])
