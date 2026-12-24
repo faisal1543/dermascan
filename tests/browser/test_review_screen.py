@@ -189,6 +189,20 @@ def test_a_refused_image_shows_no_reading_and_needs_a_reason(screen, tmp_path):
     expect(page.locator("#reason-label")).to_have_text("Reason (required)")
 
 
+def test_a_model_failure_is_a_case_the_clinician_decides(screen, tmp_path):
+    page, model, db = screen
+    model.c1 = lambda *_: 1 / 0
+    assess(page, image(tmp_path, "c.png", RED), age="50", site="back")
+    expect(page.locator("#cannot-note")).to_be_visible()
+    expect(page.locator("#cannot-note")).to_contain_text("The model failed on this image")
+    assert page.locator("#probs-table tr").count() == 0
+    page.check("input[name=final][value=urgent]")
+    page.fill("#reason", "Suspicious to the eye")
+    page.click("#decision-form button")
+    expect(page.locator("#saved")).to_be_visible()
+    assert (rows(db)[0]["ood_reason"], rows(db)[0]["final_decision"]) == ("model_error", "urgent")
+
+
 # --- N3: blank context --------------------------------------------------------------------
 
 def test_blank_age_and_site_are_named_beside_the_result(screen, tmp_path):

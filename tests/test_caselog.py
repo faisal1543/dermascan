@@ -168,3 +168,31 @@ def test_the_log_tool_counts_and_lists_undecided_cases(service, tmp_path, capsys
     assert main(["--db", db, "--undecided"]) == 0
     out = capsys.readouterr().out
     assert second["case_id"] in out and "assessed by dr-b" in out and first["case_id"] not in out
+
+
+# --- R12: a model failure leaves a case, with nothing invented ----------------------------------------
+
+@pytest.mark.parametrize("bad", ["raises", "nan", "wrong_sum"])
+def test_a_model_failure_is_a_logged_cannot_assess_case(tmp_path, bad):
+    class Broken:
+        model_version = "cnn-test-v1"
+
+        def c1(self, image, sha):
+            if bad == "raises":
+                raise RuntimeError("out of memory")
+            p = float("nan") if bad == "nan" else 0.9
+            return {"probs": {c: p for c in ("akiec", "bcc", "bkl", "df", "mel", "nv", "vasc")}, "in_distribution": True,
+                    "model_version": self.model_version}
+
+    service = AssessmentService(caselog=CaseLog(tmp_path / "l.db"), perception=Broken())
+    out = service.assess(png(), age="60", site="back", clinician="dr-a")
+    assert out["c2"]["urgency"] == "cannot_assess" and out["c2"]["score"] is None
+    row = service.get_case(out["case_id"])
+    assert (row["probs_json"], row["ood_reason"], row["in_distribution"]) == ("{}", "model_error", 0)
+    assert (row["model_version"], row["age"], row["site"]) == ("cnn-test-v1", 60, "back")
+    assert code(service.decide, out["case_id"], "urgent", None, "dr-a") == (422, "override_reason_required")
+
+
+def test_an_input_error_is_still_refused_without_a_case(service):
+    assert code(lambda: service.assess(b"not an image", clinician="dr-a")) == (400, "invalid_image")
+    assert service.caselog.count() == 0

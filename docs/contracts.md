@@ -37,7 +37,7 @@ Live form (one image, inside the API):
 | `entropy` | float 0–1 | Shannon entropy ÷ ln 7 (0 = certain, 1 = uniform) |
 | `in_distribution` | bool | `false` when the Mahalanobis test on CNN features fails (proposal §3). The reasoning layer then returns `cannot_assess` |
 | `ood_score` | float or `null` | Squared Mahalanobis distance to the nearest class mean on the CNN's pooled features (`perception/ood.py`); thresholds set on validation by `perception/fit_ood.py`. `null` when no OOD file is loaded (mock, or no `ood` in the spec) |
-| `ood_reason` | `null`, `"blurry"` or `"out_of_scope"` | Added in DERM-28 (optional, so older C1 producers stay valid). Why `in_distribution` is false, so the screen can say what to do. `null` when the image passed |
+| `ood_reason` | `null`, `"blurry"`, `"out_of_scope"` or `"model_error"` (**proposed**, v1.4) | Added in DERM-28 (optional, so older C1 producers stay valid). Why `in_distribution` is false, so the screen can say what to do. `null` when the image passed |
 | `heatmap_source` | string, optional | Added in DERM-28. The ensemble member the Grad-CAM was computed on (the heatmap explains that member's top class, not the whole ensemble) |
 | `heatmap_png_b64` | string or `null` | Grad-CAM for the top class, PNG, same aspect as the input. `null` while perception is mocked; the screen handles it |
 | `heatmap_class` | string or `null`, optional | Added in R12. The class the Grad-CAM explains (the top class of the heatmap's model). The screen names it, and says so when a referral rests on cancer evidence while the heatmap explains a benign class |
@@ -178,3 +178,12 @@ C3 only, and only in the error cases. No field of C1, C2 or C4 changes.
 1. `image_too_large` also covers an image over 50 million pixels, refused before it is decoded.
 2. `override_reason` is limited to 500 characters, the limit the screen already had (`invalid_request`).
 3. New error `case_log_busy` (503) when another program holds the case log. It was `internal_error` after 5 seconds.
+
+## v1.4 edits (24 Dec 2026, **PROPOSED**: needs all three members, Ground rule 5)
+
+A model failure on a valid image is no longer a 500 with no trace. It becomes a logged `cannot_assess` case.
+
+1. C1: `ood_reason` can be `"model_error"`. Then `probs` is `{}` and `p_malignant`, `entropy` and `ood_score` are
+   `null`: nothing is invented.
+2. C2: `inputs.p_malignant`, `p_mel`, `entropy` and `uncertainty_term` are `null` in that case. `urgency` is `cannot_assess` (rule G1).
+3. C4: `probs_json` is `{}` and `ood_reason` is `model_error`. No new column.
