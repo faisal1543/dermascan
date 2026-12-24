@@ -65,13 +65,15 @@ def test_paired_bootstrap_sign_and_zero():
 
 def test_refuses_test_rows(tmp_path):
     """Ground rule 2: the comparison reads validation images only."""
-    splits = pd.read_csv("splits/splits.csv")
-    test_ids = splits.loc[splits["split"] == "test", "image_id"].head(3)
-    bad = pd.read_csv(DEFAULT_PREDICTIONS).head(3).assign(image_id=test_ids.to_numpy())
+    # A made-up split file: no identifier of a sealed row is used.
+    some = pd.read_csv(DEFAULT_PREDICTIONS).head(3)
+    splits = tmp_path / "splits.csv"
+    pd.DataFrame({"image_id": some["image_id"], "lesion_id": ["L1", "L2", "L3"], "dx": some["dx"],
+                  "split": ["val", "val", "test"]}).to_csv(splits, index=False)
     path = tmp_path / "bad.csv"
-    bad.to_csv(path, index=False)
+    some.to_csv(path, index=False)
     with pytest.raises(ValueError, match="validation only"):
-        load_validation(path)
+        load_validation(path, splits)
 
 
 def test_refuses_incomplete_validation(tmp_path):

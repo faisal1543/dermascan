@@ -1,58 +1,35 @@
-"""Ground rule 1: no lesion may appear in more than one split.
+"""Ground rule 1: no lesion may appear in more than one split, and the frozen split never changes.
 
-Activated once splits/splits.csv was committed (DERM-10).
+These tests never hold an image id or a diagnosis of a sealed row. The hash is taken from the raw bytes, and the other
+checks stream the file and keep only the lesion number and the split name. That every class is in every split was checked
+when the split was made (splits/README.md); it cannot change while the hash holds.
 """
+import csv
+import hashlib
+from collections import Counter
 from pathlib import Path
-
-import pytest
 
 SPLITS = Path(__file__).resolve().parents[1] / "splits" / "splits.csv"
 
 
-@pytest.mark.skipif(not SPLITS.exists(), reason="splits.csv not committed yet (W2)")
-def test_no_lesion_spans_two_splits():
-    import pandas as pd
-
-    df = pd.read_csv(SPLITS)
-    per_lesion = df.groupby("lesion_id")["split"].nunique()
-    leaking = per_lesion[per_lesion > 1]
-    assert leaking.empty, f"{len(leaking)} lesions appear in more than one split"
+def lesion_and_split():
+    with open(SPLITS, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            yield row["lesion_id"], row["split"]
 
 
-@pytest.mark.skipif(not SPLITS.exists(), reason="splits.csv not committed yet (W2)")
-def test_split_proportions_roughly_70_15_15():
-    import pandas as pd
-
-    share = pd.read_csv(SPLITS)["split"].value_counts(normalize=True)
-    assert abs(share["train"] - 0.70) < 0.05
-    assert abs(share["val"] - 0.15) < 0.05
-    assert abs(share["test"] - 0.15) < 0.05
-
-
-@pytest.mark.skipif(not SPLITS.exists(), reason="splits.csv not committed yet (W2)")
-def test_split_covers_full_dataset_once():
-    import pandas as pd
-
-    df = pd.read_csv(SPLITS)
-    assert len(df) == 10015
-    assert df["image_id"].is_unique
-    assert set(df["split"]) == {"train", "val", "test"}
-
-
-@pytest.mark.skipif(not SPLITS.exists(), reason="splits.csv not committed yet (W2)")
-def test_every_class_in_every_split():
-    import pandas as pd
-
-    df = pd.read_csv(SPLITS)
-    classes = {"akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"}
-    for name, part in df.groupby("split"):
-        assert set(part["dx"]) == classes, f"{name} is missing a class"
-
-
-@pytest.mark.skipif(not SPLITS.exists(), reason="splits.csv not committed yet (W2)")
 def test_split_file_unchanged():
     """Ground rule 1: the frozen split must never change."""
-    import hashlib
-
     digest = hashlib.sha256(SPLITS.read_bytes()).hexdigest()
     assert digest == "98485423d758cae1ed8b7adf64c3e92d31a6afd4d48de7a26e89355238e34b38"
+
+
+def test_no_lesion_spans_two_splits():
+    first, leaking = {}, 0
+    for lesion, split in lesion_and_split():
+        leaking += first.setdefault(lesion, split) != split
+    assert leaking == 0, f"{leaking} rows belong to a lesion that is also in another split"
+
+
+def test_split_sizes():
+    assert Counter(split for _, split in lesion_and_split()) == {"train": 7009, "val": 1503, "test": 1503}
