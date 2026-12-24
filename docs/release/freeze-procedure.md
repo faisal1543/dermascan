@@ -31,5 +31,5 @@ do not run it again.
 | 5 | #44 DERM-27 evidence, #45 rule wording, #46 packages, #47 documents, then this one | Any order. `docs/CHANGELOG.md` can conflict: keep every row |
 | 6 | #42 and #43, only if the team says yes | Drafts |
 
-All of #38 to #41 and #44 to #46 were merged together on the branch `integration/recovery-check` and passed the full test suite
-there (408 tests, PyTorch and browser tests included; `test_splits.py` and `test_refuses_test_rows` run only in CI). That branch is for checking only. Do not merge it.
+All of #38 to #41 and #44 to #48 were merged together on the branch `integration/recovery-check` and passed the full test suite
+there (418 tests, PyTorch and browser tests included; `test_splits.py` and `test_refuses_test_rows` run only in CI). That branch is for checking only. Do not merge it.
