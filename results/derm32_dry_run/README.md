@@ -51,4 +51,4 @@ So the served system's O2 figures will differ, and the melanoma figure (79 of 92
 rehearsal gives the figures with the gate on (`results/derm32_rehearsal/`, protocol section 2, step 3).
 
 The rules are the active `fuzzy-v0.2` (PR #31). This dry run covers the scoring stage only. Regenerated on 24 Dec 2026
-with the complete set of measures; every earlier figure is unchanged. Validation only; the test split was not read.
+with the complete set of measures; every earlier figure is unchanged. Validation only: no test image or prediction was used.

@@ -1,7 +1,7 @@
 # The active rules against simpler triage methods (DERM-30, DERM-33)
 
 Rules `fuzzy-v0.2` on the served model's calibrated validation outputs (ResNet-18, T = 1.4213). Validation only,
-**without the out-of-scope gate**; the test split was not read. Run on 24 Dec 2026:
+**without the out-of-scope gate**. No test image or prediction was used. Run on 24 Dec 2026:
 
 ```
 python -m reasoning.compare_baselines --out results/derm30_baselines \

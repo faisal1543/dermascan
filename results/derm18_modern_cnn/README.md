@@ -2,7 +2,8 @@
 
 Kaggle notebook "DERM-18 modern CNN", version 1, 6 Dec 2026, GPU T4 x2, 26 min for both runs.
 Same frozen split, augmentation, weighted cross-entropy and metrics as DERM-14; only the backbone and
-learning rate change. Early stopping after 6 epochs without a validation gain. Test set not read.
+learning rate change. Early stopping after 6 epochs without a validation gain. No test image was used
+and no prediction was made for one; the split file was read and rows of the test split were dropped.
 Weights (`best.pt`, with the fitted temperature) stay in the notebook output for DERM-26.
 
 | Run (validation, n = 1,503, argmax) | Balanced accuracy | Melanoma recall [95% CI] | Best epoch | Temperature | ECE before → after |

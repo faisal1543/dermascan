@@ -1,7 +1,7 @@
 # DERM-27: verification of the uncertainty estimates and the O2 malignant-referral definition
 
 Validation data only (ResNet-18, T = 1.4213; 1,503 images, 1,122 lesions; 166 melanoma images in 92 lesions; 293
-malignant images in 176 lesions). The sealed test split was not read. No rule, threshold, temperature, weight or
+malignant images in 176 lesions). No test image, prediction or result was used. No rule, threshold, temperature, weight or
 application behaviour was changed. Every number below is reproduced by `python -m reasoning.derm27_audit` and is in
 `audit_summary.json` (keys named in brackets).
 

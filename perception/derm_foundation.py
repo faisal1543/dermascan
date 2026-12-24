@@ -196,7 +196,8 @@ def write(res: dict, comp: dict | None, out: Path, metadata: Path) -> None:
     (out / "result.json").write_text(json.dumps(summary, indent=1, default=float))
     lines = ["# DERM-22: Derm Foundation + linear classifier vs the CNNs (validation)", "",
              f"Validation n = {len(res['labels']):,}. Classifier C = {res['C']} (lesion-grouped 5-fold CV on train). "
-             f"Temperature {res['temperature']}. The test split was not read.", "",
+             f"Temperature {res['temperature']}. No test image was "
+             "used and no prediction was made for one.", "",
              "| Model | BA at mel recall ≥ 0.80 | Mel precision | Argmax BA | ECE |", "|---|---|---|---|---|",
              f"| Derm Foundation + logistic regression | **{s['balanced_accuracy']:.3f}** | {s['mel_precision']:.3f} | "
              f"{s['argmax_balanced_accuracy']:.3f} | {s['ece']:.3f} |"]

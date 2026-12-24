@@ -3,7 +3,8 @@
 Run: Kaggle notebook "DERM-26 model selection P100" (interactive "Run all", GPU T4 x2, 7 Dec 2026, 3 h 10 min),
 code at commit 589cf8d (`perception/select_model.py`, `perception/evaluate_runs.py`). Background "Save & Run All"
 runs stayed queued for over 10 hours that day, so the identical notebook was run as an interactive session.
-Validation only (n = 1,503 images, 1,122 lesions). The test set was not read (Ground rule 2).
+Validation only (n = 1,503 images, 1,122 lesions). No test image was used and no prediction was made
+for one; the split file was read and rows of the test split were dropped (Ground rule 2).
 
 ## Result
 

@@ -4,7 +4,7 @@ Owner: Maged. Run on 20 Dec 2026 on Kaggle, notebook "DERM-28 OOD fit ResNet-18"
 no internet), with `python -m perception.fit_ood` from code commit f032d83 (the fit code is unchanged in cfcb200).
 Inputs: `alfaisalkhalid/dermascan-weights-v1` (resnet18-baseline.pt, SHA-256 checked: matches the spec),
 `kmader/skin-cancer-mnist-ham10000`, and `imbikramsaha/caltech-101` (Caltech 101, CC BY 4.0, 9,145 images, of
-which 1,000 were drawn with seed 42). **Train and validation only; the test split was not read.**
+which 1,000 were drawn with seed 42). **Train and validation only.** No test image was used and no prediction was made for one; the split file was read and rows of the test split were dropped.
 
 The rule was fixed before the run (`perception/fit_ood.py` docstring, 18 Dec): Mahalanobis on train features, distance
 threshold = 99th percentile of validation distances, sharpness threshold = 1st percentile of validation sharpness.

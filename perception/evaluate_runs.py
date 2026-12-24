@@ -10,7 +10,7 @@ For each checkpoint writes <NAME>.npz with:
   cpu_forward_s     median single-image forward time on CPU (4 threads)
   cpu_overhead_s    median extra time for a full live C1 (decode, transform, Grad-CAM) beyond one forward
 Lesions have no fixed orientation in dermoscopy, so rotations and reflections are label-preserving.
-Validation only: test rows are never loaded (Ground rule 2).
+Validation only (Ground rule 2): the split file is read, rows of the other splits are dropped, and no test image is opened.
 """
 from __future__ import annotations
 

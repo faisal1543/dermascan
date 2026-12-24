@@ -2,7 +2,7 @@
 
 Owner: Abdelrahman. Run on 17 Dec 2026 with `python -m reasoning.compare_baselines` on the DERM-14
 ResNet-18 validation outputs (`results/derm14_resnet18_baseline/val_predictions.csv`, raw softmax). Rules
-`fuzzy-v0.1-draft` with placeholder breakpoints. **Validation only; the test split was not read.**
+`fuzzy-v0.1-draft` with placeholder breakpoints. **Validation only.** No test image was used and no prediction was made for one; the split file was read and rows of the test split were dropped.
 
 Files: `comparison.md` (table and O2 check), `comparison.csv` (every number with n and 95% Wilson CI),
 `melanomas_not_urgent.csv` (the 26 melanomas the fuzzy layer did not send urgent, for failure analysis).

@@ -14,7 +14,7 @@ Pre-registered rule (written 18 Dec 2026, before any run):
     1% are refused as blurry. Together at most 2% of in-scope images get "cannot assess".
  5. Reported, not tuned: detection rate on the non-dermoscopic photos (Caltech 101, CC BY 4.0; see
     data/README.md), on a blurred copy of 200 validation images, and the distance AUROC.
-The test split is never read (Ground rule 2).
+No test image is opened (Ground rule 2): the split file is read and only train and validation rows are kept.
 """
 from __future__ import annotations
 

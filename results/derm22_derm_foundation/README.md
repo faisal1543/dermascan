@@ -1,7 +1,7 @@
 # DERM-22: Derm Foundation embeddings + linear classifier (validation only)
 
 Owner: Alfaisal. Run on Kaggle, notebook "DERM-22 Derm Foundation linear probe", Version 2 (17–18 Dec 2026,
-commit ba25b41 of `perception/derm_foundation.py`). **Validation only; the test split was not read.**
+commit ba25b41 of `perception/derm_foundation.py`). **Validation only.** No test image was used and no prediction was made for one; the split file was read and rows of the test split were dropped.
 
 - Frozen `google/derm-foundation` (BiT-M ResNet101x3, 6,144-d embeddings at 448 × 448) for the 7,009 train and
   1,503 validation images. Then a balanced logistic regression on standardised embeddings, with C chosen by

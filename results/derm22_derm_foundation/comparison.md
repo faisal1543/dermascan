@@ -1,6 +1,6 @@
 # DERM-22: Derm Foundation + linear classifier vs the CNNs (validation)
 
-Validation n = 1,503. Classifier C = 0.0003 (lesion-grouped 5-fold CV on train). Temperature 0.7622. The test split was not read.
+Validation n = 1,503. Classifier C = 0.0003 (lesion-grouped 5-fold CV on train). Temperature 0.7622. No test image was used and no prediction was made for one.
 
 | Model | BA at mel recall ≥ 0.80 | Mel precision | Argmax BA | ECE |
 |---|---|---|---|---|
