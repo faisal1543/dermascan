@@ -1,0 +1,5 @@
+{
+  "p_mel_cutoff_validation": 0.252475,
+  "source": "results/derm30_baselines/comparison.csv, 'threshold @ fuzzy melanoma recall': the cut-off on P(melanoma) that sends as many validation melanomas urgent as fuzzy-v0.2 (148 of 166), without the out-of-scope gate",
+  "use": "docs/test-protocol.md section 4: the second threshold baseline, fixed from validation"
+}

@@ -15,9 +15,16 @@ Counting rules (docs/test-protocol.md section 3, evaluation/o2_definition.json):
   The definition file names the primary rule and its approval status, and the report prints that status beside
   the primary figure.
 
+The rest of protocol section 4 is in evaluation/measures.py: F1, confusion matrix, melanoma specificity and AUROC,
+calibration and Brier scores with intervals, the triage baselines, and the O5 subgroups.
+
 Usage (validation dry run):
-    python -m evaluation.score --split val --predictions <val C1/C2 csv> --out results/derm32_dry_run
-The test split additionally needs --confirm "<CONFIRM_PHRASE>" and a recorded approval (evaluation/guard.py).
+    python -m evaluation.score --split val --predictions <val C1/C2 csv> --mel-threshold 0.418356 --out results/...
+The test split additionally needs --confirm "<CONFIRM_PHRASE>" and a recorded approval (evaluation/guard.py). It also
+checks the freeze manifest and scores only the finished output of evaluation.predict. All results are computed before
+the scoring stage is marked as used, so a mistyped option or a crash costs nothing (audit finding N1).
+
+Exit code: 0 when every image was processed, 2 when images failed or are missing (they still count as failures).
 """
 from __future__ import annotations
 
@@ -29,10 +36,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from evaluation.guard import O2_DEFINITION, ROOT, SPLITS, TEST_RUN, claim_run, sha256_file, split_rows
+from evaluation import measures
+from evaluation.freeze import verify
+from evaluation.guard import (MANIFEST, O2_DEFINITION, ROOT, SPLITS, TEST_RUN, check_test_authorised, claim_run,
+                              sha256_file, split_rows)
 from perception.calibration import expected_calibration_error
 from perception.metrics import wilson_interval
-from reasoning.fuzzy import CLASSES, TriageEngine
+from reasoning.fuzzy import ACTIVE_RULES, CLASSES, TriageEngine
 
 PROB_COLS = [f"p_{c}" for c in CLASSES]
 MEL = CLASSES.index("mel")
@@ -211,7 +221,10 @@ def o1(df: pd.DataFrame, mel_threshold: float, n_boot: int = N_BOOT) -> dict:
                           "precision": wilson(tp, n_pred) if n_pred else None})
     a = (df["status"] == "assessed").to_numpy()
     sub = recalls(y[a], pred[a]) if a.any() else np.full(len(CLASSES), np.nan)
+    others = y != MEL
     return {"mel_threshold": mel_threshold,
+            "confusion_matrix": measures.confusion(y, pred), "f1": measures.f1_scores(y, pred),
+            "mel_specificity": wilson(int((others & (pred >= 0) & (pred != MEL)).sum()), int(others.sum())),
             "balanced_accuracy": round(float(np.nanmean(r)), 4),
             "mel_recall": wilson(int(((y == MEL) & (pred == MEL)).sum()), int((y == MEL).sum())),
             "targets": {"balanced_accuracy": 0.75, "mel_recall": 0.75},
@@ -267,9 +280,27 @@ def coverage(df: pd.DataFrame) -> dict:
 # --- run --------------------------------------------------------------------------------------------
 
 def score(df: pd.DataFrame, definition: dict, mel_threshold: float, n_boot: int = N_BOOT) -> dict:
-    return {"images": int(len(df)), "lesions": int(df["lesion_id"].nunique()),
-            "coverage": coverage(df), "o1": o1(df, mel_threshold, n_boot), "o2": o2(df, definition),
-            "o5_calibration": calibration(df)}
+    res = {"images": int(len(df)), "lesions": int(df["lesion_id"].nunique()),
+           "coverage": coverage(df), "o1": o1(df, mel_threshold, n_boot), "o2": o2(df, definition),
+           "o5_calibration": calibration(df),
+           "probability_quality": measures.probability_quality(df, n_boot, SEED),
+           "o2_baselines": measures.triage_baselines(df, flags(df, definition)["urgent"], n_boot, SEED)}
+    if {"age", "sex", "localization"} <= set(df.columns):
+        res["o5_subgroups"] = measures.subgroups(df, predictions_o1(df, mel_threshold), wilson, n_boot, SEED)
+    return res
+
+
+REQUIRED = ("coverage", "o1", "o2", "o5_calibration", "probability_quality", "o2_baselines", "o5_subgroups")
+
+
+def missing_measures(res: dict) -> list[str]:
+    """Promised results that are absent. The test split is not scored while anything is listed here."""
+    gone = [k for k in REQUIRED if not res.get(k)]
+    gone += [f"o1.{k}" for k in ("confusion_matrix", "f1", "mel_specificity", "per_class", "lesion_bootstrap")
+             if not res.get("o1", {}).get(k)]
+    gone += [f"probability_quality.{k}" for k in ("ece_top_label_15_bins", "ece_melanoma_one_vs_rest", "brier_seven_class",
+                                                  "auroc_melanoma") if not res.get("probability_quality", {}).get(k)]
+    return gone
 
 
 def _jsonable(o):
@@ -280,6 +311,34 @@ def _jsonable(o):
 
 def pct(r: dict) -> str:
     return f"{100 * r['rate']:.1f}% ({r['k']}/{r['n']}; 95% CI {100 * r['ci95'][0]:.1f}-{100 * r['ci95'][1]:.1f})"
+
+
+def more_lines(res: dict) -> list[str]:
+    q, b, out = res["probability_quality"], res["o2_baselines"], []
+    if q["images"]:
+        show = lambda k: f"{q[k]['value']} (95% CI {q[k]['ci95'][0]} to {q[k]['ci95'][1]})"
+        out += [f"**Probability quality** ({q['images']:,} assessed images). ECE: top class {show('ece_top_label_15_bins')}, "
+                f"melanoma {show('ece_melanoma_one_vs_rest')}, malignant {show('ece_malignant_one_vs_rest')}. Brier score: "
+                f"seven classes {show('brier_seven_class')}, melanoma {show('brier_melanoma')}. Melanoma AUROC "
+                f"{show('auroc_melanoma')}. The top-class ECE says nothing about the melanoma probability the rules read.", ""]
+    d = b["benign_urgent_rules_minus_matched_threshold"]
+    out += ["| Triage method (gate applied to all) | Melanoma images urgent | Benign images urgent |", "|---|---|---|"]
+    for key, name in (("rules", "Rules"), ("argmax", "Top class (argmax)"),
+                      ("threshold_matched", "P(mel) threshold, matched to the rules' melanoma recall"),
+                      ("threshold_from_validation", "P(mel) threshold, fixed from validation")):
+        cells = [f"{100 * k / n:.1f}% ({k}/{n})" for k, n in (b[key]["melanoma_urgent"], b[key]["benign_urgent"])]
+        out.append(f"| {name} | {cells[0]} | {cells[1]} |")
+    shown = "established" if d["ci_high"] < 0 else "NOT established"
+    out += ["", f"Benign urgent, rules minus matched threshold: {100 * d['diff']:+.1f} points (95% CI {100 * d['ci_low']:+.1f} to "
+            f"{100 * d['ci_high']:+.1f}). Fewer benign urgent than the threshold is **{shown}**.", ""]
+    for attr, r in res.get("o5_subgroups", {}).items():
+        if r["exploratory"]:
+            continue
+        for name, g in r["gaps"].items():
+            text = "; ".join(f"{x['difference']} {x['points']:+.1f} points (95% CI {x['ci95'][0]:+.1f} to {x['ci95'][1]:+.1f}): "
+                             f"{x['reading']}" for x in g["pairs"]) or g["reading"]
+            out.append(f"- {name.replace('_', ' ').capitalize()} by {attr.replace('_', ' ')}: {text}.")
+    return out + [""]
 
 
 def report(res: dict, meta: dict) -> str:
@@ -311,8 +370,23 @@ def report(res: dict, meta: dict) -> str:
               "", f"**Coverage.** {cov['by_status']}; refusal rate {pct(cov['refusal_rate'])}"
               + (" — ABOVE the 5% limit." if cov["refusals_above_limit"] else "."),
               "", f"**O5.** Top-label ECE (15 bins, assessed images): {cal['ece_top_label_15_bins']}.", "",
-              "No target is declared met from this file alone: read each figure with its CI and the protocol."]
+              *more_lines(res), "No target is declared met from this file alone: read each figure with its CI and the protocol."]
     return "\n".join(lines) + "\n"
+
+
+def finished_run(predictions: Path) -> dict:
+    """The record evaluation.predict leaves when it reaches the last image; refuses anything else."""
+    record = predictions.parent / "test_predict_run.json"
+    if predictions.resolve() != (TEST_RUN / "test_outcomes.csv").resolve() or not record.is_file():
+        raise ScoringError("the test split is scored only from the finished output of evaluation.predict")
+    run = json.loads(record.read_text(encoding="utf-8"))
+    if not run.get("finished") or run["images"] != run["expected_images"]:
+        raise ScoringError("the prediction stage did not finish")
+    if run["outcomes_sha256"] != sha256_file(predictions):
+        raise ScoringError(f"{predictions.name} changed after the prediction stage")
+    if run["manifest_sha256"] != sha256_file(MANIFEST):
+        raise ScoringError("the freeze manifest changed after the prediction stage")
+    return run
 
 
 def main(argv=None) -> int:
@@ -323,32 +397,54 @@ def main(argv=None) -> int:
     ap.add_argument("--mel-threshold", type=float, required=True, help="frozen O1 operating point from validation")
     ap.add_argument("--rules", type=Path, default=None, help="rule file, only if the CSV has no urgency column")
     ap.add_argument("--definition", type=Path, default=O2_DEFINITION)
+    ap.add_argument("--spec", type=Path, default=None, help="test split: the frozen spec, for the manifest check")
+    ap.add_argument("--metadata", type=Path, default=None, help="test split: the metadata CSV, for the manifest check")
     ap.add_argument("--confirm", default=None, help="test split only: the confirmation phrase")
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
     a = ap.parse_args(argv)
-    if a.split == "test":
+    test = a.split == "test"
+    if test:
         if a.out.resolve() != TEST_RUN.resolve():
             raise SystemExit(f"test results go to {TEST_RUN} only")
-        df = load_outcomes(a.predictions, "test", confirm=a.confirm, rules=a.rules)  # raises if not authorised
-        claim_run(a.out, "score")
+        check_test_authorised(a.confirm)  # the seal comes first
+        if a.n_boot != N_BOOT:
+            raise SystemExit(f"the test split uses {N_BOOT} resamples (protocol section 2)")
+        if a.spec is None or a.metadata is None:
+            raise SystemExit("the test split needs --spec and --metadata, to check them against the manifest")
+        if (a.out / "score.STARTED").exists():
+            claim_run(a.out, "score")  # raises: already scored
+        verify(MANIFEST, spec=a.spec, rules=a.rules or ACTIVE_RULES, definition=a.definition, metadata=a.metadata,
+               mel_threshold=a.mel_threshold)
+        finished_run(a.predictions)
+        df = load_outcomes(a.predictions, "test", confirm=a.confirm)
     else:
         if a.out.resolve() == TEST_RUN.resolve():
             raise SystemExit("validation results must not be written to the test-run folder")
         df = load_outcomes(a.predictions, "val", rules=a.rules)
-    definition = json.loads(a.definition.read_text())
+    definition = json.loads(a.definition.read_text(encoding="utf-8"))
     res = score(df, definition, a.mel_threshold, a.n_boot)
-    meta = {"split": a.split, "predictions": str(a.predictions.relative_to(ROOT) if a.predictions.is_relative_to(ROOT)
-                                                    else a.predictions),
+    gone = missing_measures(res)
+    if test and gone:
+        raise ScoringError(f"promised measures are missing, nothing was written: {gone}")
+    meta = {"split": a.split, "predictions": (a.predictions.relative_to(ROOT) if a.predictions.is_relative_to(ROOT)
+                                              else a.predictions).as_posix(),
             "predictions_sha256": sha256_file(a.predictions), "mel_threshold": a.mel_threshold,
             "rules_version": df.attrs.get("rules_version"), "o2_primary": definition["primary"],
-            "o2_status": definition["status"], "o2_definition_sha256": sha256_file(a.definition)}
+            "o2_status": definition["status"], "o2_definition_sha256": sha256_file(a.definition),
+            "missing_measures": gone}
+    if test:
+        claim_run(a.out, "score")  # everything is computed and complete: only now is the stage used
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "metrics.json").write_text(json.dumps({"meta": meta} | res, indent=2, default=_jsonable))
+    (a.out / "metrics.json").write_text(json.dumps({"meta": meta} | res, indent=2, default=_jsonable), encoding="utf-8")
     f = flags(df, definition)
     keep = ["image_id", "lesion_id", "dx", "status", "urgency"]
     df[keep].assign(urgent=f["urgent"], referred=f["referred"]).to_csv(a.out / "outcomes_scored.csv", index=False)
-    (a.out / "README.md").write_text(report(res, meta))
+    (a.out / "README.md").write_text(report(res, meta), encoding="utf-8")
     print(report(res, meta))
+    bad = sum(res["coverage"]["by_status"][s] for s in ("technical_failure", "invalid_input", "missing"))
+    if bad:
+        print(f"NOT CLEAN: {bad} images failed or are missing. They count as failures in every figure above.")
+        return 2
     return 0
 
 
