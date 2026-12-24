@@ -98,7 +98,7 @@ def claim_run(out_dir: Path, stage: str) -> Path:
         fd = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError as e:
         raise SealedTestError(f"{stage} has already run on the test split ({marker}); a second run is refused. "
-                              "Protocol section 2, step 8: document the defect and ask for approval.") from e
+                              "Protocol section 2, step 9: document the defect and ask for approval.") from e
     with os.fdopen(fd, "w") as f:
         f.write(datetime.now(timezone.utc).isoformat() + "\n")
     return marker

@@ -7,7 +7,8 @@
     "rules_version": "fuzzy-v0.2",
     "o2_primary": "lesion_all_images",
     "o2_status": "APPROVED",
-    "o2_definition_sha256": "ba4266b0dab1c28443582842c7a91c6a6d3c3553a91ad82c2f5fb900d8533fd4"
+    "o2_definition_sha256": "ba4266b0dab1c28443582842c7a91c6a6d3c3553a91ad82c2f5fb900d8533fd4",
+    "missing_measures": []
   },
   "images": 1503,
   "lesions": 1122,
@@ -296,6 +297,117 @@
   },
   "o1": {
     "mel_threshold": 0.418356,
+    "confusion_matrix": {
+      "rows_true": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "columns_predicted": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc",
+        "not_assessed"
+      ],
+      "counts": [
+        [
+          29,
+          11,
+          4,
+          1,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          68,
+          0,
+          1,
+          2,
+          3,
+          1,
+          0
+        ],
+        [
+          12,
+          9,
+          86,
+          4,
+          30,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          2,
+          6,
+          2,
+          133,
+          19,
+          1,
+          0
+        ],
+        [
+          1,
+          8,
+          18,
+          8,
+          144,
+          824,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          20,
+          0
+        ]
+      ]
+    },
+    "f1": {
+      "akiec": 0.5979,
+      "bcc": 0.7771,
+      "bkl": 0.6165,
+      "df": 0.6923,
+      "mel": 0.553,
+      "nv": 0.8785,
+      "vasc": 0.8696
+    },
+    "mel_specificity": {
+      "k": 1155,
+      "n": 1337,
+      "rate": 0.8639,
+      "ci95": [
+        0.8444,
+        0.8812
+      ]
+    },
     "balanced_accuracy": 0.7939,
     "mel_recall": {
       "k": 133,
@@ -633,5 +745,1075 @@
     "images": 1503,
     "target": 0.1,
     "note": "assessed images only (protocol section 3)"
+  },
+  "probability_quality": {
+    "ece_top_label_15_bins": {
+      "value": 0.0306,
+      "ci95": [
+        0.0248,
+        0.0543
+      ]
+    },
+    "ece_melanoma_one_vs_rest": {
+      "value": 0.0981,
+      "ci95": [
+        0.0789,
+        0.1166
+      ]
+    },
+    "ece_malignant_one_vs_rest": {
+      "value": 0.1119,
+      "ci95": [
+        0.0915,
+        0.133
+      ]
+    },
+    "brier_seven_class": {
+      "value": 0.2855,
+      "ci95": [
+        0.2586,
+        0.3139
+      ]
+    },
+    "brier_melanoma": {
+      "value": 0.0838,
+      "ci95": [
+        0.0732,
+        0.095
+      ]
+    },
+    "brier_malignant": {
+      "value": 0.0993,
+      "ci95": [
+        0.0877,
+        0.1115
+      ]
+    },
+    "auroc_melanoma": {
+      "value": 0.9209,
+      "ci95": [
+        0.8978,
+        0.9421
+      ]
+    },
+    "images": 1503,
+    "note": "assessed images only",
+    "mean_p_melanoma": 0.2086,
+    "melanoma_share": 0.1104
+  },
+  "o2_baselines": {
+    "rules": {
+      "melanoma_urgent": [
+        148,
+        166
+      ],
+      "benign_urgent": [
+        238,
+        1210
+      ]
+    },
+    "argmax": {
+      "melanoma_urgent": [
+        138,
+        166
+      ],
+      "benign_urgent": [
+        195,
+        1210
+      ]
+    },
+    "threshold_matched": {
+      "melanoma_urgent": [
+        148,
+        166
+      ],
+      "benign_urgent": [
+        302,
+        1210
+      ],
+      "cutoff": 0.2525
+    },
+    "threshold_from_validation": {
+      "melanoma_urgent": [
+        148,
+        166
+      ],
+      "benign_urgent": [
+        302,
+        1210
+      ],
+      "cutoff": 0.252475
+    },
+    "benign_urgent_rules_minus_matched_threshold": {
+      "diff": -0.05289256198347107,
+      "ci_low": -0.12032537192591844,
+      "ci_high": 0.02855273424968278,
+      "n_lesions": 1122,
+      "n_boot": 2000,
+      "method": "lesion bootstrap, threshold matched again in every resample"
+    },
+    "reading": "O2 asks for fewer benign urgent than the threshold at equal melanoma recall. That is shown only if the whole interval is below 0. Argmax is a side-by-side figure: equal recall cannot be arranged."
+  },
+  "o5_subgroups": {
+    "sex": {
+      "groups": {
+        "female": {
+          "images": 643,
+          "lesions": 493,
+          "class_counts": {
+            "akiec": 16,
+            "bcc": 27,
+            "bkl": 60,
+            "df": 12,
+            "mel": 60,
+            "nv": 455,
+            "vasc": 13
+          },
+          "balanced_accuracy": 0.7822,
+          "balanced_accuracy_note": null,
+          "melanoma_sensitivity_image": {
+            "k": 46,
+            "n": 60,
+            "rate": 0.7667,
+            "ci95": [
+              0.6456,
+              0.8556
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 33,
+            "n": 37,
+            "rate": 0.8919,
+            "ci95": [
+              0.7529,
+              0.9571
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0411,
+          "refused": 0
+        },
+        "male": {
+          "images": 848,
+          "lesions": 622,
+          "class_counts": {
+            "akiec": 34,
+            "bcc": 50,
+            "bkl": 104,
+            "df": 6,
+            "mel": 106,
+            "nv": 540,
+            "vasc": 8
+          },
+          "balanced_accuracy": 0.8041,
+          "balanced_accuracy_note": null,
+          "melanoma_sensitivity_image": {
+            "k": 87,
+            "n": 106,
+            "rate": 0.8208,
+            "ci95": [
+              0.7369,
+              0.8821
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 47,
+            "n": 55,
+            "rate": 0.8545,
+            "ci95": [
+              0.7384,
+              0.9244
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0381,
+          "refused": 0
+        },
+        "unknown": {
+          "images": 12,
+          "lesions": 7,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 0,
+            "nv": 11,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        }
+      },
+      "exploratory": false,
+      "gaps": {
+        "balanced_accuracy": {
+          "comparable_groups": [
+            "female",
+            "male"
+          ],
+          "not_comparable": [],
+          "pairs": [
+            {
+              "difference": "female minus male",
+              "points": -2.1972,
+              "ci95": [
+                -9.4571,
+                3.9949
+              ],
+              "reading": "inconclusive"
+            }
+          ],
+          "reading": null
+        },
+        "melanoma_sensitivity": {
+          "comparable_groups": [
+            "female",
+            "male"
+          ],
+          "not_comparable": [],
+          "pairs": [
+            {
+              "difference": "female minus male",
+              "points": -5.4088,
+              "ci95": [
+                -21.6682,
+                10.5183
+              ],
+              "reading": "inconclusive"
+            }
+          ],
+          "reading": null
+        }
+      }
+    },
+    "age_band": {
+      "groups": {
+        "<30": {
+          "images": 102,
+          "lesions": 62,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 3,
+            "df": 0,
+            "mel": 3,
+            "nv": 93,
+            "vasc": 3
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "ci95": [
+              0.4385,
+              1.0
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 1,
+            "n": 1,
+            "rate": 1.0,
+            "ci95": [
+              0.2065,
+              1.0
+            ]
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": 0.1095,
+          "refused": 0
+        },
+        "30-59": {
+          "images": 892,
+          "lesions": 694,
+          "class_counts": {
+            "akiec": 18,
+            "bcc": 23,
+            "bkl": 48,
+            "df": 11,
+            "mel": 81,
+            "nv": 694,
+            "vasc": 17
+          },
+          "balanced_accuracy": 0.8048,
+          "balanced_accuracy_note": null,
+          "melanoma_sensitivity_image": {
+            "k": 64,
+            "n": 81,
+            "rate": 0.7901,
+            "ci95": [
+              0.6893,
+              0.8646
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 37,
+            "n": 41,
+            "rate": 0.9024,
+            "ci95": [
+              0.7745,
+              0.9614
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0388,
+          "refused": 0
+        },
+        "60+": {
+          "images": 503,
+          "lesions": 360,
+          "class_counts": {
+            "akiec": 32,
+            "bcc": 54,
+            "bkl": 113,
+            "df": 7,
+            "mel": 82,
+            "nv": 214,
+            "vasc": 1
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 66,
+            "n": 82,
+            "rate": 0.8049,
+            "ci95": [
+              0.7063,
+              0.8762
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 42,
+            "n": 50,
+            "rate": 0.84,
+            "ci95": [
+              0.7149,
+              0.9166
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0626,
+          "refused": 0
+        },
+        "unknown": {
+          "images": 6,
+          "lesions": 6,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 0,
+            "nv": 5,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        }
+      },
+      "exploratory": false,
+      "gaps": {
+        "balanced_accuracy": {
+          "comparable_groups": [
+            "30-59"
+          ],
+          "not_comparable": [
+            "<30",
+            "60+"
+          ],
+          "pairs": [],
+          "reading": "inconclusive: fewer than two groups meet the minimum counts"
+        },
+        "melanoma_sensitivity": {
+          "comparable_groups": [
+            "30-59",
+            "60+"
+          ],
+          "not_comparable": [
+            "<30"
+          ],
+          "pairs": [
+            {
+              "difference": "30-59 minus 60+",
+              "points": -1.4755,
+              "ci95": [
+                -17.1681,
+                13.4102
+              ],
+              "reading": "inconclusive"
+            }
+          ],
+          "reading": null
+        }
+      }
+    },
+    "body_site": {
+      "groups": {
+        "abdomen": {
+          "images": 145,
+          "lesions": 117,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 2,
+            "bkl": 5,
+            "df": 0,
+            "mel": 5,
+            "nv": 133,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "ci95": [
+              0.5655,
+              1.0
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "ci95": [
+              0.3424,
+              1.0
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0504,
+          "refused": 0
+        },
+        "back": {
+          "images": 323,
+          "lesions": 223,
+          "class_counts": {
+            "akiec": 5,
+            "bcc": 35,
+            "bkl": 29,
+            "df": 0,
+            "mel": 36,
+            "nv": 213,
+            "vasc": 5
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 32,
+            "n": 36,
+            "rate": 0.8889,
+            "ci95": [
+              0.7468,
+              0.9559
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 20,
+            "n": 21,
+            "rate": 0.9524,
+            "ci95": [
+              0.7733,
+              0.9915
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0849,
+          "refused": 0
+        },
+        "chest": {
+          "images": 61,
+          "lesions": 35,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 6,
+            "bkl": 7,
+            "df": 0,
+            "mel": 16,
+            "nv": 32,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 10,
+            "n": 16,
+            "rate": 0.625,
+            "ci95": [
+              0.3864,
+              0.8152
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 5,
+            "n": 7,
+            "rate": 0.7143,
+            "ci95": [
+              0.3589,
+              0.9178
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "ear": {
+          "images": 6,
+          "lesions": 4,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 0,
+            "mel": 4,
+            "nv": 2,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5101,
+              1.0
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "ci95": [
+              0.4385,
+              1.0
+            ]
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "face": {
+          "images": 117,
+          "lesions": 76,
+          "class_counts": {
+            "akiec": 20,
+            "bcc": 8,
+            "bkl": 56,
+            "df": 0,
+            "mel": 17,
+            "nv": 16,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 9,
+            "n": 17,
+            "rate": 0.5294,
+            "ci95": [
+              0.3096,
+              0.7384
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 6,
+            "n": 10,
+            "rate": 0.6,
+            "ci95": [
+              0.3127,
+              0.8318
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.091,
+          "refused": 0
+        },
+        "foot": {
+          "images": 57,
+          "lesions": 40,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 3,
+            "bkl": 0,
+            "df": 2,
+            "mel": 4,
+            "nv": 48,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4899
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.6576
+            ]
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "genital": {
+          "images": 8,
+          "lesions": 8,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 0,
+            "df": 1,
+            "mel": 0,
+            "nv": 7,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "hand": {
+          "images": 14,
+          "lesions": 7,
+          "class_counts": {
+            "akiec": 3,
+            "bcc": 2,
+            "bkl": 0,
+            "df": 0,
+            "mel": 0,
+            "nv": 9,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "lower extremity": {
+          "images": 313,
+          "lesions": 244,
+          "class_counts": {
+            "akiec": 11,
+            "bcc": 6,
+            "bkl": 30,
+            "df": 9,
+            "mel": 26,
+            "nv": 225,
+            "vasc": 6
+          },
+          "balanced_accuracy": 0.8673,
+          "balanced_accuracy_note": null,
+          "melanoma_sensitivity_image": {
+            "k": 22,
+            "n": 26,
+            "rate": 0.8462,
+            "ci95": [
+              0.6647,
+              0.9385
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 15,
+            "n": 16,
+            "rate": 0.9375,
+            "ci95": [
+              0.7167,
+              0.9889
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0423,
+          "refused": 0
+        },
+        "neck": {
+          "images": 25,
+          "lesions": 17,
+          "class_counts": {
+            "akiec": 2,
+            "bcc": 3,
+            "bkl": 5,
+            "df": 0,
+            "mel": 4,
+            "nv": 11,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5101,
+              1.0
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "ci95": [
+              0.3424,
+              1.0
+            ]
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "scalp": {
+          "images": 14,
+          "lesions": 9,
+          "class_counts": {
+            "akiec": 1,
+            "bcc": 2,
+            "bkl": 3,
+            "df": 0,
+            "mel": 0,
+            "nv": 8,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": null
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "trunk": {
+          "images": 217,
+          "lesions": 193,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 12,
+            "df": 0,
+            "mel": 9,
+            "nv": 192,
+            "vasc": 4
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 7,
+            "n": 9,
+            "rate": 0.7778,
+            "ci95": [
+              0.4526,
+              0.9368
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 5,
+            "n": 6,
+            "rate": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0613,
+          "refused": 0
+        },
+        "unknown": {
+          "images": 30,
+          "lesions": 25,
+          "class_counts": {
+            "akiec": 0,
+            "bcc": 0,
+            "bkl": 1,
+            "df": 0,
+            "mel": 3,
+            "nv": 26,
+            "vasc": 0
+          },
+          "balanced_accuracy": null,
+          "balanced_accuracy_note": "not computable: a class has under 5 images",
+          "melanoma_sensitivity_image": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "ci95": [
+              0.4385,
+              1.0
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "ci95": [
+              0.3424,
+              1.0
+            ]
+          },
+          "melanoma_flag": "fewer than 5 melanomas: too small to compare",
+          "ece_top_label": null,
+          "refused": 0
+        },
+        "upper extremity": {
+          "images": 173,
+          "lesions": 125,
+          "class_counts": {
+            "akiec": 8,
+            "bcc": 10,
+            "bkl": 17,
+            "df": 6,
+            "mel": 42,
+            "nv": 84,
+            "vasc": 6
+          },
+          "balanced_accuracy": 0.7503,
+          "balanced_accuracy_note": null,
+          "melanoma_sensitivity_image": {
+            "k": 37,
+            "n": 42,
+            "rate": 0.881,
+            "ci95": [
+              0.75,
+              0.9481
+            ]
+          },
+          "melanoma_sensitivity_lesion_any_image": {
+            "k": 20,
+            "n": 22,
+            "rate": 0.9091,
+            "ci95": [
+              0.7218,
+              0.9747
+            ]
+          },
+          "melanoma_flag": null,
+          "ece_top_label": 0.0562,
+          "refused": 0
+        }
+      },
+      "exploratory": true,
+      "gaps": {
+        "balanced_accuracy": {
+          "comparable_groups": [
+            "lower extremity",
+            "upper extremity"
+          ],
+          "not_comparable": [
+            "abdomen",
+            "back",
+            "chest",
+            "ear",
+            "face",
+            "foot",
+            "genital",
+            "hand",
+            "neck",
+            "scalp",
+            "trunk"
+          ],
+          "pairs": [
+            {
+              "difference": "lower extremity minus upper extremity",
+              "points": 11.6967,
+              "ci95": [
+                1.5613,
+                19.0076
+              ],
+              "reading": "evidence of a difference"
+            }
+          ],
+          "reading": null
+        },
+        "melanoma_sensitivity": {
+          "comparable_groups": [
+            "back",
+            "chest",
+            "face",
+            "lower extremity",
+            "upper extremity"
+          ],
+          "not_comparable": [
+            "abdomen",
+            "ear",
+            "foot",
+            "genital",
+            "hand",
+            "neck",
+            "scalp",
+            "trunk"
+          ],
+          "pairs": [
+            {
+              "difference": "back minus chest",
+              "points": 26.3889,
+              "ci95": [
+                -6.0809,
+                60.7658
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "back minus face",
+              "points": 35.9477,
+              "ci95": [
+                5.9688,
+                66.6667
+              ],
+              "reading": "evidence of a difference"
+            },
+            {
+              "difference": "back minus lower extremity",
+              "points": 4.2735,
+              "ci95": [
+                -19.4422,
+                27.2727
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "back minus upper extremity",
+              "points": 0.7937,
+              "ci95": [
+                -19.521,
+                20.0865
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "chest minus face",
+              "points": 9.5588,
+              "ci95": [
+                -31.8988,
+                48.1975
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "chest minus lower extremity",
+              "points": -22.1154,
+              "ci95": [
+                -59.6394,
+                8.5384
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "chest minus upper extremity",
+              "points": -25.5952,
+              "ci95": [
+                -59.7339,
+                3.5775
+              ],
+              "reading": "inconclusive"
+            },
+            {
+              "difference": "face minus lower extremity",
+              "points": -31.6742,
+              "ci95": [
+                -62.4697,
+                -2.1241
+              ],
+              "reading": "evidence of a difference"
+            },
+            {
+              "difference": "face minus upper extremity",
+              "points": -35.1541,
+              "ci95": [
+                -64.7313,
+                -5.2208
+              ],
+              "reading": "evidence of a difference"
+            },
+            {
+              "difference": "lower extremity minus upper extremity",
+              "points": -3.4799,
+              "ci95": [
+                -24.4524,
+                16.6667
+              ],
+              "reading": "inconclusive"
+            }
+          ],
+          "reading": null
+        }
+      }
+    }
   }
 }
