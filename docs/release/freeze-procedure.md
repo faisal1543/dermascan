@@ -24,12 +24,19 @@ do not run it again.
 
 | Order | Pull request | Why here |
 |---|---|---|
-| 1 | #38 baseline comparison | #39 builds on it |
-| 2 | #39 safe test run | |
-| 3 | #40 served path | |
-| 4 | #41 screen and uploads | |
-| 5 | #44 DERM-27 evidence, #45 rule wording, #46 packages, #47 documents, then this one | Any order. `docs/CHANGELOG.md` can conflict: keep every row |
-| 6 | #42 and #43, only if the team says yes | Drafts |
+| 1 | #38 baseline comparison | #39 builds on it. Until it is merged, nobody merges anything into its branch |
+| 2 | #39 safe test run | **Point it at `main` first**, run its checks again, then ask for the review. Until then the review rule does not cover it |
+| 3 | #49 tests that do not load sealed image names or labels, if the team wants it | Draft. Takes full effect only together with #38, and removes two checks (`splits/README.md`) |
+| 4 | #40 served path | |
+| 5 | #41 screen and uploads | **Needs a yes from all three:** contract v1.3 |
+| 6 | #44 DERM-27 evidence, #45 rule wording, #46 packages | Any order. `docs/CHANGELOG.md` can conflict: keep every row |
+| 7 | #47 documents | **Needs a yes from all three:** it edits the contract text and ground rule 9 |
+| 8 | #48, this one | |
+| 9 | #42 and #43, only if all three say yes | Drafts. Point them at `main` after #41 is merged |
+
+**State on 24 Dec 2026:** all are open, none has a review, and none of the decisions above has been taken.
 
 All of #38 to #41 and #44 to #48 were merged together on the branch `integration/recovery-check` and passed the full test suite
-there (418 tests, PyTorch and browser tests included; `test_splits.py` and `test_refuses_test_rows` run only in CI). That branch is for checking only. Do not merge it.
+in a local run on 24 Dec 2026 (commit `f8c4d6c`: 419 passed, 1 skipped because it needs the HAM10000 images; PyTorch and browser
+tests included). Six tests were left out there because they read sealed rows of the split file: the five in `test_splits.py` and
+`test_refuses_test_rows`. They run in the GitHub checks of each pull request. That branch is for checking only. Do not merge it.

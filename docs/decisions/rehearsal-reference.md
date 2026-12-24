@@ -35,6 +35,26 @@ probabilities (0.02) is far looser than needed: in full precision the largest di
 
 An earlier draft suggested option B. The cause was not known then.
 
+## What is still missing for option A (24 Dec 2026)
+
+- **The full-precision file does not exist, and there is no command that makes it.** `evaluation/precision_check.py` prints a
+  comparison and saves no predictions. A command has to be written and reviewed first.
+- **The temperature must not be fitted again.** `perception/calibration_report.py`, which writes the prediction files, fits it.
+  The new file has to use the registered 1.4213.
+- **The file has to come from the separate evaluation code, in full precision.** Made by the served code, it would only
+  compare the system with itself.
+- **The comparison above ran once,** on Kaggle with PyTorch 2.11.0, and its result was copied by hand. No member has repeated it.
+
+## When the check may say PASS
+
+Only after three recorded answers for A, and when all of this holds:
+
+1. The reference is made by a committed command, and its SHA-256 and the package versions are recorded.
+2. All 1,503 validation images are processed, exactly 32 are refused, and 0 of the 1,471 recommendations differ.
+3. The probability limit is 0.0001.
+4. A planted fault still makes the check fail.
+5. A second member repeats the run.
+
 ## If the answer is A
 
 1. Make the saved predictions again on validation with mixed precision switched off, and commit them beside the old file.
