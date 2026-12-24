@@ -23,7 +23,7 @@ brief itself before submitting.** "Draft" means a text exists, not that it is fi
 | Heatmap and failure-case review, 20 cases | Abdelrahman | Not started |
 | Subgroup results on test (O5) | Alfaisal | Validation only |
 | Tag `v1.0-final`, release notes, SHA-256 of both files | Maged | Notes drafted |
-| How the assessor gets the weights | Alfaisal, with the lecturer | **Undecided** (`docs/decisions/qr5-weights.md`) |
+| What the assessor gets, since the model files stay private (project lead, 20 Dec) | All | **To be confirmed** (decision 12 in `docs/decisions/open-decisions-2026-12-24.md`, #47) |
 | User guide, model card, data sheet | Maged, Alfaisal | Drafts |
 | Sample inputs | Maged | Script and instructions in `samples/` |
 | Clean-install check by someone who did not write it | Any | Not done with the real files |
