@@ -1,0 +1,663 @@
+{
+ "predictions": "results/derm53_calibration/val_predictions_resnet18-baseline-none.csv",
+ "base_rules": "fuzzy-v0.1-draft",
+ "o2_targets": {
+  "melanomas_urgent": 0.85,
+  "malignant_referred": 0.95
+ },
+ "sweep": {
+  "+0.050": {
+   "melanomas_urgent": [
+    137,
+    166
+   ],
+   "melanomas_monitor": 12,
+   "malignant_referred": [
+    280,
+    293
+   ],
+   "benign_urgent": [
+    171,
+    1210
+   ],
+   "benign_referred": [
+    348,
+    1210
+   ],
+   "meets_o2_count_targets": false,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.3821,
+    "benign_urgent": [
+     196,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0207,
+    "ci_low": -0.0366,
+    "ci_high": -0.0049,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.15,
+      0.3
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.2,
+      0.4,
+      0.6
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.45,
+      0.65,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "+0.025": {
+   "melanomas_urgent": [
+    137,
+    166
+   ],
+   "melanomas_monitor": 12,
+   "malignant_referred": [
+    280,
+    293
+   ],
+   "benign_urgent": [
+    186,
+    1210
+   ],
+   "benign_referred": [
+    358,
+    1210
+   ],
+   "meets_o2_count_targets": false,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.3821,
+    "benign_urgent": [
+     196,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0083,
+    "ci_low": -0.0227,
+    "ci_high": 0.0067,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.125,
+      0.275
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.175,
+      0.375,
+      0.575
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.425,
+      0.625,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "+0.000": {
+   "melanomas_urgent": [
+    140,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    194,
+    1210
+   ],
+   "benign_referred": [
+    366,
+    1210
+   ],
+   "meets_o2_count_targets": false,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.365,
+    "benign_urgent": [
+     206,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0099,
+    "ci_low": -0.0248,
+    "ci_high": 0.005,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.1,
+      0.25
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.15,
+      0.35,
+      0.55
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.4,
+      0.6,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.025": {
+   "melanomas_urgent": [
+    141,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    209,
+    1210
+   ],
+   "benign_referred": [
+    370,
+    1210
+   ],
+   "meets_o2_count_targets": false,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.3414,
+    "benign_urgent": [
+     229,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0165,
+    "ci_low": -0.0334,
+    "ci_high": 0.0008,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.075,
+      0.225
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.125,
+      0.325,
+      0.525
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.375,
+      0.575,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.050": {
+   "melanomas_urgent": [
+    143,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    221,
+    1210
+   ],
+   "benign_referred": [
+    379,
+    1210
+   ],
+   "meets_o2_count_targets": true,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.3151,
+    "benign_urgent": [
+     248,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0223,
+    "ci_low": -0.0405,
+    "ci_high": -0.0033,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.05,
+      0.2
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.1,
+      0.3,
+      0.5
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.35,
+      0.55,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.075": {
+   "melanomas_urgent": [
+    148,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    237,
+    1210
+   ],
+   "benign_referred": [
+    381,
+    1210
+   ],
+   "meets_o2_count_targets": true,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.2525,
+    "benign_urgent": [
+     302,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0537,
+    "ci_low": -0.072,
+    "ci_high": -0.0347,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.025,
+      0.175
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.075,
+      0.275,
+      0.475
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.325,
+      0.525,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.100": {
+   "melanomas_urgent": [
+    151,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    248,
+    1210
+   ],
+   "benign_referred": [
+    386,
+    1210
+   ],
+   "meets_o2_count_targets": true,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.2181,
+    "benign_urgent": [
+     328,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0661,
+    "ci_low": -0.0855,
+    "ci_high": -0.0472,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.0,
+      0.15
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.05,
+      0.25,
+      0.45
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.3,
+      0.5,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.125": {
+   "melanomas_urgent": [
+    151,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    268,
+    1210
+   ],
+   "benign_referred": [
+    388,
+    1210
+   ],
+   "meets_o2_count_targets": true,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.2181,
+    "benign_urgent": [
+     328,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0496,
+    "ci_low": -0.0672,
+    "ci_high": -0.0324,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.0,
+      0.125
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.025,
+      0.225,
+      0.425
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.275,
+      0.475,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "-0.150": {
+   "melanomas_urgent": [
+    151,
+    166
+   ],
+   "melanomas_monitor": 11,
+   "malignant_referred": [
+    281,
+    293
+   ],
+   "benign_urgent": [
+    280,
+    1210
+   ],
+   "benign_referred": [
+    396,
+    1210
+   ],
+   "meets_o2_count_targets": true,
+   "threshold_baseline_same_mel_recall": {
+    "cutoff": 0.2181,
+    "benign_urgent": [
+     328,
+     1210
+    ]
+   },
+   "fuzzy_minus_threshold_benign_urgent": {
+    "diff": -0.0397,
+    "ci_low": -0.0578,
+    "ci_high": -0.0219,
+    "n_lesions": 946,
+    "n_boot": 2000
+   },
+   "melanoma_terms": {
+    "low": {
+     "shape": "trap",
+     "params": [
+      0,
+      0,
+      0.0,
+      0.1
+     ]
+    },
+    "medium": {
+     "shape": "tri",
+     "params": [
+      0.0,
+      0.2,
+      0.4
+     ]
+    },
+    "high": {
+     "shape": "trap",
+     "params": [
+      0.25,
+      0.45,
+      1,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "crossfit": {
+  "target 85%": [
+   {
+    "chosen_shift": 0.05,
+    "held_out": {
+     "melanomas_urgent": [
+      67,
+      86
+     ],
+     "melanomas_monitor": 7,
+     "malignant_referred": [
+      140,
+      148
+     ],
+     "benign_urgent": [
+      84,
+      617
+     ],
+     "benign_referred": [
+      166,
+      617
+     ]
+    }
+   },
+   {
+    "chosen_shift": -0.075,
+    "held_out": {
+     "melanomas_urgent": [
+      71,
+      80
+     ],
+     "melanomas_monitor": 5,
+     "malignant_referred": [
+      140,
+      145
+     ],
+     "benign_urgent": [
+      112,
+      593
+     ],
+     "benign_referred": [
+      196,
+      593
+     ]
+    }
+   }
+  ],
+  "target 85% + 3-point margin": [
+   {
+    "chosen_shift": -0.05,
+    "held_out": {
+     "melanomas_urgent": [
+      72,
+      86
+     ],
+     "melanomas_monitor": 6,
+     "malignant_referred": [
+      141,
+      148
+     ],
+     "benign_urgent": [
+      113,
+      617
+     ],
+     "benign_referred": [
+      183,
+      617
+     ]
+    }
+   },
+   {
+    "chosen_shift": -0.075,
+    "held_out": {
+     "melanomas_urgent": [
+      71,
+      80
+     ],
+     "melanomas_monitor": 5,
+     "malignant_referred": [
+      140,
+      145
+     ],
+     "benign_urgent": [
+      112,
+      593
+     ],
+     "benign_referred": [
+      196,
+      593
+     ]
+    }
+   }
+  ]
+ },
+ "note": "Validation only; the active rule file is unchanged. Shifts move the three melanoma terms together."
+}

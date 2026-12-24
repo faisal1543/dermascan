@@ -1,0 +1,13 @@
+case,lesion,true_class,cnn_top_class,p_mel,p_bcc,p_akiec,p_malignant,entropy,uncertainty_term,age_band,urgency,score,rules_fired,another_image_of_lesion_referred,reason
+M01,L02,mel,vasc,0.0034,0.0002,0.0,0.0036,0.0246,low,30-59,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M02,L04,mel,df,0.029,0.0037,0.0075,0.0402,0.2085,low,60+,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M03,L07,mel,nv,0.0705,0.0003,0.0004,0.0713,0.1517,low,30-59,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M04,L06,mel,bkl,0.0696,0.0055,0.0008,0.076,0.483,medium,60+,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M05,L05,mel,nv,0.1085,0.0,0.0,0.1085,0.1799,low,30-59,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M06,L08,mel,bkl,0.0966,0.0044,0.0086,0.1096,0.4797,medium,30-59,monitor,15.5,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M07,L11,mel,nv,0.1117,0.0,0.0001,0.1117,0.1859,low,30-59,monitor,15.5,R5,False,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M08,L10,akiec,bkl,0.0388,0.0697,0.0253,0.1338,0.5589,medium,60+,monitor,15.5,R5,False,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M09,L11,mel,nv,0.1332,0.0035,0.0076,0.1443,0.4201,medium,30-59,monitor,15.5,R5,False,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M10,L03,mel,bkl,0.0503,0.0596,0.0519,0.1618,0.486,medium,30-59,monitor,15.8,R5,True,"CNN sees a benign lesion: P(malignant) < 0.2 and P(mel) < 0.15, only 'malignancy low -> monitor' fires"
+M11,L09,mel,nv,0.2181,0.0001,0.0,0.2182,0.2749,low,30-59,monitor,27.8,R5;R2;R4,True,weak evidence: medium-melanoma and medium-malignancy rules fire weakly; defuzzified score stays in the monitor band
+M12,L01,mel,df,0.2354,0.0009,0.0001,0.2364,0.3275,low,60+,monitor,30.4,R5;R2;R4,True,weak evidence: medium-melanoma and medium-malignancy rules fire weakly; defuzzified score stays in the monitor band

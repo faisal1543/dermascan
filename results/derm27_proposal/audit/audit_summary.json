@@ -1,0 +1,1638 @@
+{
+ "data": {
+  "predictions": "results/derm53_calibration/val_predictions_resnet18-baseline-none.csv",
+  "validation_images": 1503,
+  "validation_lesions": 1122,
+  "test_split_read": false,
+  "columns_read_from_split_file": [
+   "image_id",
+   "lesion_id",
+   "split"
+  ]
+ },
+ "resampling": {
+  "unique_lesions": 1122,
+  "unique_images": 1503,
+  "held_out_halves": 100,
+  "halves_per_repeat_are_disjoint_and_cover_all": true,
+  "times_each_lesion_is_held_out": {
+   "min": 50,
+   "max": 50
+  },
+  "jaccard_overlap_between_held_out_halves_of_different_repeats": {
+   "n": 4900,
+   "mean": 0.3335,
+   "sd": 0.0152,
+   "p2.5": 0.3035,
+   "median": 0.3333,
+   "p97.5": 0.3645,
+   "min": 0.2841,
+   "max": 0.3864
+  },
+  "structure": "50 repeats x StratifiedGroupKFold(2), stratified by diagnosis, grouped by lesion; the two halves of a repeat are disjoint and cover every lesion once; different repeats reuse the same lesions, so the 100 held-out halves are NOT independent"
+ },
+ "fairness_checks": {
+  "same_splits_for_all_procedures": true,
+  "same_urgency_table": true,
+  "denominator": "all images of the held-out half (image-level, as DERM-15)",
+  "malignant_referred_by_melanoma_shift": {
+   "+0.050": 0.9556,
+   "+0.025": 0.9556,
+   "+0.000": 0.959,
+   "-0.025": 0.959,
+   "-0.050": 0.959,
+   "-0.075": 0.959,
+   "-0.100": 0.959,
+   "-0.125": 0.959,
+   "-0.150": 0.959
+  }
+ },
+ "melanoma_procedures": {
+  "A | strict": {
+   "halves": 100,
+   "feasible": 77,
+   "infeasible": 23,
+   "shift_chosen_counts": {
+    "+0.000": 40,
+    "infeasible": 23,
+    "-0.075": 17,
+    "-0.025": 9,
+    "-0.050": 8,
+    "-0.100": 3
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 77,
+     "mean": 0.8423,
+     "sd": 0.0488,
+     "p2.5": 0.7629,
+     "median": 0.8316,
+     "p97.5": 0.9295,
+     "min": 0.7313,
+     "max": 0.9451
+    },
+    "mal_referred": {
+     "n": 77,
+     "mean": 0.9544,
+     "sd": 0.0086,
+     "p2.5": 0.9344,
+     "median": 0.9568,
+     "p97.5": 0.9671,
+     "min": 0.931,
+     "max": 0.9692
+    },
+    "ben_urgent": {
+     "n": 77,
+     "mean": 0.1743,
+     "sd": 0.0191,
+     "p2.5": 0.1453,
+     "median": 0.1692,
+     "p97.5": 0.2119,
+     "min": 0.1433,
+     "max": 0.2253
+    },
+    "ben_referred": {
+     "n": 77,
+     "mean": 0.3072,
+     "sd": 0.0153,
+     "p2.5": 0.2794,
+     "median": 0.3074,
+     "p97.5": 0.335,
+     "min": 0.2713,
+     "max": 0.347
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 23,
+    "feasible_heldout_mel_urgent_below_85": 49,
+    "feasible_heldout_mel_urgent_at_least_85": 28,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 26
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 27,
+    "partitions_with_an_infeasible_half": 23,
+    "distribution": {
+     "n": 27,
+     "mean": 0.8568,
+     "sd": 0.0096,
+     "p2.5": 0.8413,
+     "median": 0.8554,
+     "p97.5": 0.8735,
+     "min": 0.8373,
+     "max": 0.8735
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 27,
+    "partitions_with_an_infeasible_half": 23,
+    "distribution": {
+     "n": 27,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8423,
+    "corrected_se": 0.0491,
+    "ci95": [
+     0.7445,
+     0.9402
+    ],
+    "J": 77
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1743,
+    "corrected_se": 0.0192,
+    "ci95": [
+     0.136,
+     0.2126
+    ],
+    "J": 77
+   }
+  },
+  "A | decoupled+fallback": {
+   "halves": 100,
+   "feasible": 100,
+   "infeasible": 0,
+   "shift_chosen_counts": {
+    "+0.000": 42,
+    "-0.075": 31,
+    "-0.025": 9,
+    "-0.100": 9,
+    "-0.050": 9
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 100,
+     "mean": 0.8598,
+     "sd": 0.0558,
+     "p2.5": 0.7677,
+     "median": 0.8464,
+     "p97.5": 0.9506,
+     "min": 0.7313,
+     "max": 0.9579
+    },
+    "mal_referred": {
+     "n": 100,
+     "mean": 0.9591,
+     "sd": 0.0117,
+     "p2.5": 0.935,
+     "median": 0.959,
+     "p97.5": 0.9842,
+     "min": 0.931,
+     "max": 0.9865
+    },
+    "ben_urgent": {
+     "n": 100,
+     "mean": 0.1785,
+     "sd": 0.0195,
+     "p2.5": 0.1455,
+     "median": 0.1772,
+     "p97.5": 0.2101,
+     "min": 0.1433,
+     "max": 0.2253
+    },
+    "ben_referred": {
+     "n": 100,
+     "mean": 0.309,
+     "sd": 0.0149,
+     "p2.5": 0.2808,
+     "median": 0.3082,
+     "p97.5": 0.3374,
+     "min": 0.2713,
+     "max": 0.347
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 0,
+    "feasible_heldout_mel_urgent_below_85": 51,
+    "feasible_heldout_mel_urgent_at_least_85": 49,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 47
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.8602,
+     "sd": 0.0101,
+     "p2.5": 0.8447,
+     "median": 0.8614,
+     "p97.5": 0.8782,
+     "min": 0.8373,
+     "max": 0.8855
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8598,
+    "corrected_se": 0.0561,
+    "ci95": [
+     0.7485,
+     0.9711
+    ],
+    "J": 100
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1785,
+    "corrected_se": 0.0196,
+    "ci95": [
+     0.1397,
+     0.2173
+    ],
+    "J": 100
+   }
+  },
+  "B | strict": {
+   "halves": 100,
+   "feasible": 71,
+   "infeasible": 29,
+   "shift_chosen_counts": {
+    "infeasible": 29,
+    "-0.075": 29,
+    "-0.100": 17,
+    "+0.000": 11,
+    "-0.050": 6,
+    "-0.025": 5,
+    "-0.125": 3
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 71,
+     "mean": 0.8618,
+     "sd": 0.0523,
+     "p2.5": 0.7602,
+     "median": 0.875,
+     "p97.5": 0.9244,
+     "min": 0.7313,
+     "max": 0.9333
+    },
+    "mal_referred": {
+     "n": 71,
+     "mean": 0.9536,
+     "sd": 0.0084,
+     "p2.5": 0.9342,
+     "median": 0.956,
+     "p97.5": 0.9648,
+     "min": 0.931,
+     "max": 0.9692
+    },
+    "ben_urgent": {
+     "n": 71,
+     "mean": 0.1914,
+     "sd": 0.0194,
+     "p2.5": 0.158,
+     "median": 0.1898,
+     "p97.5": 0.227,
+     "min": 0.1457,
+     "max": 0.2368
+    },
+    "ben_referred": {
+     "n": 71,
+     "mean": 0.313,
+     "sd": 0.0155,
+     "p2.5": 0.2823,
+     "median": 0.3132,
+     "p97.5": 0.3485,
+     "min": 0.2748,
+     "max": 0.3543
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 29,
+    "feasible_heldout_mel_urgent_below_85": 24,
+    "feasible_heldout_mel_urgent_at_least_85": 47,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 39
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 21,
+    "partitions_with_an_infeasible_half": 29,
+    "distribution": {
+     "n": 21,
+     "mean": 0.8884,
+     "sd": 0.0168,
+     "p2.5": 0.8494,
+     "median": 0.8976,
+     "p97.5": 0.9036,
+     "min": 0.8434,
+     "max": 0.9036
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 21,
+    "partitions_with_an_infeasible_half": 29,
+    "distribution": {
+     "n": 21,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8618,
+    "corrected_se": 0.0527,
+    "ci95": [
+     0.7567,
+     0.9669
+    ],
+    "J": 71
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1914,
+    "corrected_se": 0.0196,
+    "ci95": [
+     0.1524,
+     0.2305
+    ],
+    "J": 71
+   }
+  },
+  "B | decoupled+fallback": {
+   "halves": 100,
+   "feasible": 100,
+   "infeasible": 0,
+   "shift_chosen_counts": {
+    "-0.100": 36,
+    "-0.075": 30,
+    "+0.000": 11,
+    "-0.050": 9,
+    "-0.125": 7,
+    "-0.025": 5,
+    "-0.150": 2
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 100,
+     "mean": 0.8805,
+     "sd": 0.0561,
+     "p2.5": 0.7677,
+     "median": 0.891,
+     "p97.5": 0.9527,
+     "min": 0.7313,
+     "max": 0.9579
+    },
+    "mal_referred": {
+     "n": 100,
+     "mean": 0.9591,
+     "sd": 0.0117,
+     "p2.5": 0.935,
+     "median": 0.959,
+     "p97.5": 0.9842,
+     "min": 0.931,
+     "max": 0.9865
+    },
+    "ben_urgent": {
+     "n": 100,
+     "mean": 0.1955,
+     "sd": 0.0194,
+     "p2.5": 0.1595,
+     "median": 0.194,
+     "p97.5": 0.2301,
+     "min": 0.1457,
+     "max": 0.2409
+    },
+    "ben_referred": {
+     "n": 100,
+     "mean": 0.3148,
+     "sd": 0.0148,
+     "p2.5": 0.2854,
+     "median": 0.3138,
+     "p97.5": 0.3471,
+     "min": 0.2748,
+     "max": 0.3543
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 0,
+    "feasible_heldout_mel_urgent_below_85": 27,
+    "feasible_heldout_mel_urgent_at_least_85": 73,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 65
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.881,
+     "sd": 0.0181,
+     "p2.5": 0.8508,
+     "median": 0.8886,
+     "p97.5": 0.9036,
+     "min": 0.8434,
+     "max": 0.9036
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8805,
+    "corrected_se": 0.0563,
+    "ci95": [
+     0.7687,
+     0.9922
+    ],
+    "J": 100
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1955,
+    "corrected_se": 0.0194,
+    "ci95": [
+     0.1569,
+     0.2341
+    ],
+    "J": 100
+   }
+  },
+  "fixed -0.050 | fixed (chosen on full validation)": {
+   "halves": 100,
+   "feasible": 100,
+   "infeasible": 0,
+   "shift_chosen_counts": {
+    "-0.050": 100
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 100,
+     "mean": 0.8611,
+     "sd": 0.0381,
+     "p2.5": 0.7859,
+     "median": 0.8615,
+     "p97.5": 0.9306,
+     "min": 0.7733,
+     "max": 0.9383
+    },
+    "mal_referred": {
+     "n": 100,
+     "mean": 0.9591,
+     "sd": 0.0117,
+     "p2.5": 0.935,
+     "median": 0.959,
+     "p97.5": 0.9842,
+     "min": 0.931,
+     "max": 0.9865
+    },
+    "ben_urgent": {
+     "n": 100,
+     "mean": 0.1826,
+     "sd": 0.0117,
+     "p2.5": 0.1601,
+     "median": 0.1826,
+     "p97.5": 0.2047,
+     "min": 0.1572,
+     "max": 0.2091
+    },
+    "ben_referred": {
+     "n": 100,
+     "mean": 0.3131,
+     "sd": 0.0141,
+     "p2.5": 0.2862,
+     "median": 0.3132,
+     "p97.5": 0.3406,
+     "min": 0.2713,
+     "max": 0.3512
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 0,
+    "feasible_heldout_mel_urgent_below_85": 40,
+    "feasible_heldout_mel_urgent_at_least_85": 60,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 57
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.8614,
+     "sd": 0.0,
+     "p2.5": 0.8614,
+     "median": 0.8614,
+     "p97.5": 0.8614,
+     "min": 0.8614,
+     "max": 0.8614
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8611,
+    "corrected_se": 0.0383,
+    "ci95": [
+     0.7851,
+     0.9371
+    ],
+    "J": 100
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1826,
+    "corrected_se": 0.0118,
+    "ci95": [
+     0.1592,
+     0.206
+    ],
+    "J": 100
+   }
+  },
+  "fixed -0.075 | fixed (chosen on full validation)": {
+   "halves": 100,
+   "feasible": 100,
+   "infeasible": 0,
+   "shift_chosen_counts": {
+    "-0.075": 100
+   },
+   "eligible_only": {
+    "mel_urgent": {
+     "n": 100,
+     "mean": 0.8912,
+     "sd": 0.0307,
+     "p2.5": 0.8366,
+     "median": 0.8916,
+     "p97.5": 0.9409,
+     "min": 0.8169,
+     "max": 0.9506
+    },
+    "mal_referred": {
+     "n": 100,
+     "mean": 0.9591,
+     "sd": 0.0117,
+     "p2.5": 0.935,
+     "median": 0.959,
+     "p97.5": 0.9842,
+     "min": 0.931,
+     "max": 0.9865
+    },
+    "ben_urgent": {
+     "n": 100,
+     "mean": 0.1958,
+     "sd": 0.012,
+     "p2.5": 0.1713,
+     "median": 0.1959,
+     "p97.5": 0.22,
+     "min": 0.1661,
+     "max": 0.2253
+    },
+    "ben_referred": {
+     "n": 100,
+     "mean": 0.3147,
+     "sd": 0.0141,
+     "p2.5": 0.2861,
+     "median": 0.3149,
+     "p97.5": 0.344,
+     "min": 0.2713,
+     "max": 0.3543
+    }
+   },
+   "all_halves_outcome": {
+    "infeasible": 0,
+    "feasible_heldout_mel_urgent_below_85": 9,
+    "feasible_heldout_mel_urgent_at_least_85": 91,
+    "feasible_heldout_mal_referred_below_95": 23,
+    "feasible_heldout_both_targets_met": 74
+   },
+   "partition_level_mel_urgent": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.8916,
+     "sd": 0.0,
+     "p2.5": 0.8916,
+     "median": 0.8916,
+     "p97.5": 0.8916,
+     "min": 0.8916,
+     "max": 0.8916
+    }
+   },
+   "partition_level_mal_referred": {
+    "partitions_pooled": 50,
+    "partitions_with_an_infeasible_half": 0,
+    "distribution": {
+     "n": 50,
+     "mean": 0.959,
+     "sd": 0.0,
+     "p2.5": 0.959,
+     "median": 0.959,
+     "p97.5": 0.959,
+     "min": 0.959,
+     "max": 0.959
+    }
+   },
+   "nadeau_bengio_mel_urgent": {
+    "mean": 0.8912,
+    "corrected_se": 0.0309,
+    "ci95": [
+     0.83,
+     0.9525
+    ],
+    "J": 100
+   },
+   "nadeau_bengio_ben_urgent": {
+    "mean": 0.1958,
+    "corrected_se": 0.0121,
+    "ci95": [
+     0.1719,
+     0.2197
+    ],
+    "J": 100
+   }
+  }
+ },
+ "infeasibility": {
+  "A_infeasible_halves": 23,
+  "B_infeasible_halves": 29,
+  "infeasible_for_both": 23,
+  "only_A": 0,
+  "only_B": 6,
+  "reasons": [
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9310)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9328)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9346)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9355)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9383)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9415)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9424)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9429)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9433)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9437)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9441)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9455)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9466)",
+    "halves": 2
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9470)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9478)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9484)",
+    "halves": 2
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9490)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9493)",
+    "halves": 1
+   },
+   {
+    "procedure": "A",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9494)",
+    "halves": 2
+   },
+   {
+    "procedure": "A",
+    "reason": "mel_urgent target unreachable (max 0.8451 < 0.85)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9383)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9433)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9437)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9441)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9466)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9478)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9484)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9490)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mal_referred below 0.95 at every shift (max 0.9493)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8451 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8642 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8659 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8667 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8675 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8706 < 0.89)",
+    "halves": 2
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8734 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8750 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8769 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8784 < 0.89)",
+    "halves": 2
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8824 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8837 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8842 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8861 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8875 < 0.89)",
+    "halves": 1
+   },
+   {
+    "procedure": "B",
+    "reason": "mel_urgent target unreachable (max 0.8889 < 0.89)",
+    "halves": 3
+   }
+  ],
+  "train_mal_images_infeasible_vs_feasible": {
+   "A": {
+    "infeasible": {
+     "n": 23,
+     "mean": 146.3913,
+     "sd": 12.9991,
+     "p2.5": 127.85,
+     "median": 142.0,
+     "p97.5": 167.7,
+     "min": 124.0,
+     "max": 171.0
+    },
+    "feasible": {
+     "n": 77,
+     "mean": 146.5325,
+     "sd": 13.3334,
+     "p2.5": 123.8,
+     "median": 148.0,
+     "p97.5": 169.0,
+     "min": 116.0,
+     "max": 177.0
+    }
+   },
+   "B": {
+    "infeasible": {
+     "n": 29,
+     "mean": 145.2069,
+     "sd": 12.9101,
+     "p2.5": 124.7,
+     "median": 142.0,
+     "p97.5": 166.8,
+     "min": 124.0,
+     "max": 171.0
+    },
+    "feasible": {
+     "n": 71,
+     "mean": 147.0282,
+     "sd": 13.3598,
+     "p2.5": 123.5,
+     "median": 148.0,
+     "p97.5": 169.0,
+     "min": 116.0,
+     "max": 177.0
+    }
+   }
+  },
+  "train_unreferred_malignant_images_infeasible_vs_feasible": {
+   "A": {
+    "infeasible": {
+     "n": 23,
+     "mean": 8.2609,
+     "sd": 1.0098,
+     "p2.5": 7.0,
+     "median": 8.0,
+     "p97.5": 10.0,
+     "min": 7.0,
+     "max": 10.0
+    },
+    "feasible": {
+     "n": 77,
+     "mean": 5.3247,
+     "sd": 1.3902,
+     "p2.5": 2.0,
+     "median": 5.0,
+     "p97.5": 7.0,
+     "min": 2.0,
+     "max": 8.0
+    }
+   },
+   "B": {
+    "infeasible": {
+     "n": 29,
+     "mean": 7.8966,
+     "sd": 1.2055,
+     "p2.5": 5.7,
+     "median": 8.0,
+     "p97.5": 10.0,
+     "min": 5.0,
+     "max": 10.0
+    },
+    "feasible": {
+     "n": 71,
+     "mean": 5.2254,
+     "sd": 1.3856,
+     "p2.5": 2.0,
+     "median": 5.0,
+     "p97.5": 7.0,
+     "min": 2.0,
+     "max": 8.0
+    }
+   }
+  },
+  "train_mel_lesions_infeasible_vs_feasible": {
+   "A": {
+    "infeasible": {
+     "n": 23,
+     "mean": 46.5652,
+     "sd": 3.578,
+     "p2.5": 40.2,
+     "median": 46.0,
+     "p97.5": 53.35,
+     "min": 38.0,
+     "max": 55.0
+    },
+    "feasible": {
+     "n": 77,
+     "mean": 45.8312,
+     "sd": 4.3389,
+     "p2.5": 36.9,
+     "median": 46.0,
+     "p97.5": 54.2,
+     "min": 35.0,
+     "max": 57.0
+    }
+   },
+   "B": {
+    "infeasible": {
+     "n": 29,
+     "mean": 45.7931,
+     "sd": 3.6487,
+     "p2.5": 39.4,
+     "median": 46.0,
+     "p97.5": 52.9,
+     "min": 38.0,
+     "max": 55.0
+    },
+    "feasible": {
+     "n": 71,
+     "mean": 46.0845,
+     "sd": 4.3875,
+     "p2.5": 36.75,
+     "median": 46.0,
+     "p97.5": 54.5,
+     "min": 35.0,
+     "max": 57.0
+    }
+   }
+  }
+ },
+ "paired_A_vs_B_on_halves_feasible_for_both": {
+  "halves": 71,
+  "B_minus_A_mel_urgent": {
+   "n": 71,
+   "mean": 0.0252,
+   "sd": 0.0259,
+   "p2.5": -0.0025,
+   "median": 0.0206,
+   "p97.5": 0.0797,
+   "min": -0.012,
+   "max": 0.0825
+  }
+ },
+ "lesion_bootstrap_of_whole_procedure": {
+  "A|strict": {
+   "mean_mel": {
+    "mean": 0.8338,
+    "sd": 0.0485,
+    "ci95_percentile": [
+     0.7174,
+     0.9045
+    ]
+   },
+   "mean_ben": {
+    "mean": 0.1722,
+    "sd": 0.0172,
+    "ci95_percentile": [
+     0.1385,
+     0.2079
+    ]
+   },
+   "infeasible_share": {
+    "mean": 0.315,
+    "sd": 0.2448,
+    "ci95_percentile": [
+     0.0,
+     0.8
+    ]
+   },
+   "bootstrap_resamples": 300,
+   "repeats_per_resample": 5
+  },
+  "A|decoupled+fallback": {
+   "mean_mel": {
+    "mean": 0.8616,
+    "sd": 0.0231,
+    "ci95_percentile": [
+     0.8142,
+     0.9059
+    ]
+   },
+   "mean_ben": {
+    "mean": 0.1794,
+    "sd": 0.0176,
+    "ci95_percentile": [
+     0.146,
+     0.2134
+    ]
+   },
+   "infeasible_share": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci95_percentile": [
+     0.0,
+     0.0
+    ]
+   },
+   "bootstrap_resamples": 300,
+   "repeats_per_resample": 5
+  },
+  "B|strict": {
+   "mean_mel": {
+    "mean": 0.8444,
+    "sd": 0.0472,
+    "ci95_percentile": [
+     0.7382,
+     0.9059
+    ]
+   },
+   "mean_ben": {
+    "mean": 0.1849,
+    "sd": 0.0201,
+    "ci95_percentile": [
+     0.1446,
+     0.2219
+    ]
+   },
+   "infeasible_share": {
+    "mean": 0.3503,
+    "sd": 0.2497,
+    "ci95_percentile": [
+     0.0,
+     0.8
+    ]
+   },
+   "bootstrap_resamples": 300,
+   "repeats_per_resample": 5
+  },
+  "B|decoupled+fallback": {
+   "mean_mel": {
+    "mean": 0.8749,
+    "sd": 0.0213,
+    "ci95_percentile": [
+     0.8301,
+     0.908
+    ]
+   },
+   "mean_ben": {
+    "mean": 0.1921,
+    "sd": 0.0187,
+    "ci95_percentile": [
+     0.1543,
+     0.2271
+    ]
+   },
+   "infeasible_share": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci95_percentile": [
+     0.0,
+     0.0
+    ]
+   },
+   "bootstrap_resamples": 300,
+   "repeats_per_resample": 5
+  }
+ },
+ "fixed_rule_sampling_uncertainty_full_validation": {
+  "+0.000": {
+   "k": 140,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8434,
+   "lesion_bootstrap_ci95": [
+    0.7707,
+    0.9097
+   ],
+   "lesion_bootstrap_se": 0.0358,
+   "wilson_ci95_images_independent": [
+    0.7804,
+    0.8908
+   ],
+   "design_effect": 1.61,
+   "n_boot": 4000
+  },
+  "-0.050": {
+   "k": 143,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8614,
+   "lesion_bootstrap_ci95": [
+    0.7898,
+    0.9255
+   ],
+   "lesion_bootstrap_se": 0.0345,
+   "wilson_ci95_images_independent": [
+    0.8007,
+    0.9059
+   ],
+   "design_effect": 1.65,
+   "n_boot": 4000
+  },
+  "-0.075": {
+   "k": 148,
+   "n_images": 166,
+   "n_lesions": 92,
+   "rate": 0.8916,
+   "lesion_bootstrap_ci95": [
+    0.8304,
+    0.9451
+   ],
+   "lesion_bootstrap_se": 0.0293,
+   "wilson_ci95_images_independent": [
+    0.8351,
+    0.9303
+   ],
+   "design_effect": 1.47,
+   "n_boot": 4000
+  }
+ },
+ "melanoma_urgent_lesion_level_definitions": {
+  "+0.000": {
+   "image_level": {
+    "k": 140,
+    "n": 166,
+    "rate": 0.8434
+   },
+   "lesion_any_image": {
+    "k": 85,
+    "n": 92,
+    "rate": 0.9239,
+    "wilson95": [
+     0.8512,
+     0.9627
+    ]
+   },
+   "lesion_all_images": {
+    "k": 75,
+    "n": 92,
+    "rate": 0.8152,
+    "wilson95": [
+     0.7239,
+     0.8813
+    ]
+   },
+   "lesion_weighted_share": 0.875
+  },
+  "-0.050": {
+   "image_level": {
+    "k": 143,
+    "n": 166,
+    "rate": 0.8614
+   },
+   "lesion_any_image": {
+    "k": 86,
+    "n": 92,
+    "rate": 0.9348,
+    "wilson95": [
+     0.8649,
+     0.9698
+    ]
+   },
+   "lesion_all_images": {
+    "k": 77,
+    "n": 92,
+    "rate": 0.837,
+    "wilson95": [
+     0.7483,
+     0.8986
+    ]
+   },
+   "lesion_weighted_share": 0.8895
+  },
+  "-0.075": {
+   "image_level": {
+    "k": 148,
+    "n": 166,
+    "rate": 0.8916
+   },
+   "lesion_any_image": {
+    "k": 87,
+    "n": 92,
+    "rate": 0.9457,
+    "wilson95": [
+     0.879,
+     0.9766
+    ]
+   },
+   "lesion_all_images": {
+    "k": 79,
+    "n": 92,
+    "rate": 0.8587,
+    "wilson95": [
+     0.7731,
+     0.9155
+    ]
+   },
+   "lesion_weighted_share": 0.9094
+  }
+ },
+ "selection_optimism": {
+  "A|strict": {
+   "halves": 77,
+   "train_rate_at_chosen_shift": 0.8749,
+   "heldout_rate": 0.8423,
+   "optimism": 0.0326
+  },
+  "A|decoupled+fallback": {
+   "halves": 100,
+   "train_rate_at_chosen_shift": 0.8724,
+   "heldout_rate": 0.8598,
+   "optimism": 0.0126
+  },
+  "B|strict": {
+   "halves": 71,
+   "train_rate_at_chosen_shift": 0.9047,
+   "heldout_rate": 0.8618,
+   "optimism": 0.0429
+  },
+  "B|decoupled+fallback": {
+   "halves": 100,
+   "train_rate_at_chosen_shift": 0.898,
+   "heldout_rate": 0.8805,
+   "optimism": 0.0176
+  }
+ },
+ "nadeau_bengio_assumption_check": {
+  "assumed_by_nadeau_bengio": 0.5,
+  "A|decoupled+fallback": {
+   "repeats": 50,
+   "within_repeat_corr": -0.917
+  },
+  "A|strict": {
+   "repeats": 27,
+   "within_repeat_corr": -0.913
+  },
+  "B|decoupled+fallback": {
+   "repeats": 50,
+   "within_repeat_corr": -0.758
+  },
+  "B|strict": {
+   "repeats": 21,
+   "within_repeat_corr": -0.633
+  },
+  "fixed -0.050|fixed (chosen on full validation)": {
+   "repeats": 50,
+   "within_repeat_corr": -0.973
+  },
+  "fixed -0.075|fixed (chosen on full validation)": {
+   "repeats": 50,
+   "within_repeat_corr": -0.979
+  }
+ },
+ "malignant_referral": {
+  "image_level_current": {
+   "k": 281,
+   "n": 293,
+   "rate": 0.959,
+   "wilson95": [
+    0.9298,
+    0.9764
+   ]
+  },
+  "lesion_level_any_image_referred": {
+   "k": 174,
+   "n": 176,
+   "rate": 0.9886
+  },
+  "lesion_level_all_images_referred": {
+   "k": 165,
+   "n": 176,
+   "rate": 0.9375
+  },
+  "lesion_level_any_wilson95": [
+   0.9595,
+   0.9969
+  ],
+  "lesion_level_all_wilson95": [
+   0.8916,
+   0.9647
+  ],
+  "lesion_weighted_share_of_images_referred": 0.965,
+  "image_level_lesion_bootstrap": {
+   "k": 281,
+   "n_images": 293,
+   "n_lesions": 176,
+   "rate": 0.959,
+   "lesion_bootstrap_ci95": [
+    0.9338,
+    0.9821
+   ],
+   "lesion_bootstrap_se": 0.012,
+   "wilson_ci95_images_independent": [
+    0.9298,
+    0.9764
+   ],
+   "design_effect": 1.08,
+   "n_boot": 4000
+  },
+  "malignant_lesions_with_more_than_one_image": 93,
+  "note": "O2 says 'malignant lesions'; the implemented count (DERM-15) is per image. Which definition is meant needs a decision; nothing is changed here.",
+  "cases": "malignant_not_referred.csv",
+  "malignancy_shift_proposal": {
+   "malignancy shift (target 95% on training half) | nested": {
+    "halves": 100,
+    "feasible": 100,
+    "infeasible": 0,
+    "shift_chosen_counts": {
+     "+0.000": 77,
+     "-0.050": 10,
+     "-0.100": 8,
+     "-0.150": 4,
+     "-0.175": 1
+    },
+    "eligible_only": {
+     "mel_urgent": {
+      "n": 100,
+      "mean": 0.8429,
+      "sd": 0.0396,
+      "p2.5": 0.7677,
+      "median": 0.8434,
+      "p97.5": 0.9196,
+      "min": 0.7313,
+      "max": 0.9259
+     },
+     "mal_referred": {
+      "n": 100,
+      "mean": 0.9599,
+      "sd": 0.0132,
+      "p2.5": 0.935,
+      "median": 0.959,
+      "p97.5": 0.9925,
+      "min": 0.931,
+      "max": 1.0
+     },
+     "ben_urgent": {
+      "n": 100,
+      "mean": 0.1608,
+      "sd": 0.0109,
+      "p2.5": 0.1408,
+      "median": 0.1615,
+      "p97.5": 0.1799,
+      "min": 0.1345,
+      "max": 0.1858
+     },
+     "ben_referred": {
+      "n": 100,
+      "mean": 0.3127,
+      "sd": 0.0276,
+      "p2.5": 0.2776,
+      "median": 0.3065,
+      "p97.5": 0.3937,
+      "min": 0.2609,
+      "max": 0.4081
+     }
+    },
+    "all_halves_outcome": {
+     "infeasible": 0,
+     "feasible_heldout_mel_urgent_below_85": 58,
+     "feasible_heldout_mel_urgent_at_least_85": 42,
+     "feasible_heldout_mal_referred_below_95": 23,
+     "feasible_heldout_both_targets_met": 40
+    },
+    "partition_level_mel_urgent": {
+     "partitions_pooled": 50,
+     "partitions_with_an_infeasible_half": 0,
+     "distribution": {
+      "n": 50,
+      "mean": 0.8434,
+      "sd": 0.0,
+      "p2.5": 0.8434,
+      "median": 0.8434,
+      "p97.5": 0.8434,
+      "min": 0.8434,
+      "max": 0.8434
+     }
+    },
+    "partition_level_mal_referred": {
+     "partitions_pooled": 50,
+     "partitions_with_an_infeasible_half": 0,
+     "distribution": {
+      "n": 50,
+      "mean": 0.9599,
+      "sd": 0.0018,
+      "p2.5": 0.959,
+      "median": 0.959,
+      "p97.5": 0.9651,
+      "min": 0.959,
+      "max": 0.9659
+     }
+    },
+    "nadeau_bengio_mel_urgent": {
+     "mean": 0.8429,
+     "corrected_se": 0.0398,
+     "ci95": [
+      0.7638,
+      0.9219
+     ],
+     "J": 100
+    },
+    "nadeau_bengio_ben_urgent": {
+     "mean": 0.1608,
+     "corrected_se": 0.011,
+     "ci95": [
+      0.139,
+      0.1826
+     ],
+     "J": 100
+    }
+   },
+   "current rules (no shift) | nested": {
+    "halves": 100,
+    "feasible": 100,
+    "infeasible": 0,
+    "shift_chosen_counts": {
+     "+0.000": 100
+    },
+    "eligible_only": {
+     "mel_urgent": {
+      "n": 100,
+      "mean": 0.8429,
+      "sd": 0.0396,
+      "p2.5": 0.7677,
+      "median": 0.8434,
+      "p97.5": 0.9196,
+      "min": 0.7313,
+      "max": 0.9259
+     },
+     "mal_referred": {
+      "n": 100,
+      "mean": 0.9591,
+      "sd": 0.0117,
+      "p2.5": 0.935,
+      "median": 0.959,
+      "p97.5": 0.9842,
+      "min": 0.931,
+      "max": 0.9865
+     },
+     "ben_urgent": {
+      "n": 100,
+      "mean": 0.1603,
+      "sd": 0.0109,
+      "p2.5": 0.1408,
+      "median": 0.1603,
+      "p97.5": 0.1799,
+      "min": 0.1345,
+      "max": 0.1858
+     },
+     "ben_referred": {
+      "n": 100,
+      "mean": 0.3023,
+      "sd": 0.0137,
+      "p2.5": 0.2776,
+      "median": 0.3024,
+      "p97.5": 0.3273,
+      "min": 0.2609,
+      "max": 0.3402
+     }
+    },
+    "all_halves_outcome": {
+     "infeasible": 0,
+     "feasible_heldout_mel_urgent_below_85": 58,
+     "feasible_heldout_mel_urgent_at_least_85": 42,
+     "feasible_heldout_mal_referred_below_95": 23,
+     "feasible_heldout_both_targets_met": 40
+    },
+    "partition_level_mel_urgent": {
+     "partitions_pooled": 50,
+     "partitions_with_an_infeasible_half": 0,
+     "distribution": {
+      "n": 50,
+      "mean": 0.8434,
+      "sd": 0.0,
+      "p2.5": 0.8434,
+      "median": 0.8434,
+      "p97.5": 0.8434,
+      "min": 0.8434,
+      "max": 0.8434
+     }
+    },
+    "partition_level_mal_referred": {
+     "partitions_pooled": 50,
+     "partitions_with_an_infeasible_half": 0,
+     "distribution": {
+      "n": 50,
+      "mean": 0.959,
+      "sd": 0.0,
+      "p2.5": 0.959,
+      "median": 0.959,
+      "p97.5": 0.959,
+      "min": 0.959,
+      "max": 0.959
+     }
+    },
+    "nadeau_bengio_mel_urgent": {
+     "mean": 0.8429,
+     "corrected_se": 0.0398,
+     "ci95": [
+      0.7638,
+      0.9219
+     ],
+     "J": 100
+    },
+    "nadeau_bengio_ben_urgent": {
+     "mean": 0.1603,
+     "corrected_se": 0.011,
+     "ci95": [
+      0.1385,
+      0.1821
+     ],
+     "J": 100
+    }
+   }
+  }
+ }
+}
