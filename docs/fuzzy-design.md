@@ -66,6 +66,11 @@ so the number shown on screen never contradicts the label.
 
 ## 4. Candidate rules (10)
 
+**Wording of the explanations (24 Dec 2026).** Score rules can fire weakly without deciding the result, so their
+explanations state the evidence only ("Some evidence of melanoma"). Floor rules are shown only when they are applied, so
+theirs may name the referral. Before this, 162 of 841 "monitor" results on validation also said "specialist review
+recommended" (audit N8).
+
 | ID | Kind | Rule | Source |
 |---|---|---|---|
 | G1 | gate | IF the image failed validation or the out-of-distribution check THEN `cannot_assess` (no rules run) | Proposal §3 (OOD check, Lee et al., 2018); objective O3 |
@@ -81,11 +86,6 @@ so the number shown on screen never contradicts the label.
 
 Each rule also carries a one-line, plain-language explanation for the review screen (in the rule
 file). The final wording is part of DERM-30.
-
-**Wording of the explanations (24 Dec 2026).** Score rules can fire weakly without deciding the result, so their
-explanations state the evidence only ("Some evidence of melanoma"). Floor rules are shown only when they are applied, so
-theirs may name the referral. Before this, 162 of 841 "monitor" results on validation also said "specialist review
-recommended" (audit N8).
 
 ## 5. Missing values: "unknown never lowers urgency"
 
