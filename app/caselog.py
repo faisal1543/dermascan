@@ -1,8 +1,11 @@
 """SQLite case log (DERM-16, contract C4): one row per assessment, plus the reviewer's decision.
 
 The image itself is never stored, only its SHA-256 (proposal Section 6, Privacy). A case is decided
-once; a later change of mind is a new case (409 decision_already_recorded). The log stays on the
-demo machine and is deleted at project end:
+once; a later change of mind is a new case (409 decision_already_recorded).
+
+    python -m app.caselog --db caselog.db --undecided    # how many cases there are, and which are still open
+
+The log stays on the demo machine and is deleted at project end:
 
     python -m app.caselog --delete --db caselog.db --yes
 """
@@ -15,7 +18,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.config import DECISIONS
+from app.config import DECISIONS, MAX_REASON_CHARS
 from app.errors import ApiError
 from app.validation import check_clinician
 
@@ -83,6 +86,11 @@ class CaseLog:
                             if "duplicate column" not in str(e).lower():
                                 raise
                 yield conn
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e).lower() or "busy" in str(e).lower():  # another program holds the file
+                raise ApiError(503, "case_log_busy", "The case log is in use by another program, so nothing was "
+                               "saved. Close the program that has it open and try again.") from None
+            raise
         finally:
             conn.close()
 
@@ -132,6 +140,8 @@ class CaseLog:
             raise ApiError(422, "invalid_decision", f"Decision must be one of: {', '.join(DECISIONS)}")
         clinician = check_clinician(clinician)
         reason = (override_reason or "").strip() or None
+        if reason and len(reason) > MAX_REASON_CHARS:
+            raise ApiError(422, "invalid_request", f"The reason must be {MAX_REASON_CHARS} characters or fewer")
         overriding = final_decision != case["recommended_urgency"]  # always true for cannot_assess
         if overriding and reason is None:
             raise ApiError(422, "override_reason_required",
@@ -151,18 +161,32 @@ class CaseLog:
             n = conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
         return n
 
+    def undecided(self) -> list[dict]:
+        """Cases nobody has confirmed or overridden yet, oldest first (objective O3 expects none)."""
+        with self._connect() as conn:
+            rows = conn.execute("SELECT case_id, created_at, assessed_by, recommended_urgency FROM cases "
+                                "WHERE final_decision IS NULL ORDER BY created_at, case_id").fetchall()
+        return [dict(r) for r in rows]
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="DermaScan case log maintenance")
     ap.add_argument("--db", default="caselog.db", type=Path)
     ap.add_argument("--delete", action="store_true", help="delete the case log file (project end)")
+    ap.add_argument("--undecided", action="store_true", help="also list the cases without a decision")
     ap.add_argument("--yes", action="store_true", help="confirm the delete")
     args = ap.parse_args(argv)
     if not args.db.exists():
         print(f"{args.db} does not exist")
         return 0
     if not args.delete:
-        print(f"{args.db}: {CaseLog(args.db).count()} cases")
+        log = CaseLog(args.db)
+        open_cases = log.undecided()
+        print(f"{args.db}: {log.count()} cases, {len(open_cases)} without a decision")
+        if args.undecided:
+            for c in open_cases:
+                print(f"  {c['created_at']}  {c['case_id']}  {c['recommended_urgency']}  "
+                      f"assessed by {c['assessed_by'] or 'not recorded'}")
         return 0
     if not args.yes:
         print("Refusing to delete without --yes")

@@ -20,6 +20,7 @@ from pydantic import BaseModel
 from app.caselog import CaseLog
 from app.config import MAX_IMAGE_BYTES
 from app.errors import ApiError
+from app.limits import UploadLimit, keep_uploads_in_memory
 from app.model_card import card_page
 from app.service import AssessmentService
 
@@ -42,6 +43,8 @@ def create_app(service: AssessmentService | None = None, db_path: Path | str | N
         version="0.2.0",
         description="Clinician decision support for dermoscopic images. Not a diagnosis.",
     )
+    keep_uploads_in_memory()
+    api.add_middleware(UploadLimit)
 
     @api.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError):

@@ -3,7 +3,7 @@
 check inputs -> hash the image -> perception (C1) -> fuzzy layer (C2) -> response.
 Perception is the real CNN when DERMASCAN_CHECKPOINT points at a trained best.pt (DERM-17),
 otherwise the mock (app/mock_perception.py), so CI and the screen work without PyTorch.
-The image bytes are only used in memory and never stored (proposal Section 6, Privacy).
+The image bytes are only used in memory (app/limits.py) and never stored (proposal Section 6, Privacy).
 """
 from __future__ import annotations
 
