@@ -1,0 +1,5 @@
+rules,file,mel_images_urgent,malignant_images_referred,benign_images_urgent,mel_lesions_all_images_urgent,malignant_lesions_all_images_referred,benign_lesions_any_image_urgent,non_monotone_combinations
+fuzzy-v0.1-draft,reasoning/rules/rules_v1.json,140/166,281/293,194/1210,75/92,165/176,134/946,920/2430
+fuzzy-v0.1-draft+F3fix,results/derm30_rules_v2/rules_f3_fix_only.json,140/166,281/293,196/1210,75/92,165/176,135/946,0/2430
+fuzzy-v0.1-draft+mel-0.075,results/derm30_rules_v2/rules_option_b_only.json,148/166,281/293,237/1210,79/92,165/176,160/946,920/2430
+fuzzy-v0.2,reasoning/rules/rules_v2.json,148/166,281/293,238/1210,79/92,165/176,160/946,0/2430

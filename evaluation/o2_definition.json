@@ -1,0 +1,55 @@
+{
+  "status": "APPROVED",
+  "status_note": "Approved by the project lead (Alfaisal Khalid Abdulaziz Ahmed) on 18 Dec 2026, 22:20 SGT, as the primary O2 definition for both criteria: a lesion (lesion_id) counts as urgent / referred only if every one of its images does. Image-level and lesion 'any image' counts are supplementary. The malignant criterion is not met on validation under it (165/176 = 93.8% against 95%). Recorded in docs/test-protocol.md and docs/decisions/derm27-option-b.md. The test split still needs the protocol approval and APPROVAL.json (evaluation/guard.py).",
+  "unit": "lesion_id",
+  "primary": "lesion_all_images",
+  "supplementary": [
+    "image",
+    "lesion_any_image"
+  ],
+  "criteria": {
+    "melanoma_urgent": {
+      "classes": [
+        "mel"
+      ],
+      "positive_urgency": [
+        "urgent"
+      ],
+      "target": 0.85
+    },
+    "malignant_referred": {
+      "classes": [
+        "mel",
+        "bcc",
+        "akiec"
+      ],
+      "positive_urgency": [
+        "urgent",
+        "routine"
+      ],
+      "target": 0.95
+    }
+  },
+  "outcomes": {
+    "cannot_assess": {
+      "status": "APPROVED",
+      "urgent": false,
+      "referred": true,
+      "note": "Approved by the project lead on 18 Dec 2026. The app recommends 'Cannot assess this image. Refer for specialist review' and requires a reviewer decision with a reason, so a refused image is escalated to human review. It counts as referred for the malignant criterion, never as urgent (so never as a melanoma sent urgent), and refused images are reported separately, by reason and class."
+    },
+    "technical_failure": {
+      "urgent": false,
+      "referred": false
+    },
+    "invalid_input": {
+      "urgent": false,
+      "referred": false
+    },
+    "missing": {
+      "urgent": false,
+      "referred": false,
+      "note": "An image of the split with no prediction row counts as a technical failure."
+    }
+  },
+  "interval": "Wilson 95% over the counting unit (images or lesions)"
+}

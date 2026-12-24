@@ -1,0 +1,637 @@
+{
+  "meta": {
+    "split": "val",
+    "predictions": "results/derm53_calibration/val_predictions_resnet18-baseline-none.csv",
+    "predictions_sha256": "99547c6bc370f339a275a9878f34fa897c2684b1ec5f3d2c9d5059a67769701e",
+    "mel_threshold": 0.418356,
+    "rules_version": "fuzzy-v0.2",
+    "o2_primary": "lesion_all_images",
+    "o2_status": "APPROVED",
+    "o2_definition_sha256": "ba4266b0dab1c28443582842c7a91c6a6d3c3553a91ad82c2f5fb900d8533fd4"
+  },
+  "images": 1503,
+  "lesions": 1122,
+  "coverage": {
+    "by_status": {
+      "assessed": 1503,
+      "cannot_assess": 0,
+      "technical_failure": 0,
+      "invalid_input": 0,
+      "missing": 0
+    },
+    "refusal_rate": {
+      "k": 0,
+      "n": 1503,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0025
+      ]
+    },
+    "refusal_rate_by_class": {
+      "akiec": {
+        "k": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0714
+        ]
+      },
+      "bcc": {
+        "k": 0,
+        "n": 77,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0475
+        ]
+      },
+      "bkl": {
+        "k": 0,
+        "n": 165,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0228
+        ]
+      },
+      "df": {
+        "k": 0,
+        "n": 18,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1759
+        ]
+      },
+      "mel": {
+        "k": 0,
+        "n": 166,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0226
+        ]
+      },
+      "nv": {
+        "k": 0,
+        "n": 1006,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0038
+        ]
+      },
+      "vasc": {
+        "k": 0,
+        "n": 21,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1546
+        ]
+      }
+    },
+    "refusals_above_limit": false,
+    "refusal_limit": 0.05,
+    "melanoma_refused_more_than_overall": false,
+    "refusal_rate_by_subgroup": {
+      "sex": {
+        "female": {
+          "k": 0,
+          "n": 643,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0059
+          ]
+        },
+        "male": {
+          "k": 0,
+          "n": 848,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0045
+          ]
+        },
+        "unknown": {
+          "k": 0,
+          "n": 12,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2425
+          ]
+        }
+      },
+      "age_band": {
+        "30-59": {
+          "k": 0,
+          "n": 892,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0043
+          ]
+        },
+        "60 and over": {
+          "k": 0,
+          "n": 503,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0076
+          ]
+        },
+        "under 30": {
+          "k": 0,
+          "n": 102,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0363
+          ]
+        },
+        "unknown": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.3903
+          ]
+        }
+      },
+      "body_site": {
+        "abdomen": {
+          "k": 0,
+          "n": 145,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0258
+          ]
+        },
+        "back": {
+          "k": 0,
+          "n": 323,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0118
+          ]
+        },
+        "chest": {
+          "k": 0,
+          "n": 61,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0592
+          ]
+        },
+        "ear": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.3903
+          ]
+        },
+        "face": {
+          "k": 0,
+          "n": 117,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0318
+          ]
+        },
+        "foot": {
+          "k": 0,
+          "n": 57,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0631
+          ]
+        },
+        "genital": {
+          "k": 0,
+          "n": 8,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.3244
+          ]
+        },
+        "hand": {
+          "k": 0,
+          "n": 14,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2153
+          ]
+        },
+        "lower extremity": {
+          "k": 0,
+          "n": 313,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0121
+          ]
+        },
+        "neck": {
+          "k": 0,
+          "n": 25,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1332
+          ]
+        },
+        "scalp": {
+          "k": 0,
+          "n": 14,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2153
+          ]
+        },
+        "trunk": {
+          "k": 0,
+          "n": 217,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0174
+          ]
+        },
+        "unknown": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "upper extremity": {
+          "k": 0,
+          "n": 173,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0217
+          ]
+        }
+      }
+    }
+  },
+  "o1": {
+    "mel_threshold": 0.418356,
+    "balanced_accuracy": 0.7939,
+    "mel_recall": {
+      "k": 133,
+      "n": 166,
+      "rate": 0.8012,
+      "ci95": [
+        0.734,
+        0.8548
+      ]
+    },
+    "targets": {
+      "balanced_accuracy": 0.75,
+      "mel_recall": 0.75
+    },
+    "per_class": [
+      {
+        "class": "akiec",
+        "recall": {
+          "k": 29,
+          "n": 50,
+          "rate": 0.58,
+          "ci95": [
+            0.4423,
+            0.7063
+          ]
+        },
+        "precision": {
+          "k": 29,
+          "n": 47,
+          "rate": 0.617,
+          "ci95": [
+            0.4743,
+            0.7421
+          ]
+        }
+      },
+      {
+        "class": "bcc",
+        "recall": {
+          "k": 68,
+          "n": 77,
+          "rate": 0.8831,
+          "ci95": [
+            0.7925,
+            0.9373
+          ]
+        },
+        "precision": {
+          "k": 68,
+          "n": 98,
+          "rate": 0.6939,
+          "ci95": [
+            0.5968,
+            0.7764
+          ]
+        }
+      },
+      {
+        "class": "bkl",
+        "recall": {
+          "k": 86,
+          "n": 165,
+          "rate": 0.5212,
+          "ci95": [
+            0.4454,
+            0.5961
+          ]
+        },
+        "precision": {
+          "k": 86,
+          "n": 114,
+          "rate": 0.7544,
+          "ci95": [
+            0.6679,
+            0.8243
+          ]
+        }
+      },
+      {
+        "class": "df",
+        "recall": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "ci95": [
+            0.8241,
+            1.0
+          ]
+        },
+        "precision": {
+          "k": 18,
+          "n": 34,
+          "rate": 0.5294,
+          "ci95": [
+            0.3674,
+            0.6855
+          ]
+        }
+      },
+      {
+        "class": "mel",
+        "recall": {
+          "k": 133,
+          "n": 166,
+          "rate": 0.8012,
+          "ci95": [
+            0.734,
+            0.8548
+          ]
+        },
+        "precision": {
+          "k": 133,
+          "n": 315,
+          "rate": 0.4222,
+          "ci95": [
+            0.3689,
+            0.4774
+          ]
+        }
+      },
+      {
+        "class": "nv",
+        "recall": {
+          "k": 824,
+          "n": 1006,
+          "rate": 0.8191,
+          "ci95": [
+            0.7941,
+            0.8416
+          ]
+        },
+        "precision": {
+          "k": 824,
+          "n": 870,
+          "rate": 0.9471,
+          "ci95": [
+            0.9302,
+            0.9601
+          ]
+        }
+      },
+      {
+        "class": "vasc",
+        "recall": {
+          "k": 20,
+          "n": 21,
+          "rate": 0.9524,
+          "ci95": [
+            0.7733,
+            0.9915
+          ]
+        },
+        "precision": {
+          "k": 20,
+          "n": 25,
+          "rate": 0.8,
+          "ci95": [
+            0.6087,
+            0.9114
+          ]
+        }
+      }
+    ],
+    "lesion_bootstrap": {
+      "balanced_accuracy_ci95": [
+        0.759,
+        0.8254
+      ],
+      "mel_recall_ci95": [
+        0.7238,
+        0.8722
+      ],
+      "resamples": 2000,
+      "seed": 42
+    },
+    "secondary_assessed_subset": {
+      "images": 1503,
+      "balanced_accuracy": 0.7939
+    }
+  },
+  "o2": {
+    "melanoma_urgent": {
+      "image": {
+        "k": 148,
+        "n": 166,
+        "rate": 0.8916,
+        "ci95": [
+          0.8351,
+          0.9303
+        ]
+      },
+      "lesion_any_image": {
+        "k": 87,
+        "n": 92,
+        "rate": 0.9457,
+        "ci95": [
+          0.879,
+          0.9766
+        ]
+      },
+      "lesion_all_images": {
+        "k": 79,
+        "n": 92,
+        "rate": 0.8587,
+        "ci95": [
+          0.7731,
+          0.9155
+        ]
+      },
+      "refused_images_counted_as_urgent": 0,
+      "refused_images": 0,
+      "lesions_with_a_refused_image": 0,
+      "assessed_images_only": {
+        "k": 148,
+        "n": 166,
+        "rate": 0.8916,
+        "ci95": [
+          0.8351,
+          0.9303
+        ]
+      },
+      "target": 0.85,
+      "primary": "lesion_all_images",
+      "primary_definition_status": "APPROVED",
+      "primary_point_meets_target": true,
+      "primary_ci_lower_meets_target": false
+    },
+    "malignant_referred": {
+      "image": {
+        "k": 281,
+        "n": 293,
+        "rate": 0.959,
+        "ci95": [
+          0.9298,
+          0.9764
+        ]
+      },
+      "lesion_any_image": {
+        "k": 174,
+        "n": 176,
+        "rate": 0.9886,
+        "ci95": [
+          0.9595,
+          0.9969
+        ]
+      },
+      "lesion_all_images": {
+        "k": 165,
+        "n": 176,
+        "rate": 0.9375,
+        "ci95": [
+          0.8916,
+          0.9647
+        ]
+      },
+      "refused_images_counted_as_referred": 0,
+      "refused_images": 0,
+      "lesions_with_a_refused_image": 0,
+      "assessed_images_only": {
+        "k": 281,
+        "n": 293,
+        "rate": 0.959,
+        "ci95": [
+          0.9298,
+          0.9764
+        ]
+      },
+      "target": 0.95,
+      "primary": "lesion_all_images",
+      "primary_definition_status": "APPROVED",
+      "primary_point_meets_target": false,
+      "primary_ci_lower_meets_target": false
+    },
+    "benign_urgent": {
+      "image": {
+        "k": 238,
+        "n": 1210,
+        "rate": 0.1967,
+        "ci95": [
+          0.1753,
+          0.22
+        ]
+      },
+      "lesion_any_image": {
+        "k": 160,
+        "n": 946,
+        "rate": 0.1691,
+        "ci95": [
+          0.1466,
+          0.1943
+        ]
+      },
+      "lesion_all_images": {
+        "k": 118,
+        "n": 946,
+        "rate": 0.1247,
+        "ci95": [
+          0.1052,
+          0.1473
+        ]
+      }
+    },
+    "benign_referred": {
+      "image": {
+        "k": 381,
+        "n": 1210,
+        "rate": 0.3149,
+        "ci95": [
+          0.2893,
+          0.3416
+        ]
+      },
+      "lesion_any_image": {
+        "k": 245,
+        "n": 946,
+        "rate": 0.259,
+        "ci95": [
+          0.2321,
+          0.2878
+        ]
+      },
+      "lesion_all_images": {
+        "k": 197,
+        "n": 946,
+        "rate": 0.2082,
+        "ci95": [
+          0.1836,
+          0.2353
+        ]
+      }
+    }
+  },
+  "o5_calibration": {
+    "ece_top_label_15_bins": 0.0306,
+    "images": 1503,
+    "target": 0.1,
+    "note": "assessed images only (protocol section 3)"
+  }
+}

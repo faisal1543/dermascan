@@ -40,6 +40,7 @@ Live form (one image, inside the API):
 | `ood_reason` | `null`, `"blurry"` or `"out_of_scope"` | Added in DERM-28 (optional, so older C1 producers stay valid). Why `in_distribution` is false, so the screen can say what to do. `null` when the image passed |
 | `heatmap_source` | string, optional | Added in DERM-28. The ensemble member the Grad-CAM was computed on (the heatmap explains that member's top class, not the whole ensemble) |
 | `heatmap_png_b64` | string or `null` | Grad-CAM for the top class, PNG, same aspect as the input. `null` while perception is mocked; the screen handles it |
+| `heatmap_class` | string or `null`, optional | Added in R12. The class the Grad-CAM explains (the top class of the heatmap's model). The screen names it, and says so when a referral rests on cancer evidence while the heatmap explains a benign class |
 | `model_version` | string | Matches the GitHub Release holding the weights |
 
 Offline form (CSV, one row per validation or test image, for tuning the reasoning layer and for evaluation):
@@ -138,8 +139,12 @@ The image itself is never stored. Only its hash is (proposal §6, Privacy).
 | `decided_at` | TEXT NULL | ISO 8601, UTC |
 | `model_version` | TEXT | |
 | `rules_version` | TEXT | |
+| `assessed_by` | TEXT NULL | Added in v1.2 (R12). Reviewer ID that ran the assessment; never changed by the decision. `clinician` is the reviewer who decided |
+| `ood_reason` | TEXT NULL | Added in v1.2. C1 `ood_reason` (`blurry`, `out_of_scope`, or NULL when the image passed) |
+| `ood_score` | REAL NULL | Added in v1.2. C1 `ood_score` (NULL when no OOD file is loaded) |
 
-An override is a row where `final_decision != recommended_urgency`. The log stays on the demo
+An override is a row where `final_decision != recommended_urgency`. Log files made before v1.2 gain the three
+new columns automatically on first use, with NULL for older rows. The log stays on the demo
 machine and is deleted at project end (proposal §6).
 
 ## Changes from the W1 draft (for the W2 meeting)

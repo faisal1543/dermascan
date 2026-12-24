@@ -107,6 +107,7 @@ class Predictor:
             scaled = logits.float() / self.temperature
             probs_t = torch.softmax(scaled, dim=1)[0]
             heat_b64 = self._gradcam(rgb, fmap, logits) if heatmap else None
+            heat_class = CLASSES[int(logits.argmax(dim=1))] if heatmap else None
         gate = self.ood.check(rgb, pooled(fmap)) if self.ood is not None else \
             {"in_distribution": True, "ood_score": None, "ood_reason": None}
 
@@ -123,6 +124,7 @@ class Predictor:
             "ood_score": gate["ood_score"],
             "ood_reason": gate["ood_reason"],
             "heatmap_png_b64": heat_b64,
+            "heatmap_class": heat_class,  # the class the Grad-CAM explains (R12)
             "model_version": self.model_version,
         }
 

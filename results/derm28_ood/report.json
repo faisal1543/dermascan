@@ -1,0 +1,11 @@
+{
+ "n_train": 7009,
+ "n_val": 1503,
+ "n_ood_photos": 1000,
+ "distance_threshold": 1167.1238420227553,
+ "min_sharpness": 12.536226310729981,
+ "val_refused": 0.021290751829673986,
+ "ood_photos_refused": 0.542,
+ "blurred_val_refused": 1.0,
+ "distance_auroc_val_vs_ood": 0.9789188290086493
+}

@@ -102,3 +102,55 @@ def test_delete_command_needs_confirmation(service, tmp_path):
     db = tmp_path / "caselog.db"
     assert main(["--db", str(db), "--delete"]) == 1 and db.exists()
     assert main(["--db", str(db), "--delete", "--yes"]) == 0 and not db.exists()
+
+
+def test_assessor_kept_when_another_reviewer_decides(service):
+    out = service.assess(png(), clinician="dr-a")
+    other = other_than(out["c2"]["urgency"])
+    row = service.decide(out["case_id"], other, "second opinion", "dr-b")
+    assert row["assessed_by"] == "dr-a" and row["clinician"] == "dr-b"
+
+
+def test_gate_outcome_is_logged(service):
+    out = service.assess(png(), clinician="dr-a")
+    row = service.caselog.get(out["case_id"])
+    assert row["ood_reason"] == out["c1"].get("ood_reason")
+    assert row["ood_score"] == out["c1"].get("ood_score")
+
+
+def test_old_log_file_is_migrated(tmp_path):
+    db = tmp_path / "old.db"
+    old_cols = [c for c in COLUMNS if c not in ("assessed_by", "ood_reason", "ood_score")]
+    with sqlite3.connect(db) as conn:
+        conn.execute(f"CREATE TABLE cases ({', '.join(c + ' TEXT' for c in old_cols)})")
+        conn.execute(f"INSERT INTO cases ({', '.join(old_cols)}) VALUES ({', '.join('?' * len(old_cols))})",
+                     ["old-1"] + ["x"] * (len(old_cols) - 1))
+    log = CaseLog(db)
+    row = log.get("old-1")
+    assert row["assessed_by"] is None and row["ood_reason"] is None
+
+
+def test_concurrent_first_use_of_an_old_log_does_not_fail(tmp_path):
+    """Two requests migrating the same pre-v1.2 file at once: the loser must not fail on 'duplicate column'."""
+    import threading
+
+    db = tmp_path / "old.db"
+    old_cols = [c for c in COLUMNS if c not in ("assessed_by", "ood_reason", "ood_score")]
+    with sqlite3.connect(db) as conn:
+        conn.execute(f"CREATE TABLE cases ({', '.join(c + ' TEXT' for c in old_cols)})")
+        conn.execute(f"INSERT INTO cases ({', '.join(old_cols)}) VALUES ({', '.join('?' * len(old_cols))})",
+                     ["old-1"] + ["x"] * (len(old_cols) - 1))
+    errors = []
+
+    def use():
+        try:
+            CaseLog(db).get("old-1")
+        except Exception as e:  # pragma: no cover - reported below
+            errors.append(e)
+
+    threads = [threading.Thread(target=use) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors, errors
