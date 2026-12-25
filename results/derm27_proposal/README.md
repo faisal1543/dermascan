@@ -1,9 +1,19 @@
 # DERM-27 proposal: fuzzy breakpoints for the provisional served model (ResNet-18)
 
-**Status: PROPOSAL, not applied. Project lead's provisional preference: option B (18 Dec); not approved.** The active rule file `reasoning/rules/rules_v1.json` (`fuzzy-v0.1-draft`) is
-unchanged. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 benign); the test split was not read.
+**Status: record of the proposal of 18 Dec.** Option B, with a fix to floor F3, went live on 20 Dec with pull request #31. The active rules are
+`fuzzy-v0.2` in `reasoning/rules/rules_v2.json`. "Current rules" below means the rules of 18 Dec, `fuzzy-v0.1-draft` in `rules_v1.json`, now
+retired. Who has agreed is in `docs/decisions/derm27-option-b.md`. Validation only (1,503 images, 166 melanomas, 293 malignant, 1,210 benign); the test split was not read.
 Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_predictions_resnet18-baseline-none.csv`
 (T = 1.4213). Reproduce: `python -m reasoning.sweep_melanoma_shift --predictions <that file> --out results/derm27_proposal`.
+
+> **Correction, 26 Dec 2026 (from Maged's review of pull request #44).**
+> - **Comparison with the threshold.** Every interval in the last column of the table below, and every `ci_low` and `ci_high` in
+>   `sweep.json`, kept the matched threshold fixed and is too narrow. **Do not quote them.** For option B the corrected interval is
+>   **12.1 points lower to 2.8 points higher** (`docs/decisions/derm27-option-b.md`), so an advantage over the threshold is
+>   **not established**. The other rows were not recomputed, and no advantage is claimed for them. The point estimates and counts are
+>   unchanged. The active rules are compared in `results/derm30_baselines/` (pull request #38).
+> - **Malignant referred.** 95.9% (281/293) counts images. The O2 target is for lesions: 165/176 (93.8%), **not met**.
+> - The old figures stay in this file for the record.
 
 > **Metric level and later corrections (18 Dec, final).**
 > - Unless a figure is marked "lesion level", every rate in this file (including "melanomas urgent" and "malignant referred") is **image level**: the denominator is images.
@@ -14,8 +24,9 @@ Input: ResNet-18 calibrated validation outputs, `results/derm53_calibration/val_
 
 ## Current rules on ResNet-18 (O2 targets: >= 85% melanomas urgent, >= 95% malignant urgent or routine, fewer benign urgent than the baselines at equal melanoma recall)
 
-- Melanomas urgent: 84.3% (140/166), 2 short of the target (142). Malignant referred: 95.9% (281/293), met.
-- Benign urgent: 16.0% (194/1,210); vs the P(mel) threshold at equal melanoma recall: -1.0 points (95% CI -2.5 to +0.5), not clear.
+- Melanomas urgent: 84.3% (140/166), 2 short of the target (142). Malignant referred: 95.9% (281/293), above 95% by images; by lesions it is
+  93.8% (165/176), so the O2 target is not met.
+- Benign urgent: 16.0% (194/1,210); vs the P(mel) threshold at equal melanoma recall: -1.0 points (95% CI -2.5 to +0.5, superseded: see the correction above), not clear.
 - 26 melanomas not urgent: 9 have P(mel) <= 0.13 and look benign to the CNN (no rule can reach them without flagging
   many benign lesions: a perception limit); 17 have P(mel) 0.15-0.45 and are sent routine by the medium rule.
 - Benign urgent cases come mostly from the melanoma-high floor (F2, 141 of 194) because ResNet-18's P(mel) runs high.
@@ -26,11 +37,11 @@ Keep every rule and every other term. Move the three melanoma terms together by 
 only knob, because the problem is where ResNet-18's P(mel) sits. Selection rule (written before choosing): the
 smallest move that meets both O2 count targets; the team decides whether a safety margin is required.
 
-| Shift | Melanoma terms (low / medium / high) | Melanomas urgent | At monitor | Malignant referred | Benign urgent | Fuzzy minus threshold, benign urgent at equal melanoma recall [95% CI] |
+| Shift | Melanoma terms (low / medium / high) | Melanomas urgent | At monitor | Malignant referred | Benign urgent | Fuzzy minus threshold, benign urgent at equal melanoma recall [old 95% CI, too narrow, see the correction above] |
 |---|---|---|---|---|---|---|
 | 0 (current) | (0,0,.10,.25) / (.15,.35,.55) / (.40,.60,1,1) | 84.3% (140) | 11 | 95.9% | 16.0% (194) | -1.0 [-2.5, +0.5] |
-| **-0.05 (A: minimal)** | (0,0,.05,.20) / (.10,.30,.50) / (.35,.55,1,1) | **86.1% (143)** | 11 | 95.9% | 18.3% (221) | **-2.2 [-4.1, -0.3]** |
-| **-0.075 (B: with margin)** | (0,0,.025,.175) / (.075,.275,.475) / (.325,.525,1,1) | **89.2% (148)** | 11 | 95.9% | 19.6% (237) | **-5.4 [-7.2, -3.5]** |
+| **-0.05 (A: minimal)** | (0,0,.05,.20) / (.10,.30,.50) / (.35,.55,1,1) | **86.1% (143)** | 11 | 95.9% | 18.3% (221) | -2.2 [-4.1, -0.3] |
+| **-0.075 (B: with margin)** | (0,0,.025,.175) / (.075,.275,.475) / (.325,.525,1,1) | **89.2% (148)** | 11 | 95.9% | 19.6% (237) | -5.4 [-7.2, -3.5] |
 | -0.10 | (0,0,0,.15) / (.05,.25,.45) / (.30,.50,1,1) | 91.0% (151) | 11 | 95.9% | 20.5% (248) | -6.6 [-8.6, -4.7] |
 
 Cross-fit (choose on half the lesions, score the other half; `sweep.json`): held-out melanoma-urgent rates range
@@ -40,8 +51,8 @@ for B is about 87% (image level), so the real margin is smaller and uncertain; s
 
 ## Trade-offs
 
-- Both options send more benign lesions urgent than today (+2.3 and +3.6 points) but fewer than a plain P(mel)
-  threshold at the same melanoma recall, which is what O2 asks.
+- Both options send more benign lesions urgent than the rules of 18 Dec (+2.3 and +3.6 points). O2 also asks for fewer than a plain
+  P(mel) threshold at the same melanoma recall. The point estimates are lower, but an advantage is **not established** (see the correction above).
 - Against argmax (83.1% melanomas urgent, 16.1% benign urgent) equal melanoma recall cannot be arranged, because
   argmax has one fixed operating point. Report both numbers side by side; this reading of O2 needs approval.
 - The 11 melanomas left at monitor do not move with any shift: they are confident benign predictions.
